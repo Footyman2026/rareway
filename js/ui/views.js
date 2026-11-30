@@ -86,6 +86,12 @@ export async function playView(root, ctx) {
 }
 
 export async function practiceView(root, ctx) {
+  // Live mode has no server-side practice yet: the Practice Range runs on the built-in
+  // question bank on this device (scores never leave the device, nothing is ranked).
+  if (ctx.service.mode !== 'demo') {
+    const { LocalService } = await import('../services/local-service.js');
+    ctx = { ...ctx, service: (practiceLocal ||= new LocalService(ctx.cfg)) };
+  }
   const cats = ctx.service.categories();
   const chosen = sessionStorage.getItem('rareway:practiceCat') || '';
   root.innerHTML = `
@@ -100,6 +106,8 @@ export async function practiceView(root, ctx) {
   $$('.cats button', root).forEach(b => b.addEventListener('click', () => { sessionStorage.setItem('rareway:practiceCat', b.dataset.cat); practiceView(root, ctx); }));
   return mountGame($('#pgame', root), { ...ctx, mode: 'practice', practiceCategory: chosen || null });
 }
+
+let practiceLocal = null;
 
 // ───────────────────────── Scorecard ─────────────────────────
 export async function scorecardView(root, { cfg, date, service }) {

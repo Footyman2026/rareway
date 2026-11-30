@@ -7,5 +7,5 @@
 window.RAREWAY_CONFIG = {
   supabaseUrl: 'https://nvtunkkjpqyxnwqrncgd.supabase.co',
   supabaseAnonKey: 'sb_publishable_Pkmm5bgk7cpiRJUcX2kqHQ_FFwZc6v1',
-  online: 'test',
+  online: true,
 };
