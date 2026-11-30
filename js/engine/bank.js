@@ -44,6 +44,7 @@ export function q(id, category, difficulty, text, answers, opts = {}) {
     lastVerified: opts.verified || null, // set by the admin once checked against the source
     popularity: 'estimated',             // curated estimate until real play data exists
     active: opts.active !== false,
+    family: opts.family || null,         // question-structure family: at most one per daily round
   };
 }
 

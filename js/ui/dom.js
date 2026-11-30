@@ -22,4 +22,4 @@ export function fmtCountdown(sec) {
   return `${h}h ${String(m).padStart(2, '0')}m ${String(s).padStart(2, '0')}s`;
 }
 
-export const DIFFICULTY = { 1: 'Accessible', 2: 'Moderate', 3: 'Challenging' };
+export const DIFFICULTY = { 1: 'Accessible', 2: 'Moderate', 3: 'Difficult', 4: 'Exceptional' };

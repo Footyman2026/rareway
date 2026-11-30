@@ -3,25 +3,25 @@
 // admin panel (stored locally in the prototype, in `scoring_config` on the server).
 
 export const DEFAULT_CONFIG = Object.freeze({
-  version: 2,
+  version: 4,
 
   // The minimum score on each hole belongs to ONE designated rarest answer.
-  // Every other accepted answer is banded by popularity (fraction of answers):
-  //   share <  eagle   → Eagle  (par 4/5; on a par 3 it scores a birdie)
-  //   share <  birdie  → Birdie
-  //   share <= par     → Par
-  //   share >  par     → Bogey
-  thresholds: { eagle: 0.01, birdie: 0.05, par: 0.15 },
+  // Every other accepted answer is ranked rarest → most common and banded by the
+  // share of player responses it covers (see engine/scoring.js assignBands):
+  //   eagle 0.5% · birdie 4.5% · par 25% · bogey 45% · double bogey = the rest
+  bands: { eagle: 0.005, birdie: 0.045, par: 0.25, bogey: 0.45 },
 
-  timeoutRel: 2,   // no accepted answer before the clock ran out → double bogey
+  timeoutRel: 3,   // no accepted answer before the clock ran out → triple bogey
   skipRel: 3,      // picked up → triple bogey
 
-  // Shot clock: seconds to answer each question (and each Attack the Pin)
+  // Shot clock: seconds to answer each question (and the mulligan)
   shotClock: 20,
 
-  // Attack the Pin
-  attacksPerRound: 3,
-  attackSameOrWorsePenalty: 1,   // unrecognised attack answers are free practice swings
+  // The mulligan (formerly Attack the Pin)
+  attacksPerRound: 1,
+  attackSameOrWorsePenalty: 1,   // accepted answer that isn't rarer (or a replay) → +1
+  mulliganTimeoutPenalty: 1,     // mulligan clock runs out → +1 (unrecognised answers stay free practice swings)
+  mulliganMinRel: 0,             // only on holes scored par or worse
 
   // Popularity smoothing: share = (K * seedShare + count) / (K + totalCount)
   // K = number of "virtual plays" the curated estimate is worth.
@@ -30,8 +30,9 @@ export const DEFAULT_CONFIG = Object.freeze({
   // Course: hole pars for the Daily Nine (five 4s, two 3s, two 5s = 36)
   layout: [4, 3, 5, 4, 4, 3, 4, 5, 4],
 
-  // Question difficulty by par
-  difficultyForPar: { 3: 1, 4: 2, 5: 3 },
+  // Question difficulty for each hole (1 accessible · 2 moderate · 3 difficult · 4 exceptional)
+  // → two accessible, four moderate, two difficult and one exceptional per round.
+  holeDifficulty: [2, 1, 3, 2, 2, 1, 3, 4, 2],
 
   launchDate: '2026-11-30', // Rareway #001 (admin-configurable)
   timeZone: 'Europe/London',
@@ -46,9 +47,8 @@ export function loadConfig() {
     const raw = localStorage.getItem(LS_KEY);
     if (!raw) return structuredClone(DEFAULT_CONFIG);
     const saved = JSON.parse(raw);
-    if ((saved.version || 1) < 2) return structuredClone(DEFAULT_CONFIG); // settings from the old scoring model
-    const { albatross, ...t } = saved.thresholds || {};
-    return { ...structuredClone(DEFAULT_CONFIG), ...saved, version: DEFAULT_CONFIG.version, shotClock: DEFAULT_CONFIG.shotClock, thresholds: { ...DEFAULT_CONFIG.thresholds, ...t } };
+    if ((saved.version || 1) < DEFAULT_CONFIG.version) return structuredClone(DEFAULT_CONFIG); // settings from an older scoring model
+    return { ...structuredClone(DEFAULT_CONFIG), ...saved, bands: { ...DEFAULT_CONFIG.bands, ...(saved.bands || {}) } };
   } catch {
     return structuredClone(DEFAULT_CONFIG);
   }
@@ -62,7 +62,10 @@ export function resetConfig() {
   try { localStorage.removeItem(LS_KEY); } catch { /* ignore */ }
 }
 
-export function validateThresholds(t) {
-  const ok = t.eagle > 0 && t.eagle < t.birdie && t.birdie < t.par && t.par < 1;
-  return ok ? null : 'Thresholds must increase: 0 < eagle < birdie < par < 1';
-}
+export { validateBands } from './scoring.js';
+
+// Band presets for the admin panel (see docs/BALANCE.md for the simulation results).
+export const BAND_PRESETS = {
+  brief: { label: 'Revision 4 brief (default)', bands: { eagle: 0.005, birdie: 0.045, par: 0.25, bogey: 0.45 } },
+  tuned: { label: 'Simulation-tuned to the balancing targets', bands: { eagle: 0.005, birdie: 0.08, par: 0.45, bogey: 0.40 } },
+};

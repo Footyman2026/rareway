@@ -99,15 +99,17 @@ end $$;
 drop function if exists rw_tier(numeric, jsonb);
 drop function if exists rw_tier_rel(text);
 drop function if exists rw_tier_rank(text);
--- Tier for an accepted answer. Only the day's designated answer can be 'rarest'.
-create or replace function rw_tier(p_share numeric, p_rarest boolean, p_par int, c jsonb) returns text
+drop function if exists rw_tier(numeric, boolean, int, jsonb);
+-- Tier for an accepted answer from its frozen band. Only the designated answer is 'rarest'.
+-- A par 3 has no eagle (it would equal the exclusive hole-in-one): it scores a birdie.
+-- An answer added after the day was frozen has no band: it scores a bogey.
+create or replace function rw_tier(p_band text, p_rarest boolean, p_par int) returns text
 language sql immutable as $$
   select case
-    when p_rarest then 'rarest'
-    when p_share <  (c->>'t_eagle')::numeric  then case when p_par = 3 then 'birdie' else 'eagle' end
-    when p_share <  (c->>'t_birdie')::numeric then 'birdie'
-    when p_share <= (c->>'t_par')::numeric    then 'par'
-    else 'bogey' end $$;
+    when p_rarest or p_band = 'rarest' then 'rarest'
+    when p_band is null then 'bogey'
+    when p_band = 'eagle' and p_par = 3 then 'birdie'
+    else p_band end $$;
 
 -- Strokes for a tier. Rarest: par 3/4 → 1, par 5 → 2. Nothing else can reach that minimum.
 create or replace function rw_tier_strokes(p_par int, p_tier text) returns int
@@ -115,11 +117,8 @@ language sql immutable as $$
   select case p_tier
     when 'rarest' then greatest(1, p_par - 3)
     else greatest(greatest(1, p_par - 3) + 1,
-                  case p_tier when 'eagle' then p_par - 2 when 'birdie' then p_par - 1 when 'par' then p_par else p_par + 1 end) end $$;
-
-
-
-
+                  case p_tier when 'eagle' then p_par - 2 when 'birdie' then p_par - 1 when 'par' then p_par
+                              when 'bogey' then p_par + 1 else p_par + 2 end) end $$;
 
 create or replace function rw_min_strokes(par int) returns int
 language sql immutable as $$ select greatest(1, par - 3) $$;
@@ -158,7 +157,8 @@ begin
 end $$;
 
 -- ───────────────────────── Scheduling and freezing ─────────────────────────
--- Picks the day's questions (par 3 → difficulty 1, par 4 → 2, par 5 → 3),
+-- Picks the day's questions by each hole's difficulty (two accessible, four moderate,
+-- two difficult, one exceptional), one question per structure family per day,
 -- avoiding anything used in the last 30 days. Deterministic per date.
 create or replace function rw_schedule_day(p_date date, p_course text default 'coastal-open') returns bigint
 language plpgsql security definer set search_path = public as $$
@@ -168,16 +168,18 @@ begin
   if cid is not null then return cid; end if;
   select launch_date into launch from scoring_config where id = 1;
   insert into daily_challenges (play_date, number, course_id) values (p_date, (p_date - launch) + 1, p_course) returning id into cid;
-  for h in select number, par from holes where course_id = p_course order by number loop
+  for h in select number, par, difficulty from holes where course_id = p_course order by number loop
     select q.id, q.category into qid, prev_cat from questions q
-     where q.active and q.difficulty = case h.par when 3 then 1 when 4 then 2 else 3 end
+     where q.active and q.difficulty = h.difficulty and rw_question_publishable(q.id)
+       and not exists (select 1 from daily_challenge_holes x join questions y on y.id = x.question_id
+                        where x.challenge_id = cid and (x.question_id = q.id or y.family = q.family))
        and not exists (select 1 from daily_challenge_holes x join daily_challenges d on d.id = x.challenge_id
                         where x.question_id = q.id and d.play_date between p_date - 30 and p_date)
      order by (q.category = prev_cat), md5(q.id || p_date::text)
      limit 1;
     if qid is null then  -- pool exhausted: fall back to least recently used
       select q.id, q.category into qid, prev_cat from questions q
-       where q.active and q.difficulty = case h.par when 3 then 1 when 4 then 2 else 3 end
+       where q.active and q.difficulty = h.difficulty and rw_question_publishable(q.id)
          and not exists (select 1 from daily_challenge_holes x where x.challenge_id = cid and x.question_id = q.id)
        order by (select max(d.play_date) from daily_challenge_holes x join daily_challenges d on d.id = x.challenge_id where x.question_id = q.id) nulls first, md5(q.id || p_date::text)
        limit 1;
@@ -215,6 +217,22 @@ begin
            where s.challenge_id = cid
            order by s.question_id, (s.answer_key = q.rarest_key) desc nulls last, s.share, md5(p_date::text || '|' || s.question_id || '|' || s.answer_key)) d
    where p.challenge_id = cid and p.question_id = d.question_id and p.answer_key = d.answer_key;
+  -- Band every other answer by rank (rarest first). An answer belongs to the band that
+  -- contains the midpoint of its slice of the remaining answers' cumulative popularity.
+  update popularity_snapshots p set band = case when p.is_rarest then 'rarest' else
+         case when x.mid < (c->>'b_eagle')::numeric then 'eagle'
+              when x.mid < (c->>'b_eagle')::numeric + (c->>'b_birdie')::numeric then 'birdie'
+              when x.mid < (c->>'b_eagle')::numeric + (c->>'b_birdie')::numeric + (c->>'b_par')::numeric then 'par'
+              when x.mid < (c->>'b_eagle')::numeric + (c->>'b_birdie')::numeric + (c->>'b_par')::numeric + (c->>'b_bogey')::numeric then 'bogey'
+              else 'double' end end
+    from (select s.question_id, s.answer_key,
+                 (sum(s.share) over w - s.share / 2) / nullif(sum(s.share) over (partition by s.question_id), 0) as mid
+            from popularity_snapshots s
+           where s.challenge_id = cid and not s.is_rarest
+          window w as (partition by s.question_id order by s.share, s.answer_key rows between unbounded preceding and current row)
+          union all
+          select s.question_id, s.answer_key, null from popularity_snapshots s where s.challenge_id = cid and s.is_rarest) x
+   where p.challenge_id = cid and p.question_id = x.question_id and p.answer_key = x.answer_key;
   perform rw_validate_challenge(cid);
   update daily_challenges set status = 'open', opened_at = now(), config = c where id = cid;
   return cid;
@@ -235,7 +253,7 @@ begin
   select string_agg(distinct h.question_id, ', ') into bad
     from daily_challenge_holes h join popularity_snapshots p on p.challenge_id = h.challenge_id and p.question_id = h.question_id
    where h.challenge_id = p_cid and not p.is_rarest
-     and rw_tier_strokes(h.par, rw_tier(p.share, false, h.par, c)) <= greatest(1, h.par - 3);
+     and rw_tier_strokes(h.par, rw_tier(p.band, false, h.par)) <= greatest(1, h.par - 3);
   if bad is not null then raise exception 'Rarest-answer validation failed: another answer can reach the minimum on %', bad; end if;
 end $$;
 
@@ -291,7 +309,8 @@ begin
           'canonical', (select canonical from valid_answers where question_id = h.question_id and key = s.answer_key),
           'share', s.share, 'tier', s.tier, 'rarest', s.tier = 'rarest', 'result', s.result, 'strokesBefore', s.strokes_before, 'strokesAfter', s.strokes_after, 'ms', s.ms) order by s.id)
         from submitted_answers s where s.round_id = r.id and s.hole_number = h.hole_number), '[]'::jsonb),
-      'can_attack', (h.status = 'answered' and r.attacks_left > 0 and h.strokes > rw_min_strokes(h.par) and r.finished_at is null),
+      'can_attack', (h.status = 'answered' and r.attacks_left > 0 and h.strokes > rw_min_strokes(h.par) and r.finished_at is null
+                     and h.strokes - h.par >= coalesce((select (dc.config->>'mulligan_min_rel')::int from daily_challenges dc where dc.id = r.challenge_id), 0)),
       'reveal', case when h.status in ('banked', 'done') then rw_reveal(r.challenge_id, h.question_id) end
     ) order by h.hole_number) into holes
     from round_holes h where h.round_id = r.id;
@@ -353,7 +372,9 @@ language plpgsql security definer set search_path = public as $$
 declare L record; t timestamptz := now();
 begin
   select * into L from rw_lock(p_round_id, p_hole);
-  if (L.h).status <> 'answered' or (L.r).attacks_left <= 0 then raise exception 'Attack the Pin is not available on this hole' using errcode = '22023'; end if;
+  if (L.h).status <> 'answered' or (L.r).attacks_left <= 0 then raise exception 'The mulligan is not available on this hole' using errcode = '22023'; end if;
+  -- Re-opening the mulligan on the same hole does not restart its clock.
+  t := coalesce((L.h).attack_opened_at, t);
   update round_holes set attack_opened_at = t where round_id = p_round_id and hole_number = p_hole;
   return jsonb_build_object('openedAt', (extract(epoch from t) * 1000)::bigint, 'seconds', (L.c->>'shot_clock_seconds')::int);
 end $$;
@@ -377,7 +398,7 @@ end $$;
 -- ───────────────────────── Gameplay RPCs ─────────────────────────
 create or replace function rw_submit_answer(p_round_id uuid, p_hole int, p_input text, p_ms int default null, p_final boolean default false, p_declined boolean default false) returns jsonb
 language plpgsql security definer set search_path = public as $$
-declare L record; m jsonb; v_share numeric; v_est boolean; v_rarest boolean; v_tier text; v_strokes int; v_status text; v_can boolean; v_late boolean;
+declare L record; m jsonb; v_share numeric; v_est boolean; v_rarest boolean; v_band text; v_tier text; v_strokes int; v_status text; v_can boolean; v_late boolean;
 begin
   select * into L from rw_lock(p_round_id, p_hole, true);
   if (L.h).status <> 'pending' then raise exception 'Hole already played' using errcode = '22023'; end if;
@@ -398,12 +419,13 @@ begin
     return jsonb_build_object('kind', 'practice');
   end if;
 
-  select share, is_estimated, is_rarest into v_share, v_est, v_rarest from popularity_snapshots
+  select share, is_estimated, is_rarest, band into v_share, v_est, v_rarest, v_band from popularity_snapshots
    where challenge_id = (L.r).challenge_id and question_id = (L.h).question_id and answer_key = m->>'key';
-  if v_share is null then v_share := 0; v_est := false; v_rarest := false; end if;   -- answer added after the freeze
-  v_tier := rw_tier(v_share, v_rarest, (L.h).par, L.c);
+  if v_share is null then v_share := 0; v_est := false; v_rarest := false; end if;   -- answer added after the freeze → bogey
+  v_tier := rw_tier(v_band, v_rarest, (L.h).par);
   v_strokes := rw_tier_strokes((L.h).par, v_tier);
-  v_can := (L.r).attacks_left > 0 and v_strokes > rw_min_strokes((L.h).par);
+  v_can := (L.r).attacks_left > 0 and v_strokes > rw_min_strokes((L.h).par)
+           and v_strokes - (L.h).par >= coalesce((L.c->>'mulligan_min_rel')::int, 0);
   v_status := case when v_can then 'answered' else 'banked' end;
   update round_holes set status = v_status, strokes = v_strokes, best_key = m->>'key', best_share = v_share,
          best_estimated = v_est, best_tier = v_tier
@@ -417,14 +439,14 @@ begin
   return jsonb_build_object('kind', 'scored', 'attempt', (rw_round_json(p_round_id)->'holes'->(p_hole - 1)->'attempts'->-1), 'round', rw_round_json(p_round_id));
 end $$;
 
--- Clock ran out with no accepted answer → double bogey.
+-- Clock ran out with no accepted answer → triple bogey.
 create or replace function rw_timeout_hole(p_round_id uuid, p_hole int) returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare L record; v_strokes int;
 begin
   select * into L from rw_lock(p_round_id, p_hole);
   if (L.h).status <> 'pending' then raise exception 'Hole already played' using errcode = '22023'; end if;
-  v_strokes := (L.h).par + coalesce((L.c->>'timeout_rel')::int, 2);
+  v_strokes := (L.h).par + coalesce((L.c->>'timeout_rel')::int, 3);
   update round_holes set status = 'done', strokes = v_strokes where round_id = p_round_id and hole_number = p_hole;
   insert into submitted_answers (round_id, hole_number, kind, input, input_norm, status, strokes_after)
     values (p_round_id, p_hole, 'initial', '', '', 'timeout', v_strokes);
@@ -445,39 +467,53 @@ begin
   return jsonb_build_object('kind', 'scored', 'attempt', (rw_round_json(p_round_id)->'holes'->(p_hole - 1)->'attempts'->-1), 'round', rw_round_json(p_round_id));
 end $$;
 
+-- The mulligan (one per round, holes at par or worse). Always used once an accepted
+-- answer is played: rarer → replaces the score; same, more common or a repeat → +1;
+-- clock runs out → +1. Unrecognised answers are free practice swings.
 create or replace function rw_attack(p_round_id uuid, p_hole int, p_input text, p_ms int default null, p_final boolean default false, p_declined boolean default false) returns jsonb
 language plpgsql security definer set search_path = public as $$
-declare L record; m jsonb; v_share numeric; v_est boolean; v_rarest boolean; v_tier text; v_before int; v_after int; v_res text;
+declare L record; m jsonb; v_share numeric; v_est boolean; v_rarest boolean; v_band text; v_tier text; v_before int; v_after int; v_res text; v_dup boolean;
 begin
   select * into L from rw_lock(p_round_id, p_hole, true);
-  if (L.h).status <> 'answered' or (L.r).attacks_left <= 0 or (L.h).strokes <= rw_min_strokes((L.h).par) then
-    raise exception 'Attack the Pin is not available on this hole' using errcode = '22023';
+  if (L.h).status <> 'answered' or (L.r).attacks_left <= 0 or (L.h).strokes <= rw_min_strokes((L.h).par)
+     or (L.h).strokes - (L.h).par < coalesce((L.c->>'mulligan_min_rel')::int, 0) then
+    raise exception 'The mulligan is not available on this hole' using errcode = '22023';
   end if;
-  if (L.h).attack_opened_at is null
-     or now() > (L.h).attack_opened_at + make_interval(secs => (L.c->>'shot_clock_seconds')::int + (L.c->>'clock_grace_seconds')::int)
+  if (L.h).attack_opened_at is null then raise exception 'Open the mulligan first' using errcode = '22023'; end if;
+  v_before := (L.h).strokes;
+  if now() > (L.h).attack_opened_at + make_interval(secs => (L.c->>'shot_clock_seconds')::int + (L.c->>'clock_grace_seconds')::int)
      or (p_final and btrim(coalesce(p_input, '')) = '') then
-    return jsonb_build_object('kind', 'cancelled', 'round', rw_round_json(p_round_id));   -- out of time: score kept, no attack used
-  end if;
-  m := rw_resolve((L.h).question_id, p_input, p_final and not p_declined, p_declined);
-  if m->>'status' in ('empty', 'ambiguous', 'suggest') then return jsonb_build_object('kind', m->>'status', 'options', m->'options'); end if;
-  if m->>'status' = 'incorrect' then   -- practice swing: free, unless the clock has run out
-    if p_final and not p_declined then return jsonb_build_object('kind', 'cancelled', 'round', rw_round_json(p_round_id)); end if;
-    insert into unrecognised_answers (challenge_id, question_id, input_norm, sample) values ((L.r).challenge_id, (L.h).question_id, rw_normalise(p_input), left(p_input, 80))
-      on conflict (challenge_id, question_id, input_norm) do update set count = unrecognised_answers.count + 1;
-    return jsonb_build_object('kind', 'practice');
-  end if;
-  if exists (select 1 from submitted_answers where round_id = p_round_id and hole_number = p_hole and answer_key = m->>'key') then
-    return jsonb_build_object('kind', 'duplicate');
+    m := jsonb_build_object('status', 'timeout');
+  else
+    m := rw_resolve((L.h).question_id, p_input, p_final and not p_declined, p_declined);
+    if m->>'status' in ('empty', 'ambiguous', 'suggest') then return jsonb_build_object('kind', m->>'status', 'options', m->'options'); end if;
+    if m->>'status' = 'incorrect' then
+      if p_final and not p_declined then
+        m := jsonb_build_object('status', 'timeout');
+      else   -- practice swing: free while the clock runs
+        insert into unrecognised_answers (challenge_id, question_id, input_norm, sample) values ((L.r).challenge_id, (L.h).question_id, rw_normalise(p_input), left(p_input, 80))
+          on conflict (challenge_id, question_id, input_norm) do update set count = unrecognised_answers.count + 1;
+        return jsonb_build_object('kind', 'practice');
+      end if;
+    end if;
   end if;
 
-  v_before := (L.h).strokes;
   update rounds set attacks_left = attacks_left - 1, attacks_used = attacks_used + 1 where id = p_round_id;
-  select share, is_estimated, is_rarest into v_share, v_est, v_rarest from popularity_snapshots
+  if m->>'status' = 'timeout' then
+    v_after := v_before + coalesce((L.c->>'mulligan_timeout_penalty')::int, 1); v_res := 'timeout';
+    update round_holes set strokes = v_after, attack_opened_at = null where round_id = p_round_id and hole_number = p_hole;
+    insert into submitted_answers (round_id, hole_number, kind, input, input_norm, status, result, strokes_before, strokes_after, ms)
+      values (p_round_id, p_hole, 'attack', '', '', 'timeout', v_res, v_before, v_after, p_ms);
+    return jsonb_build_object('kind', 'scored', 'result', v_res, 'attempt', (rw_round_json(p_round_id)->'holes'->(p_hole - 1)->'attempts'->-1), 'round', rw_round_json(p_round_id));
+  end if;
+
+  v_dup := exists (select 1 from submitted_answers where round_id = p_round_id and hole_number = p_hole and answer_key = m->>'key');
+  select share, is_estimated, is_rarest, band into v_share, v_est, v_rarest, v_band from popularity_snapshots
    where challenge_id = (L.r).challenge_id and question_id = (L.h).question_id and answer_key = m->>'key';
   if v_share is null then v_share := 0; v_est := false; v_rarest := false; end if;
-  v_tier := rw_tier(v_share, v_rarest, (L.h).par, L.c);
-  -- "Rarer" = an answer whose score beats the answer currently held
-  if rw_tier_strokes((L.h).par, v_tier) < rw_tier_strokes((L.h).par, (L.h).best_tier) then
+  v_tier := rw_tier(v_band, v_rarest, (L.h).par);
+  -- "Rarer" = a different answer whose score beats the answer currently held
+  if not v_dup and rw_tier_strokes((L.h).par, v_tier) < rw_tier_strokes((L.h).par, (L.h).best_tier) then
     v_after := rw_tier_strokes((L.h).par, v_tier); v_res := 'improved';
     update round_holes set strokes = v_after, best_key = m->>'key', best_share = v_share, best_estimated = v_est, best_tier = v_tier
      where round_id = p_round_id and hole_number = p_hole;
@@ -617,7 +653,7 @@ begin
   if r.finished_at is null then raise exception 'Finish your round to see all the answers' using errcode = '22023'; end if;
   return jsonb_build_object('holes', (
     select jsonb_agg(jsonb_build_object('hole', h.hole_number, 'question', q.text, 'answers', (
-      select coalesce(jsonb_agg(jsonb_build_object('key', p.answer_key, 'canonical', v.canonical, 'share', p.share, 'estimated', p.is_estimated, 'rarest', p.is_rarest) order by p.share desc, v.canonical), '[]'::jsonb)
+      select coalesce(jsonb_agg(jsonb_build_object('key', p.answer_key, 'canonical', v.canonical, 'share', p.share, 'estimated', p.is_estimated, 'rarest', p.is_rarest, 'band', p.band) order by p.share desc, v.canonical), '[]'::jsonb)
         from popularity_snapshots p join valid_answers v on v.question_id = p.question_id and v.key = p.answer_key
        where p.challenge_id = r.challenge_id and p.question_id = h.question_id)) order by h.hole_number)
       from round_holes h join questions q on q.id = h.question_id where h.round_id = r.id));
@@ -667,8 +703,12 @@ language plpgsql security definer set search_path = public as $$
 begin
   perform rw_require_admin();
   update scoring_config set
-    t_eagle = coalesce((p->>'t_eagle')::numeric, t_eagle), t_birdie = coalesce((p->>'t_birdie')::numeric, t_birdie),
-    t_par = coalesce((p->>'t_par')::numeric, t_par),
+    b_eagle = coalesce((p->>'b_eagle')::numeric, b_eagle), b_birdie = coalesce((p->>'b_birdie')::numeric, b_birdie),
+    b_par = coalesce((p->>'b_par')::numeric, b_par), b_bogey = coalesce((p->>'b_bogey')::numeric, b_bogey),
+    timeout_rel = coalesce((p->>'timeout_rel')::int, timeout_rel),
+    attack_same_penalty = coalesce((p->>'attack_same_penalty')::int, attack_same_penalty),
+    mulligan_timeout_penalty = coalesce((p->>'mulligan_timeout_penalty')::int, mulligan_timeout_penalty),
+    mulligan_min_rel = coalesce((p->>'mulligan_min_rel')::int, mulligan_min_rel),
     attacks_per_round = coalesce((p->>'attacks_per_round')::int, attacks_per_round),
     shot_clock_seconds = coalesce((p->>'shot_clock_seconds')::int, shot_clock_seconds),
     smoothing_prior = coalesce((p->>'smoothing_prior')::int, smoothing_prior),

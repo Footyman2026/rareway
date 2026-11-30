@@ -5,8 +5,8 @@ import { readFileSync } from 'node:fs';
 import { DEFAULT_CONFIG } from '../js/engine/config.js';
 import { normalise, answerKey, matchAnswer } from '../js/engine/match.js';
 import {
-  tierFor, strokesForTier, minStrokes, resultFor, newRound, applyInitial, applyAttack,
-  canAttack, bankHole, advance, summarise, compareForLeaderboard,
+  tierFor, strokesForTier, minStrokes, resultFor, newRound, applyInitial, applyAttack, applyAttackTimeout,
+  canAttack, assignBands, bankHole, advance, summarise, compareForLeaderboard,
 } from '../js/engine/scoring.js';
 import { designateRarest, validateExclusive } from '../js/engine/rarest.js';
 import { seedShares } from '../js/engine/bank.js';
@@ -17,7 +17,10 @@ import { buildDailyCourse, dayIndex, rngFor } from '../js/engine/daily.js';
 
 const V = JSON.parse(readFileSync(new URL('./vectors.json', import.meta.url)));
 const cfg = structuredClone(DEFAULT_CONFIG);
-const ok = (key, share, rarest = false) => ({ status: 'correct', key, canonical: key, share, estimated: true, rarest });
+test('one mulligan per round by default', () => assert.equal(DEFAULT_CONFIG.attacksPerRound, 1));
+cfg.attacksPerRound = 3; // mechanics below are tested with several retakes
+cfg.mulliganMinRel = -9;  // …and on any hole (the default restriction is tested separately)
+const ok = (key, band, rarest = false) => ({ status: 'correct', key, canonical: key, share: 0.1, band, estimated: true, rarest });
 const TIMEOUT = { status: 'timeout' };
 
 test('normalise', () => {
@@ -35,67 +38,101 @@ test('match vectors', () => {
   }
 });
 
-test('scoring table: exclusive rarest + popularity bands, every par', () => {
-  for (const [share, rarest, par, strokes] of V.tiers) {
-    assert.equal(strokesForTier(par, tierFor(share, rarest, par, cfg.thresholds)), strokes, `share ${share} rarest ${rarest} par ${par}`);
-  }
-  // The brief's table
-  const table = { 3: { rarest: 1, birdie: 2, par: 3, bogey: 4 }, 4: { rarest: 1, eagle: 2, birdie: 3, par: 4, bogey: 5 }, 5: { rarest: 2, eagle: 3, birdie: 4, par: 5, bogey: 6 } };
+test('bands: rank-based, deterministic midpoint rounding, rarest excluded', () => {
+  const B = DEFAULT_CONFIG.bands;
+  // 1000 equal answers: band sizes follow the percentages exactly
+  const keys = Array.from({ length: 1001 }, (_, i) => 'k' + String(i).padStart(4, '0'));
+  const sh = Object.fromEntries(keys.map(k => [k, 1 / 1001]));
+  const m = assignBands(keys, sh, 'k0000', B);
+  const n = (b) => Object.values(m).filter(x => x === b).length;
+  assert.deepEqual([n('rarest'), n('eagle'), n('birdie'), n('par'), n('bogey'), n('double')], [1, 5, 45, 250, 450, 250]);
+  // the eagle band is the RAREST answers
+  assert.ok(Object.entries(m).filter(([, b]) => b === 'eagle').every(([k]) => k <= 'k0006'));
+  // Skewed small list: midpoint of each answer's slice decides
+  const sk = { a: 0.50, b: 0.30, c: 0.15, d: 0.04, e: 0.009, f: 0.001 };
+  const mb = assignBands(Object.keys(sk), sk, 'f', B);
+  // rest total 0.999: e mid ≈ 0.45% → eagle; d mid ≈ 2.9% → birdie; c mid ≈ 12.9% → par; b mid ≈ 35.4% → bogey; a mid ≈ 74.9% → bogey
+  assert.deepEqual(mb, { f: 'rarest', e: 'eagle', d: 'birdie', c: 'par', b: 'bogey', a: 'bogey' });
+  // ties are ranked by key, so the result never depends on input order
+  const t = { z: 0.2, y: 0.2, x: 0.2, w: 0.2, v: 0.2 };
+  assert.deepEqual(assignBands(['z', 'y', 'x', 'w', 'v'], t, null, B), assignBands(['v', 'w', 'x', 'y', 'z'], t, null, B));
+});
+
+test('scoring table: exclusive rarest + rank bands, every par', () => {
+  const table = { 3: { rarest: 1, birdie: 2, par: 3, bogey: 4, double: 5 }, 4: { rarest: 1, eagle: 2, birdie: 3, par: 4, bogey: 5, double: 6 }, 5: { rarest: 2, eagle: 3, birdie: 4, par: 5, bogey: 6, double: 7 } };
   for (const [par, row] of Object.entries(table)) for (const [tier, n] of Object.entries(row)) assert.equal(strokesForTier(Number(par), tier), n, `par ${par} ${tier}`);
-  assert.equal(tierFor(0.001, false, 3, cfg.thresholds), 'birdie');   // no eagle on a par 3
+  assert.equal(tierFor('eagle', false, 3), 'birdie');   // no eagle on a par 3
+  assert.equal(tierFor('double', true, 4), 'rarest');
   assert.equal(resultFor(4, 1).label, 'Hole-in-one');
   assert.equal(resultFor(5, 2).label, 'Albatross');
   assert.equal(minStrokes(3), 1); assert.equal(minStrokes(5), 2);
 });
 
-function round(pars = [4, 3, 5, 4, 4, 3, 4, 5, 4]) {
-  return newRound({ date: '2026-12-01', number: 1, courseId: 'x', holes: pars.map((par, i) => ({ par, questionId: 'q' + i })), cfg });
+function round(pars = [4, 3, 5, 4, 4, 3, 4, 5, 4], c = cfg) {
+  return newRound({ date: '2026-12-01', number: 1, courseId: 'x', holes: pars.map((par, i) => ({ par, questionId: 'q' + i })), cfg: c });
 }
 
-test('first answers, timeouts and pick-ups', () => {
+test('first answers, timeouts (triple bogey) and pick-ups', () => {
   for (const par of [3, 4, 5]) {
-    const r = round([par]); applyInitial(r, 0, ok('x', 0.5, true), cfg);
+    const r = round([par]); applyInitial(r, 0, ok('x', 'double', true), cfg);
     assert.equal(r.holes[0].strokes, minStrokes(par)); assert.equal(r.holes[0].best.tier, 'rarest');
-    const t = round([par]); applyInitial(t, 0, TIMEOUT, cfg); assert.equal(t.holes[0].strokes, par + 2);
+    const t = round([par]); applyInitial(t, 0, TIMEOUT, cfg); assert.equal(t.holes[0].strokes, par + 3);
     const s = round([par]); applyInitial(s, 0, { status: 'skip' }, cfg); assert.equal(s.holes[0].strokes, par + 3);
-    const c = round([par]); applyInitial(c, 0, ok('x', 0.0001), cfg); assert.ok(c.holes[0].strokes > minStrokes(par), 'non-rarest never reaches the minimum');
+    const d = round([par]); applyInitial(d, 0, ok('x', 'double'), cfg); assert.equal(d.holes[0].strokes, par + 2);
+    const c = round([par]); applyInitial(c, 0, ok('x', 'eagle'), cfg); assert.ok(c.holes[0].strokes > minStrokes(par), 'non-rarest never reaches the minimum');
   }
 });
 
-test('attack: rarer improves; same or worse +1; can reach the rarest; duplicates are free', () => {
+test('mulligan: rarer improves; same, worse or a repeat +1; can reach the rarest', () => {
   const r = round([4]);
-  applyInitial(r, 0, ok('paris', 0.30), cfg);                // bogey 5
-  assert.equal(applyAttack(r, 0, ok('paris', 0.30), cfg).result, 'duplicate');
-  assert.equal(r.attacksLeft, 3);
-  assert.equal(applyAttack(r, 0, ok('rome', 0.2), cfg).result, 'not-rarer');   // also bogey → +1
-  assert.equal(r.holes[0].strokes, 6);
-  assert.equal(applyAttack(r, 0, ok('vilnius', 0.004), cfg).result, 'improved'); // eagle 2
+  applyInitial(r, 0, ok('paris', 'bogey'), cfg);              // bogey 5
+  assert.equal(applyAttack(r, 0, ok('paris', 'bogey'), cfg).result, 'not-rarer');   // replay → +1, mulligan used
+  assert.equal(r.attacksLeft, 2); assert.equal(r.holes[0].strokes, 6);
+  assert.equal(applyAttack(r, 0, ok('rome', 'bogey'), cfg).result, 'not-rarer');
+  assert.equal(r.holes[0].strokes, 7);
+  assert.equal(applyAttack(r, 0, ok('vilnius', 'eagle'), cfg).result, 'improved'); // eagle 2
   assert.equal(r.holes[0].strokes, 2);
-  assert.equal(applyAttack(r, 0, ok('nicosia', 0.3, true), cfg).result, 'improved'); // the rarest → 1
-  assert.equal(r.holes[0].strokes, 1);
-  assert.equal(canAttack(r, r.holes[0]), false);             // minimum reached
-  assert.throws(() => applyAttack(r, 0, { status: 'incorrect' }, cfg));
+  const r2 = round([4]); applyInitial(r2, 0, ok('a', 'par'), cfg);
+  assert.equal(applyAttack(r2, 0, ok('nicosia', 'bogey', true), cfg).result, 'improved'); // the rarest → 1
+  assert.equal(r2.holes[0].strokes, 1);
+  assert.equal(canAttack(r2, r2.holes[0]), false);            // minimum reached
+  assert.throws(() => applyAttack(r2, 0, { status: 'incorrect' }, cfg));
+});
+
+test('mulligan timeout costs a stroke and uses the mulligan', () => {
+  const r = round([4]); applyInitial(r, 0, ok('a', 'double'), cfg);
+  assert.equal(applyAttackTimeout(r, 0, cfg).result, 'timeout');
+  assert.equal(r.holes[0].strokes, 7); assert.equal(r.attacksUsed, 1);
+});
+
+test('default mulligan: one per round, only on a hole at par or worse', () => {
+  const d = structuredClone(DEFAULT_CONFIG);
+  const r = round([4, 4, 4], d);
+  applyInitial(r, 0, ok('a', 'birdie'), d); assert.equal(r.holes[0].status, 'banked', 'under par: no mulligan');
+  applyInitial(r, 1, ok('b', 'par'), d); assert.equal(canAttack(r, r.holes[1]), true);
+  applyAttack(r, 1, ok('c', 'double'), d); bankHole(r, 1);
+  applyInitial(r, 2, ok('d', 'double'), d); assert.equal(r.holes[2].status, 'banked', 'mulligan already used');
 });
 
 test('par 3: eagle-band answer cannot improve on a birdie (same score) → +1', () => {
   const r = round([3]);
-  applyInitial(r, 0, ok('a', 0.02), cfg);                    // birdie 2
-  assert.equal(applyAttack(r, 0, ok('b', 0.001), cfg).result, 'not-rarer');
+  applyInitial(r, 0, ok('a', 'birdie'), cfg);                 // birdie 2
+  assert.equal(applyAttack(r, 0, ok('b', 'eagle'), cfg).result, 'not-rarer');
   assert.equal(r.holes[0].strokes, 3);
 });
 
-test('attack unavailable after timeout / pick-up / at minimum / none left', () => {
+test('mulligan unavailable after timeout / pick-up / at minimum / none left', () => {
   const r = round([3, 4, 4, 4]);
-  applyInitial(r, 0, ok('a', 0.5, true), cfg); assert.equal(r.holes[0].status, 'banked');
+  applyInitial(r, 0, ok('a', 'par', true), cfg); assert.equal(r.holes[0].status, 'banked');
   applyInitial(r, 1, TIMEOUT, cfg); assert.equal(r.holes[1].status, 'done');
-  assert.throws(() => applyAttack(r, 1, ok('b', 0.0001), cfg));
-  r.attacksLeft = 0; applyInitial(r, 2, ok('a', 0.3), cfg); assert.equal(r.holes[2].status, 'banked');
+  assert.throws(() => applyAttack(r, 1, ok('b', 'eagle'), cfg));
+  r.attacksLeft = 0; applyInitial(r, 2, ok('a', 'bogey'), cfg); assert.equal(r.holes[2].status, 'banked');
 });
 
 test('summary, expiry and leaderboard ordering', () => {
   const r = round([4, 4]);
-  applyInitial(r, 0, ok('a', 0.02), cfg); bankHole(r, 0); advance(r);
-  applyInitial(r, 1, ok('b', 0.2, true), cfg); bankHole(r, 1); advance(r);
+  applyInitial(r, 0, { ...ok('a', 'birdie'), share: 0.02 }, cfg); bankHole(r, 0); advance(r);
+  applyInitial(r, 1, { ...ok('b', 'bogey', true), share: 0.2 }, cfg); bankHole(r, 1); advance(r);
   assert.equal(r.finished, true); assert.equal(r.attacksLeft, 0);
   const s = summarise(r);
   assert.equal(s.strokes, 4); assert.equal(s.toPar, -4);
@@ -111,7 +148,7 @@ test('VALIDATION: every question has exactly one answer that can make the minimu
     const sh = seedShares(q);
     for (const date of ['2026-11-30', '2026-12-01', '2026-12-25', 'practice']) {
       const des = designateRarest(q, sh, date, q.rarest || null);
-      problems.push(...validateExclusive(q, sh, des, cfg.thresholds));
+      problems.push(...validateExclusive(q, sh, des, cfg.bands));
     }
     // aliases of the designated answer score identically (they resolve to the same key)
     const des = designateRarest(q, sh, '2026-12-01');
@@ -188,7 +225,7 @@ test('handicap: provisional then best 8 of 20', () => {
 
 test('daily course: deterministic, correct pars and difficulty, no repeats within a cycle', () => {
   const qs = [];
-  for (let d = 1; d <= 3; d++) for (let i = 0; i < (d === 2 ? 50 : 25); i++) qs.push({ id: `d${d}-${String(i).padStart(2, '0')}`, difficulty: d, category: ['a', 'b', 'c'][i % 3] });
+  for (let d = 1; d <= 4; d++) for (let i = 0; i < (d === 2 ? 40 : d === 4 ? 10 : 20); i++) qs.push({ id: `d${d}-${String(i).padStart(2, '0')}`, difficulty: d, category: ['a', 'b', 'c'][i % 3] });
   const dayKey = (n) => new Date(Date.UTC(2026, 10, 30) + n * 86400000).toISOString().slice(0, 10); // launch + n days
   const a = buildDailyCourse(qs, dayKey(4), cfg);
   assert.deepEqual(a, buildDailyCourse(qs, dayKey(4), cfg));
@@ -196,10 +233,31 @@ test('daily course: deterministic, correct pars and difficulty, no repeats withi
   assert.equal(buildDailyCourse(qs, dayKey(0), cfg).number, 1);
   assert.deepEqual(a.holes.map(h => h.par), cfg.layout);
   assert.equal(a.holes.reduce((s, h) => s + h.par, 0), 36);
-  for (const h of a.holes) assert.equal(Number(h.questionId[1]), cfg.difficultyForPar[h.par]);
-  const seen = new Set();
-  for (let day = 0; day < 10; day++) {              // 10 days = one full cycle for every pool
-    for (const h of buildDailyCourse(qs, dayKey(day), cfg).holes) { assert.ok(!seen.has(h.questionId), `repeat ${h.questionId} on day ${day}`); seen.add(h.questionId); }
+  a.holes.forEach((h, i) => assert.equal(Number(h.questionId[1]), cfg.holeDifficulty[i]));
+  const count = (d) => cfg.holeDifficulty.filter(x => x === d).length;
+  assert.deepEqual([1, 2, 3, 4].map(count), [2, 4, 2, 1]);   // two accessible, four moderate, two difficult, one exceptional
+  for (let day = 0; day < 10; day++) {
+    const ids = buildDailyCourse(qs, dayKey(day), cfg).holes.map(h => h.questionId);
+    assert.equal(new Set(ids).size, 9, `no repeats within a round (day ${day})`);
   }
   assert.equal(dayIndex('2027-01-01', '2026-12-01'), 31);
+});
+
+test('real bank: daily rounds use at most one question per structure family', () => {
+  for (let day = 0; day < 120; day++) {
+    const key = new Date(Date.UTC(2026, 10, 30) + day * 86400000).toISOString().slice(0, 10);
+    const qs = buildDailyCourse(QUESTIONS, key, DEFAULT_CONFIG).holes.map(h => QUESTIONS.find(q => q.id === h.questionId));
+    const fam = qs.map(q => q.family || q.id.replace(/-[a-z]$/, ''));
+    assert.equal(new Set(fam).size, 9, `${key}: ${fam.join(', ')}`);
+    qs.forEach((q, i) => assert.equal(q.difficulty, DEFAULT_CONFIG.holeDifficulty[i]));
+  }
+});
+
+test('balance simulation runs 10,000 rounds through the real engine', async () => {
+  const { simulate } = await import('../tools/simulate.mjs');
+  const r = simulate({ rounds: 10000, seed: 3, days: 60 });
+  assert.equal(r.overall.rounds, 10000);
+  assert.ok(r.overall.tenUnderOrBetter < 0.5, '-10 or better stays extraordinary');
+  assert.ok(r.overall.average > 2, 'an average round is over par');
+  assert.ok(r.byType.Expert.average < r.byType.Novice.average, 'knowledge is rewarded');
 });

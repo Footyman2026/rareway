@@ -2,9 +2,10 @@
 begin;
 insert into courses (id, name, theme) values ('coastal-open', 'The Coastal Open', 'British coastal links') on conflict (id) do update set name = excluded.name, theme = excluded.theme;
 delete from holes where course_id = 'coastal-open';
-insert into holes (course_id, number, par) values ('coastal-open', 1, 4), ('coastal-open', 2, 3), ('coastal-open', 3, 5), ('coastal-open', 4, 4), ('coastal-open', 5, 4), ('coastal-open', 6, 3), ('coastal-open', 7, 4), ('coastal-open', 8, 5), ('coastal-open', 9, 4);
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('geo-oceans', 'Name one of the world’s five oceans', 'Geography', 1, 'International Hydrographic Organization', null, null, false, 'Only 5 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into holes (course_id, number, par, difficulty) values ('coastal-open', 1, 4, 2), ('coastal-open', 2, 3, 1), ('coastal-open', 3, 5, 3), ('coastal-open', 4, 4, 2), ('coastal-open', 5, 4, 2), ('coastal-open', 6, 3, 1), ('coastal-open', 7, 4, 3), ('coastal-open', 8, 5, 4), ('coastal-open', 9, 4, 2)
+  on conflict (course_id, number) do update set par = excluded.par, difficulty = excluded.difficulty;
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('geo-oceans', 'Name one of the world’s five oceans', 'Geography', 1, 'International Hydrographic Organization', null, null, false, 'Too simple for daily play', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('geo-oceans', 'atlantic', 'Atlantic', 90),
   ('geo-oceans', 'pacific', 'Pacific', 95),
   ('geo-oceans', 'indian', 'Indian', 60),
@@ -24,8 +25,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('geo-oceans', 'southern', 'Antarctic Ocean', rw_normalise('Antarctic Ocean')),
   ('geo-oceans', 'southern', 'Antarctic', rw_normalise('Antarctic'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('geo-continents', 'Name one of the seven continents', 'Geography', 1, 'Seven-continent model', null, null, false, 'Only 7 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('geo-continents', 'Name one of the seven continents', 'Geography', 1, 'Seven-continent model', null, null, false, 'Too simple for daily play', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('geo-continents', 'africa', 'Africa', 70),
   ('geo-continents', 'antarctica', 'Antarctica', 35),
   ('geo-continents', 'asia', 'Asia', 70),
@@ -44,8 +45,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('geo-continents', 'north-america', 'North America', rw_normalise('North America')),
   ('geo-continents', 'south-america', 'South America', rw_normalise('South America'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('geo-great-lakes', 'Name one of the Great Lakes of North America', 'Geography', 1, 'US EPA Great Lakes', null, null, false, 'Only 5 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('geo-great-lakes', 'Name one of the Great Lakes of North America', 'Geography', 1, 'US EPA Great Lakes', null, null, false, 'Only 5 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('geo-great-lakes', 'superior', 'Superior', 70),
   ('geo-great-lakes', 'michigan', 'Michigan', 50),
   ('geo-great-lakes', 'huron', 'Huron', 35),
@@ -63,8 +64,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('geo-great-lakes', 'ontario', 'Ontario', rw_normalise('Ontario')),
   ('geo-great-lakes', 'ontario', 'Lake Ontario', rw_normalise('Lake Ontario'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('geo-eu-capitals', 'Name the capital city of a European Union member state', 'Geography', 2, 'europa.eu member countries', '2026', null, false, 'Only 27 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('geo-eu-capitals', 'Name the capital city of a European Union member state', 'Geography', 2, 'europa.eu member countries', '2026', null, true, null, 'capitals')
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('geo-eu-capitals', 'paris', 'Paris', 95),
   ('geo-eu-capitals', 'berlin', 'Berlin', 80),
   ('geo-eu-capitals', 'rome', 'Rome', 75),
@@ -124,8 +125,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('geo-eu-capitals', 'valletta', 'Valetta', rw_normalise('Valetta')),
   ('geo-eu-capitals', 'nicosia', 'Nicosia', rw_normalise('Nicosia'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('geo-m-countries', 'Name a UN member country beginning with the letter M', 'Geography', 2, 'UN member states', null, null, false, 'Only 18 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('geo-m-countries', 'Name a UN member country beginning with the letter M', 'Geography', 2, 'UN member states', null, null, false, 'Only 18 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('geo-m-countries', 'mexico', 'Mexico', 90),
   ('geo-m-countries', 'morocco', 'Morocco', 40),
   ('geo-m-countries', 'malta', 'Malta', 30),
@@ -167,8 +168,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('geo-m-countries', 'micronesia', 'Federated States of Micronesia', rw_normalise('Federated States of Micronesia'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('geo-m-countries', rw_normalise('Macedonia')), ('geo-m-countries', rw_normalise('Martinique')), ('geo-m-countries', rw_normalise('Macau')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('geo-south-america', 'Name a sovereign country in South America', 'Geography', 2, 'UN geoscheme', null, null, false, 'Only 12 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('geo-south-america', 'Name a sovereign country in South America', 'Geography', 2, 'UN geoscheme', null, null, false, 'Only 12 possible answers — needs 20 at this difficulty', 'continent-countries')
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('geo-south-america', 'brazil', 'Brazil', 95),
   ('geo-south-america', 'argentina', 'Argentina', 75),
   ('geo-south-america', 'chile', 'Chile', 40),
@@ -197,8 +198,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('geo-south-america', 'suriname', 'Surinam', rw_normalise('Surinam'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('geo-south-america', rw_normalise('French Guiana')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('geo-germany-borders', 'Name a country that shares a land border with Germany', 'Geography', 2, 'CIA World Factbook', null, null, false, 'Only 9 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('geo-germany-borders', 'Name a country that shares a land border with Germany', 'Geography', 2, 'CIA World Factbook', null, null, false, 'Only 9 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('geo-germany-borders', 'france', 'France', 90),
   ('geo-germany-borders', 'poland', 'Poland', 55),
   ('geo-germany-borders', 'austria', 'Austria', 50),
@@ -221,8 +222,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('geo-germany-borders', 'czech-republic', 'Czechia', rw_normalise('Czechia')),
   ('geo-germany-borders', 'luxembourg', 'Luxembourg', rw_normalise('Luxembourg'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('geo-us-states', 'Name a US state', 'Geography', 2, 'US Census Bureau', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('geo-us-states', 'Name a US state', 'Geography', 1, 'US Census Bureau', null, null, true, null, null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('geo-us-states', 'california', 'California', 90),
   ('geo-us-states', 'texas', 'Texas', 80),
   ('geo-us-states', 'florida', 'Florida', 70),
@@ -326,8 +327,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('geo-us-states', 'south-dakota', 'South Dakota', rw_normalise('South Dakota'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('geo-us-states', rw_normalise('Washington DC')), ('geo-us-states', rw_normalise('District of Columbia')), ('geo-us-states', rw_normalise('Puerto Rico')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('geo-n-states', 'Name a US state beginning with the letter N', 'Geography', 2, 'US Census Bureau', null, null, false, 'Only 8 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('geo-n-states', 'Name a US state beginning with the letter N', 'Geography', 2, 'US Census Bureau', null, null, false, 'Only 8 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('geo-n-states', 'new-york', 'New York', 90),
   ('geo-n-states', 'nevada', 'Nevada', 50),
   ('geo-n-states', 'new-jersey', 'New Jersey', 35),
@@ -346,8 +347,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('geo-n-states', 'new-hampshire', 'New Hampshire', rw_normalise('New Hampshire')),
   ('geo-n-states', 'north-dakota', 'North Dakota', rw_normalise('North Dakota'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('geo-africa', 'Name a UN member country in Africa', 'Geography', 3, 'UN member states (54 African members)', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('geo-africa', 'Name a UN member country in Africa', 'Geography', 3, 'UN member states (54 African members)', null, null, true, null, 'continent-countries')
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('geo-africa', 'egypt', 'Egypt', 80),
   ('geo-africa', 'south-africa', 'South Africa', 70),
   ('geo-africa', 'nigeria', 'Nigeria', 50),
@@ -471,8 +472,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('geo-africa', 'sao-tome-and-principe', 'Sao Tome and Principe', rw_normalise('Sao Tome and Principe'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('geo-africa', rw_normalise('Western Sahara')), ('geo-africa', rw_normalise('Somaliland')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('geo-uk-national-parks', 'Name a national park in England (including the Broads)', 'Geography', 2, 'National Parks England', null, null, false, 'Only 10 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('geo-uk-national-parks', 'Name a national park in England (including the Broads)', 'Geography', 2, 'National Parks England', null, null, false, 'Only 10 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('geo-uk-national-parks', 'lake-district', 'Lake District', 80),
   ('geo-uk-national-parks', 'peak-district', 'Peak District', 70),
   ('geo-uk-national-parks', 'yorkshire-dales', 'Yorkshire Dales', 40),
@@ -497,8 +498,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('geo-uk-national-parks', 'the-broads', 'Norfolk Broads', rw_normalise('Norfolk Broads'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('geo-uk-national-parks', rw_normalise('Snowdonia')), ('geo-uk-national-parks', rw_normalise('Eryri')), ('geo-uk-national-parks', rw_normalise('Cairngorms')), ('geo-uk-national-parks', rw_normalise('Brecon Beacons')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('geo-scottish-cities', 'Name one of Scotland’s eight cities', 'Geography', 2, 'UK Government list of cities', '2022', null, false, 'Only 8 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('geo-scottish-cities', 'Name one of Scotland’s eight cities', 'Geography', 2, 'UK Government list of cities', '2022', null, false, 'Only 8 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('geo-scottish-cities', 'edinburgh', 'Edinburgh', 90),
   ('geo-scottish-cities', 'glasgow', 'Glasgow', 85),
   ('geo-scottish-cities', 'aberdeen', 'Aberdeen', 40),
@@ -517,8 +518,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('geo-scottish-cities', 'perth', 'Perth', rw_normalise('Perth')),
   ('geo-scottish-cities', 'dunfermline', 'Dunfermline', rw_normalise('Dunfermline'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('geo-welsh-cities', 'Name one of the seven cities in Wales', 'Geography', 3, 'UK Government list of cities', '2022', null, false, 'Only 7 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('geo-welsh-cities', 'Name one of the seven cities in Wales', 'Geography', 3, 'UK Government list of cities', '2022', null, false, 'Only 7 possible answers — needs 12 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('geo-welsh-cities', 'cardiff', 'Cardiff', 90),
   ('geo-welsh-cities', 'swansea', 'Swansea', 60),
   ('geo-welsh-cities', 'newport', 'Newport', 30),
@@ -538,8 +539,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('geo-welsh-cities', 'st-asaph', 'Saint Asaph', rw_normalise('Saint Asaph'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('geo-welsh-cities', rw_normalise('Aberystwyth')), ('geo-welsh-cities', rw_normalise('Llandudno')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('geo-london-boroughs', 'Name one of the 32 London boroughs', 'Geography', 2, 'London Councils', null, null, false, 'Only 32 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('geo-london-boroughs', 'Name one of the 32 London boroughs', 'Geography', 2, 'London Councils', null, null, true, null, null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('geo-london-boroughs', 'westminster', 'Westminster', 40),
   ('geo-london-boroughs', 'camden', 'Camden', 45),
   ('geo-london-boroughs', 'islington', 'Islington', 35),
@@ -610,8 +611,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('geo-london-boroughs', 'barking-and-dagenham', 'Barking and Dagenham', rw_normalise('Barking and Dagenham'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('geo-london-boroughs', rw_normalise('City of London')), ('geo-london-boroughs', rw_normalise('Chelsea')), ('geo-london-boroughs', rw_normalise('Fulham')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('geo-tube-lines', 'Name a London Underground line (not the Elizabeth line or Overground)', 'Geography', 2, 'Transport for London', null, null, false, 'Only 11 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('geo-tube-lines', 'Name a London Underground line (not the Elizabeth line or Overground)', 'Geography', 2, 'Transport for London', null, null, false, 'Only 11 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('geo-tube-lines', 'central', 'Central', 45),
   ('geo-tube-lines', 'northern', 'Northern', 45),
   ('geo-tube-lines', 'victoria', 'Victoria', 40),
@@ -648,8 +649,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('geo-tube-lines', 'waterloo-city', 'Waterloo & City line', rw_normalise('Waterloo & City line'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('geo-tube-lines', rw_normalise('Elizabeth')), ('geo-tube-lines', rw_normalise('Overground')), ('geo-tube-lines', rw_normalise('DLR')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('geo-channel-islands', 'Name an island in the Channel Islands', 'Geography', 2, 'States of Jersey / States of Guernsey', null, null, false, 'Only 9 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('geo-channel-islands', 'Name an island in the Channel Islands', 'Geography', 2, 'States of Jersey / States of Guernsey', null, null, false, 'Only 9 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('geo-channel-islands', 'jersey', 'Jersey', 90),
   ('geo-channel-islands', 'guernsey', 'Guernsey', 80),
   ('geo-channel-islands', 'alderney', 'Alderney', 30),
@@ -670,8 +671,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('geo-channel-islands', 'lihou', 'Lihou', rw_normalise('Lihou')),
   ('geo-channel-islands', 'burhou', 'Burhou', rw_normalise('Burhou'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('geo-canada', 'Name a Canadian province or territory', 'Geography', 2, 'Government of Canada', null, null, false, 'Only 13 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('geo-canada', 'Name a Canadian province or territory', 'Geography', 2, 'Government of Canada', null, null, false, 'Only 13 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('geo-canada', 'ontario', 'Ontario', 70),
   ('geo-canada', 'quebec', 'Quebec', 70),
   ('geo-canada', 'british-columbia', 'British Columbia', 55),
@@ -702,8 +703,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('geo-canada', 'northwest-territories', 'Northwest Territories', rw_normalise('Northwest Territories')),
   ('geo-canada', 'nunavut', 'Nunavut', rw_normalise('Nunavut'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('geo-australia-states', 'Name one of Australia’s six states', 'Geography', 2, 'Australian Government', null, null, false, 'Only 6 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('geo-australia-states', 'Name one of Australia’s six states', 'Geography', 2, 'Australian Government', null, null, false, 'Only 6 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('geo-australia-states', 'new-south-wales', 'New South Wales', 70),
   ('geo-australia-states', 'victoria', 'Victoria', 60),
   ('geo-australia-states', 'queensland', 'Queensland', 60),
@@ -720,8 +721,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('geo-australia-states', 'tasmania', 'Tasmania', rw_normalise('Tasmania'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('geo-australia-states', rw_normalise('Northern Territory')), ('geo-australia-states', rw_normalise('Australian Capital Territory')), ('geo-australia-states', rw_normalise('ACT')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('geo-sa-capitals', 'Name the capital city of a South American country', 'Geography', 3, 'CIA World Factbook', null, null, false, 'Only 13 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('geo-sa-capitals', 'Name the capital city of a South American country', 'Geography', 3, 'CIA World Factbook', null, null, true, null, 'capitals')
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('geo-sa-capitals', 'buenos-aires', 'Buenos Aires', 80),
   ('geo-sa-capitals', 'lima', 'Lima', 45),
   ('geo-sa-capitals', 'santiago', 'Santiago', 40),
@@ -751,8 +752,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('geo-sa-capitals', 'paramaribo', 'Paramaribo', rw_normalise('Paramaribo'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('geo-sa-capitals', rw_normalise('Rio de Janeiro')), ('geo-sa-capitals', rw_normalise('Sao Paulo')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('geo-france-borders', 'Name a country that shares a land border with France (including its overseas territories)', 'Geography', 3, 'CIA World Factbook (Brazil & Suriname via French Guiana; Netherlands via Saint Martin)', null, null, false, 'Only 11 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('geo-france-borders', 'Name a country that shares a land border with France (including its overseas territories)', 'Geography', 3, 'CIA World Factbook (Brazil & Suriname via French Guiana; Netherlands via Saint Martin)', null, null, false, 'Only 11 possible answers — needs 12 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('geo-france-borders', 'spain', 'Spain', 80),
   ('geo-france-borders', 'germany', 'Germany', 70),
   ('geo-france-borders', 'italy', 'Italy', 60),
@@ -778,8 +779,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('geo-france-borders', 'netherlands', 'Netherlands', rw_normalise('Netherlands')),
   ('geo-france-borders', 'netherlands', 'Holland', rw_normalise('Holland'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('geo-landlocked-eu', 'Name a landlocked member state of the European Union', 'Geography', 3, 'europa.eu', '2026', null, false, 'Only 5 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('geo-landlocked-eu', 'Name a landlocked member state of the European Union', 'Geography', 3, 'europa.eu', '2026', null, false, 'Only 5 possible answers — needs 12 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('geo-landlocked-eu', 'austria', 'Austria', 60),
   ('geo-landlocked-eu', 'hungary', 'Hungary', 45),
   ('geo-landlocked-eu', 'czech-republic', 'Czech Republic', 40),
@@ -793,43 +794,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('geo-landlocked-eu', 'slovakia', 'Slovakia', rw_normalise('Slovakia')),
   ('geo-landlocked-eu', 'luxembourg', 'Luxembourg', rw_normalise('Luxembourg'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('geo-equator', 'Name a country that the Equator passes through', 'Geography', 3, 'Standard 13-country list (Maldives & Kiribati via territorial waters)', null, null, false, 'Only 13 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
-insert into valid_answers (question_id, key, canonical, seed_weight) values ('geo-equator', 'ecuador', 'Ecuador', 70),
-  ('geo-equator', 'brazil', 'Brazil', 60),
-  ('geo-equator', 'colombia', 'Colombia', 25),
-  ('geo-equator', 'kenya', 'Kenya', 35),
-  ('geo-equator', 'indonesia', 'Indonesia', 25),
-  ('geo-equator', 'uganda', 'Uganda', 20),
-  ('geo-equator', 'democratic-republic-of-the-congo', 'Democratic Republic of the Congo', 15),
-  ('geo-equator', 'republic-of-the-congo', 'Republic of the Congo', 3),
-  ('geo-equator', 'gabon', 'Gabon', 4),
-  ('geo-equator', 'somalia', 'Somalia', 6),
-  ('geo-equator', 'sao-tome-and-principe', 'Sao Tome and Principe', 1),
-  ('geo-equator', 'maldives', 'Maldives', 2),
-  ('geo-equator', 'kiribati', 'Kiribati', 1)
-  on conflict (question_id, key) do update set canonical = excluded.canonical, seed_weight = excluded.seed_weight, active = true;
-insert into answer_aliases (question_id, answer_key, alias, alias_norm) values ('geo-equator', 'ecuador', 'Ecuador', rw_normalise('Ecuador')),
-  ('geo-equator', 'brazil', 'Brazil', rw_normalise('Brazil')),
-  ('geo-equator', 'colombia', 'Colombia', rw_normalise('Colombia')),
-  ('geo-equator', 'kenya', 'Kenya', rw_normalise('Kenya')),
-  ('geo-equator', 'indonesia', 'Indonesia', rw_normalise('Indonesia')),
-  ('geo-equator', 'uganda', 'Uganda', rw_normalise('Uganda')),
-  ('geo-equator', 'democratic-republic-of-the-congo', 'Democratic Republic of the Congo', rw_normalise('Democratic Republic of the Congo')),
-  ('geo-equator', 'democratic-republic-of-the-congo', 'DR Congo', rw_normalise('DR Congo')),
-  ('geo-equator', 'democratic-republic-of-the-congo', 'DRC', rw_normalise('DRC')),
-  ('geo-equator', 'democratic-republic-of-the-congo', 'Congo', rw_normalise('Congo')),
-  ('geo-equator', 'republic-of-the-congo', 'Republic of the Congo', rw_normalise('Republic of the Congo')),
-  ('geo-equator', 'republic-of-the-congo', 'Congo', rw_normalise('Congo')),
-  ('geo-equator', 'republic-of-the-congo', 'Congo-Brazzaville', rw_normalise('Congo-Brazzaville')),
-  ('geo-equator', 'gabon', 'Gabon', rw_normalise('Gabon')),
-  ('geo-equator', 'somalia', 'Somalia', rw_normalise('Somalia')),
-  ('geo-equator', 'sao-tome-and-principe', 'Sao Tome and Principe', rw_normalise('Sao Tome and Principe')),
-  ('geo-equator', 'maldives', 'Maldives', rw_normalise('Maldives')),
-  ('geo-equator', 'kiribati', 'Kiribati', rw_normalise('Kiribati'))
-  on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('his-henry-wives', 'Name one of Henry VIII’s six wives', 'History', 2, 'Historic Royal Palaces', null, null, false, 'Only 6 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('his-henry-wives', 'Name one of Henry VIII’s six wives', 'History', 2, 'Historic Royal Palaces', null, null, false, 'Only 6 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('his-henry-wives', 'anne-boleyn', 'Anne Boleyn', 80),
   ('his-henry-wives', 'catherine-of-aragon', 'Catherine of Aragon', 50),
   ('his-henry-wives', 'jane-seymour', 'Jane Seymour', 40),
@@ -853,8 +819,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('his-henry-wives', 'catherine-parr', 'Katherine Parr', rw_normalise('Katherine Parr')),
   ('his-henry-wives', 'catherine-parr', 'Parr', rw_normalise('Parr'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('his-tudors', 'Name a Tudor monarch of England', 'History', 2, 'royal.uk', null, null, false, 'Only 6 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('his-tudors', 'Name a Tudor monarch of England', 'History', 2, 'royal.uk', null, null, false, 'Only 6 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('his-tudors', 'henry-viii', 'Henry VIII', 90),
   ('his-tudors', 'elizabeth-i', 'Elizabeth I', 70),
   ('his-tudors', 'henry-vii', 'Henry VII', 25),
@@ -882,8 +848,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('his-tudors', 'lady-jane-grey', 'Jane Grey', rw_normalise('Jane Grey'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('his-tudors', rw_normalise('Henry')), ('his-tudors', rw_normalise('Elizabeth')), ('his-tudors', rw_normalise('Mary')), ('his-tudors', rw_normalise('Edward')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('his-us-presidents', 'Name a President of the United States (up to 2025)', 'History', 2, 'whitehouse.gov presidents', '2025', null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('his-us-presidents', 'Name a President of the United States (up to 2025)', 'History', 2, 'whitehouse.gov presidents', '2025', null, true, null, 'us-presidents')
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('his-us-presidents', 'abraham-lincoln', 'Abraham Lincoln', 60),
   ('his-us-presidents', 'george-washington', 'George Washington', 60),
   ('his-us-presidents', 'john-f-kennedy', 'John F Kennedy', 40),
@@ -1026,8 +992,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('his-us-presidents', 'chester-a-arthur', 'Chester A Arthur', rw_normalise('Chester A Arthur')),
   ('his-us-presidents', 'chester-a-arthur', 'Arthur', rw_normalise('Arthur'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('his-uk-pms', 'Name a UK Prime Minister who held office at any time between 1945 and 2025', 'History', 2, 'gov.uk past prime ministers', '2025', null, false, 'Only 18 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('his-uk-pms', 'Name a UK Prime Minister who held office at any time between 1945 and 2025', 'History', 2, 'gov.uk past prime ministers', '2025', null, false, 'Only 18 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('his-uk-pms', 'winston-churchill', 'Winston Churchill', 60),
   ('his-uk-pms', 'margaret-thatcher', 'Margaret Thatcher', 55),
   ('his-uk-pms', 'tony-blair', 'Tony Blair', 50),
@@ -1086,8 +1052,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('his-uk-pms', 'alec-douglas-home', 'Alec Douglas-Home', rw_normalise('Alec Douglas-Home')),
   ('his-uk-pms', 'alec-douglas-home', 'Douglas-Home', rw_normalise('Douglas-Home'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('his-wonders', 'Name one of the Seven Wonders of the Ancient World', 'History', 2, 'Encyclopaedia Britannica', null, null, false, 'Only 7 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('his-wonders', 'Name one of the Seven Wonders of the Ancient World', 'History', 2, 'Encyclopaedia Britannica', null, null, false, 'Only 7 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('his-wonders', 'great-pyramid-of-giza', 'Great Pyramid of Giza', 80),
   ('his-wonders', 'hanging-gardens-of-babylon', 'Hanging Gardens of Babylon', 55),
   ('his-wonders', 'colossus-of-rhodes', 'Colossus of Rhodes', 35),
@@ -1118,8 +1084,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('his-wonders', 'mausoleum-at-halicarnassus', 'Mausoleum', rw_normalise('Mausoleum'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('his-wonders', rw_normalise('Great Wall of China')), ('his-wonders', rw_normalise('Colosseum')), ('his-wonders', rw_normalise('Stonehenge')), ('his-wonders', rw_normalise('Petra')), ('his-wonders', rw_normalise('Taj Mahal')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('his-eec-founders', 'Name a founding member of the European Economic Community (1957)', 'History', 2, 'Treaty of Rome, 1957', null, null, false, 'Only 6 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('his-eec-founders', 'Name a founding member of the European Economic Community (1957)', 'History', 2, 'Treaty of Rome, 1957', null, null, false, 'Only 6 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('his-eec-founders', 'france', 'France', 80),
   ('his-eec-founders', 'west-germany', 'West Germany', 55),
   ('his-eec-founders', 'italy', 'Italy', 50),
@@ -1137,8 +1103,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('his-eec-founders', 'luxembourg', 'Luxembourg', rw_normalise('Luxembourg'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('his-eec-founders', rw_normalise('United Kingdom')), ('his-eec-founders', rw_normalise('UK')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('his-yugoslavia', 'Name a present-day country that was part of Yugoslavia', 'History', 2, 'Successor states of SFR Yugoslavia (Kosovo partially recognised)', null, null, false, 'Only 7 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('his-yugoslavia', 'Name a present-day country that was part of Yugoslavia', 'History', 2, 'Successor states of SFR Yugoslavia (Kosovo partially recognised)', null, null, false, 'Only 7 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('his-yugoslavia', 'serbia', 'Serbia', 70),
   ('his-yugoslavia', 'croatia', 'Croatia', 65),
   ('his-yugoslavia', 'bosnia-and-herzegovina', 'Bosnia and Herzegovina', 50),
@@ -1157,8 +1123,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('his-yugoslavia', 'north-macedonia', 'Macedonia', rw_normalise('Macedonia')),
   ('his-yugoslavia', 'kosovo', 'Kosovo', rw_normalise('Kosovo'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('his-ussr', 'Name one of the 15 former Soviet republics', 'History', 3, 'Encyclopaedia Britannica', null, null, false, 'Only 15 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('his-ussr', 'Name one of the 15 former Soviet republics', 'History', 3, 'Encyclopaedia Britannica', null, null, true, null, null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('his-ussr', 'russia', 'Russia', 80),
   ('his-ussr', 'ukraine', 'Ukraine', 70),
   ('his-ussr', 'belarus', 'Belarus', 30),
@@ -1192,8 +1158,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('his-ussr', 'kyrgyzstan', 'Kirghizia', rw_normalise('Kirghizia')),
   ('his-ussr', 'tajikistan', 'Tajikistan', rw_normalise('Tajikistan'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('his-olympians', 'Name one of the Twelve Olympians of Greek mythology (Hestia and Dionysus both accepted)', 'History', 2, 'Theoi Project', null, null, false, 'Only 13 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('his-olympians', 'Name one of the Twelve Olympians of Greek mythology (Hestia and Dionysus both accepted)', 'History', 2, 'Theoi Project', null, null, false, 'Only 13 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('his-olympians', 'zeus', 'Zeus', 90),
   ('his-olympians', 'poseidon', 'Poseidon', 55),
   ('his-olympians', 'athena', 'Athena', 45),
@@ -1223,8 +1189,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('his-olympians', 'hestia', 'Hestia', rw_normalise('Hestia'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('his-olympians', rw_normalise('Hades')), ('his-olympians', rw_normalise('Kronos')), ('his-olympians', rw_normalise('Cronus')), ('his-olympians', rw_normalise('Gaia')), ('his-olympians', rw_normalise('Persephone')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('his-apollo-moonwalkers', 'Name one of the twelve people who have walked on the Moon', 'History', 3, 'NASA', null, null, false, 'Only 12 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('his-apollo-moonwalkers', 'Name one of the twelve people who have walked on the Moon', 'History', 4, 'NASA', null, null, true, null, null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('his-apollo-moonwalkers', 'neil-armstrong', 'Neil Armstrong', 90),
   ('his-apollo-moonwalkers', 'buzz-aldrin', 'Buzz Aldrin', 60),
   ('his-apollo-moonwalkers', 'alan-shepard', 'Alan Shepard', 4),
@@ -1269,8 +1235,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('his-apollo-moonwalkers', 'harrison-schmitt', 'Schmitt', rw_normalise('Schmitt'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('his-apollo-moonwalkers', rw_normalise('Michael Collins')), ('his-apollo-moonwalkers', rw_normalise('Collins')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('his-heptarchy', 'Name one of the seven Anglo-Saxon kingdoms of the Heptarchy', 'History', 3, 'Encyclopaedia Britannica', null, null, false, 'Only 7 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('his-heptarchy', 'Name one of the seven Anglo-Saxon kingdoms of the Heptarchy', 'History', 3, 'Encyclopaedia Britannica', null, null, false, 'Only 7 possible answers — needs 12 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('his-heptarchy', 'wessex', 'Wessex', 70),
   ('his-heptarchy', 'mercia', 'Mercia', 45),
   ('his-heptarchy', 'northumbria', 'Northumbria', 40),
@@ -1287,8 +1253,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('his-heptarchy', 'essex', 'Essex', rw_normalise('Essex')),
   ('his-heptarchy', 'sussex', 'Sussex', rw_normalise('Sussex'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('his-thirteen-colonies', 'Name one of the Thirteen Colonies that formed the United States', 'History', 3, 'Library of Congress', null, null, false, 'Only 13 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('his-thirteen-colonies', 'Name one of the Thirteen Colonies that formed the United States', 'History', 4, 'Library of Congress', null, null, true, null, null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('his-thirteen-colonies', 'virginia', 'Virginia', 70),
   ('his-thirteen-colonies', 'massachusetts', 'Massachusetts', 55),
   ('his-thirteen-colonies', 'new-york', 'New York', 50),
@@ -1317,8 +1283,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('his-thirteen-colonies', 'rhode-island', 'Rhode Island', rw_normalise('Rhode Island')),
   ('his-thirteen-colonies', 'delaware', 'Delaware', rw_normalise('Delaware'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('his-julio-claudian', 'Name a Roman emperor of the Julio-Claudian dynasty', 'History', 3, 'Encyclopaedia Britannica', null, null, false, 'Only 5 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('his-julio-claudian', 'Name a Roman emperor of the Julio-Claudian dynasty', 'History', 3, 'Encyclopaedia Britannica', null, null, false, 'Only 5 possible answers — needs 12 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('his-julio-claudian', 'nero', 'Nero', 60),
   ('his-julio-claudian', 'augustus', 'Augustus', 60),
   ('his-julio-claudian', 'caligula', 'Caligula', 50),
@@ -1333,8 +1299,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('his-julio-claudian', 'tiberius', 'Tiberius', rw_normalise('Tiberius'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('his-julio-claudian', rw_normalise('Julius Caesar')), ('his-julio-claudian', rw_normalise('Caesar')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('his-central-powers', 'Name one of the four Central Powers of the First World War', 'History', 3, 'Imperial War Museums', null, null, false, 'Only 4 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('his-central-powers', 'Name one of the four Central Powers of the First World War', 'History', 3, 'Imperial War Museums', null, null, false, 'Only 4 possible answers — needs 12 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('his-central-powers', 'germany', 'Germany', 90),
   ('his-central-powers', 'austria-hungary', 'Austria-Hungary', 60),
   ('his-central-powers', 'ottoman-empire', 'Ottoman Empire', 35),
@@ -1349,8 +1315,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('his-central-powers', 'ottoman-empire', 'Ottomans', rw_normalise('Ottomans')),
   ('his-central-powers', 'bulgaria', 'Bulgaria', rw_normalise('Bulgaria'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('spo-pl-winners', 'Name a club that has won the Premier League (1992–93 to 2024–25)', 'Sport', 1, 'premierleague.com', '2025', null, false, 'Only 7 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('spo-pl-winners', 'Name a club that has won the Premier League (1992–93 to 2024–25)', 'Sport', 1, 'premierleague.com', '2025', null, false, 'Only 7 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('spo-pl-winners', 'manchester-united', 'Manchester United', 80),
   ('spo-pl-winners', 'manchester-city', 'Manchester City', 70),
   ('spo-pl-winners', 'arsenal', 'Arsenal', 55),
@@ -1373,8 +1339,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('spo-pl-winners', 'blackburn-rovers', 'Blackburn Rovers', rw_normalise('Blackburn Rovers')),
   ('spo-pl-winners', 'blackburn-rovers', 'Blackburn', rw_normalise('Blackburn'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('spo-six-nations', 'Name a team that plays in the men’s Six Nations Championship', 'Sport', 1, 'sixnationsrugby.com', null, null, false, 'Only 6 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('spo-six-nations', 'Name a team that plays in the men’s Six Nations Championship', 'Sport', 1, 'sixnationsrugby.com', null, null, false, 'Only 6 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('spo-six-nations', 'england', 'England', 80),
   ('spo-six-nations', 'wales', 'Wales', 65),
   ('spo-six-nations', 'scotland', 'Scotland', 60),
@@ -1389,8 +1355,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('spo-six-nations', 'france', 'France', rw_normalise('France')),
   ('spo-six-nations', 'italy', 'Italy', rw_normalise('Italy'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('spo-snooker', 'Name the colour of a ball used in snooker', 'Sport', 1, 'WPBSA rules', null, null, false, 'Only 8 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('spo-snooker', 'Name the colour of a ball used in snooker', 'Sport', 1, 'WPBSA rules', null, null, false, 'Only 8 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('spo-snooker', 'red', 'Red', 70),
   ('spo-snooker', 'black', 'Black', 60),
   ('spo-snooker', 'pink', 'Pink', 40),
@@ -1410,8 +1376,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('spo-snooker', 'white', 'White', rw_normalise('White')),
   ('spo-snooker', 'white', 'Cue ball', rw_normalise('Cue ball'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('spo-grand-slams', 'Name one of tennis’s four Grand Slam tournaments', 'Sport', 1, 'ITF', null, null, false, 'Only 4 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('spo-grand-slams', 'Name one of tennis’s four Grand Slam tournaments', 'Sport', 1, 'ITF', null, null, false, 'Only 4 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('spo-grand-slams', 'wimbledon', 'Wimbledon', 90),
   ('spo-grand-slams', 'us-open', 'US Open', 50),
   ('spo-grand-slams', 'french-open', 'French Open', 40),
@@ -1424,8 +1390,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('spo-grand-slams', 'french-open', 'Roland-Garros', rw_normalise('Roland-Garros')),
   ('spo-grand-slams', 'australian-open', 'Australian Open', rw_normalise('Australian Open'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('spo-pl-2526', 'Name a club in the 2025–26 Premier League', 'Sport', 2, 'premierleague.com', '2025-26 season', null, false, 'Only 20 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('spo-pl-2526', 'Name a club in the 2025–26 Premier League', 'Sport', 2, 'premierleague.com', '2025-26 season', null, true, null, null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('spo-pl-2526', 'liverpool', 'Liverpool', 55),
   ('spo-pl-2526', 'arsenal', 'Arsenal', 50),
   ('spo-pl-2526', 'manchester-united', 'Manchester United', 50),
@@ -1483,8 +1449,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('spo-pl-2526', 'burnley', 'Burnley', rw_normalise('Burnley'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('spo-pl-2526', rw_normalise('Leicester City')), ('spo-pl-2526', rw_normalise('Ipswich Town')), ('spo-pl-2526', rw_normalise('Southampton')), ('spo-pl-2526', rw_normalise('Middlesbrough')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('spo-ucl-winners', 'Name a club that has won the European Cup / Champions League (up to 2025)', 'Sport', 2, 'UEFA', '2025', null, false, 'Only 24 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('spo-ucl-winners', 'Name a club that has won the European Cup / Champions League (up to 2025)', 'Sport', 2, 'UEFA', '2025', null, true, null, null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('spo-ucl-winners', 'real-madrid', 'Real Madrid', 80),
   ('spo-ucl-winners', 'barcelona', 'Barcelona', 60),
   ('spo-ucl-winners', 'liverpool', 'Liverpool', 55),
@@ -1558,8 +1524,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('spo-ucl-winners', 'red-star-belgrade', 'Crvena Zvezda', rw_normalise('Crvena Zvezda'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('spo-ucl-winners', rw_normalise('Arsenal')), ('spo-ucl-winners', rw_normalise('Tottenham')), ('spo-ucl-winners', rw_normalise('Atletico Madrid')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('spo-ucl-english', 'Name an English club that has won the European Cup / Champions League (up to 2025)', 'Sport', 2, 'UEFA', '2025', null, false, 'Only 6 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('spo-ucl-english', 'Name an English club that has won the European Cup / Champions League (up to 2025)', 'Sport', 2, 'UEFA', '2025', null, false, 'Only 6 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('spo-ucl-english', 'liverpool', 'Liverpool', 75),
   ('spo-ucl-english', 'manchester-united', 'Manchester United', 60),
   ('spo-ucl-english', 'chelsea', 'Chelsea', 40),
@@ -1580,8 +1546,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('spo-ucl-english', 'aston-villa', 'Villa', rw_normalise('Villa'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('spo-ucl-english', rw_normalise('Arsenal')), ('spo-ucl-english', rw_normalise('Tottenham Hotspur')), ('spo-ucl-english', rw_normalise('Tottenham')), ('spo-ucl-english', rw_normalise('Leeds United')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('spo-wc-winners', 'Name a country that won the men’s FIFA World Cup before 2026', 'Sport', 2, 'FIFA', null, null, false, 'Only 8 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('spo-wc-winners', 'Name a country that won the men’s FIFA World Cup before 2026', 'Sport', 2, 'FIFA', null, null, false, 'Only 8 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('spo-wc-winners', 'brazil', 'Brazil', 85),
   ('spo-wc-winners', 'germany', 'Germany', 50),
   ('spo-wc-winners', 'argentina', 'Argentina', 50),
@@ -1602,54 +1568,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('spo-wc-winners', 'uruguay', 'Uruguay', rw_normalise('Uruguay'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('spo-wc-winners', rw_normalise('Netherlands')), ('spo-wc-winners', rw_normalise('Holland')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('spo-wc-hosts', 'Name a country that has hosted (or co-hosted) the men’s FIFA World Cup, up to and including 2026', 'Sport', 2, 'FIFA', '2026', null, false, 'Only 19 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
-insert into valid_answers (question_id, key, canonical, seed_weight) values ('spo-wc-hosts', 'brazil', 'Brazil', 50),
-  ('spo-wc-hosts', 'qatar', 'Qatar', 45),
-  ('spo-wc-hosts', 'russia', 'Russia', 40),
-  ('spo-wc-hosts', 'england', 'England', 40),
-  ('spo-wc-hosts', 'germany', 'Germany', 35),
-  ('spo-wc-hosts', 'france', 'France', 30),
-  ('spo-wc-hosts', 'usa', 'USA', 40),
-  ('spo-wc-hosts', 'mexico', 'Mexico', 25),
-  ('spo-wc-hosts', 'south-africa', 'South Africa', 25),
-  ('spo-wc-hosts', 'italy', 'Italy', 20),
-  ('spo-wc-hosts', 'spain', 'Spain', 15),
-  ('spo-wc-hosts', 'japan', 'Japan', 12),
-  ('spo-wc-hosts', 'south-korea', 'South Korea', 10),
-  ('spo-wc-hosts', 'argentina', 'Argentina', 10),
-  ('spo-wc-hosts', 'canada', 'Canada', 15),
-  ('spo-wc-hosts', 'uruguay', 'Uruguay', 4),
-  ('spo-wc-hosts', 'switzerland', 'Switzerland', 3),
-  ('spo-wc-hosts', 'sweden', 'Sweden', 3),
-  ('spo-wc-hosts', 'chile', 'Chile', 2)
-  on conflict (question_id, key) do update set canonical = excluded.canonical, seed_weight = excluded.seed_weight, active = true;
-insert into answer_aliases (question_id, answer_key, alias, alias_norm) values ('spo-wc-hosts', 'brazil', 'Brazil', rw_normalise('Brazil')),
-  ('spo-wc-hosts', 'qatar', 'Qatar', rw_normalise('Qatar')),
-  ('spo-wc-hosts', 'russia', 'Russia', rw_normalise('Russia')),
-  ('spo-wc-hosts', 'england', 'England', rw_normalise('England')),
-  ('spo-wc-hosts', 'germany', 'Germany', rw_normalise('Germany')),
-  ('spo-wc-hosts', 'germany', 'West Germany', rw_normalise('West Germany')),
-  ('spo-wc-hosts', 'france', 'France', rw_normalise('France')),
-  ('spo-wc-hosts', 'usa', 'USA', rw_normalise('USA')),
-  ('spo-wc-hosts', 'usa', 'United States', rw_normalise('United States')),
-  ('spo-wc-hosts', 'usa', 'America', rw_normalise('America')),
-  ('spo-wc-hosts', 'mexico', 'Mexico', rw_normalise('Mexico')),
-  ('spo-wc-hosts', 'south-africa', 'South Africa', rw_normalise('South Africa')),
-  ('spo-wc-hosts', 'italy', 'Italy', rw_normalise('Italy')),
-  ('spo-wc-hosts', 'spain', 'Spain', rw_normalise('Spain')),
-  ('spo-wc-hosts', 'japan', 'Japan', rw_normalise('Japan')),
-  ('spo-wc-hosts', 'south-korea', 'South Korea', rw_normalise('South Korea')),
-  ('spo-wc-hosts', 'south-korea', 'Korea', rw_normalise('Korea')),
-  ('spo-wc-hosts', 'argentina', 'Argentina', rw_normalise('Argentina')),
-  ('spo-wc-hosts', 'canada', 'Canada', rw_normalise('Canada')),
-  ('spo-wc-hosts', 'uruguay', 'Uruguay', rw_normalise('Uruguay')),
-  ('spo-wc-hosts', 'switzerland', 'Switzerland', rw_normalise('Switzerland')),
-  ('spo-wc-hosts', 'sweden', 'Sweden', rw_normalise('Sweden')),
-  ('spo-wc-hosts', 'chile', 'Chile', rw_normalise('Chile'))
-  on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('spo-olympic-countries', 'Name a country that has hosted the Olympic Games, Summer or Winter (up to 2026)', 'Sport', 2, 'IOC', '2026', null, false, 'Only 24 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('spo-olympic-countries', 'Name a country that has hosted the Olympic Games, Summer or Winter (up to 2026)', 'Sport', 2, 'IOC', '2026', null, true, null, null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('spo-olympic-countries', 'greece', 'Greece', 50),
   ('spo-olympic-countries', 'usa', 'USA', 50),
   ('spo-olympic-countries', 'united-kingdom', 'United Kingdom', 50),
@@ -1710,8 +1630,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('spo-olympic-countries', 'finland', 'Finland', rw_normalise('Finland')),
   ('spo-olympic-countries', 'yugoslavia', 'Yugoslavia', rw_normalise('Yugoslavia'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('spo-olympic-cities', 'Name a city that has hosted the Summer Olympics (up to Paris 2024)', 'Sport', 3, 'IOC', '2024', null, false, 'Only 23 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('spo-olympic-cities', 'Name a city that has hosted the Summer Olympics (up to Paris 2024)', 'Sport', 3, 'IOC', '2024', null, true, null, null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('spo-olympic-cities', 'london', 'London', 80),
   ('spo-olympic-cities', 'paris', 'Paris', 50),
   ('spo-olympic-cities', 'los-angeles', 'Los Angeles', 30),
@@ -1764,8 +1684,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('spo-olympic-cities', 'st-louis', 'St Louis', rw_normalise('St Louis')),
   ('spo-olympic-cities', 'st-louis', 'Saint Louis', rw_normalise('Saint Louis'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('spo-cricket-out', 'Name a way a batter can be dismissed in cricket', 'Sport', 3, 'MCC Laws of Cricket (handled the ball accepted: law before 2017)', null, null, false, 'Only 11 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('spo-cricket-out', 'Name a way a batter can be dismissed in cricket', 'Sport', 3, 'MCC Laws of Cricket (handled the ball accepted: law before 2017)', null, null, false, 'Only 11 possible answers — needs 12 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('spo-cricket-out', 'bowled', 'Bowled', 60),
   ('spo-cricket-out', 'caught', 'Caught', 55),
   ('spo-cricket-out', 'lbw', 'LBW', 50),
@@ -1792,8 +1712,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('spo-cricket-out', 'timed-out', 'Timed out', rw_normalise('Timed out')),
   ('spo-cricket-out', 'retired-out', 'Retired out', rw_normalise('Retired out'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('sci-planets', 'Name a planet in our Solar System', 'Science', 1, 'NASA', null, null, false, 'Only 8 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('sci-planets', 'Name a planet in our Solar System', 'Science', 1, 'NASA', null, null, false, 'Only 8 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('sci-planets', 'mars', 'Mars', 90),
   ('sci-planets', 'jupiter', 'Jupiter', 70),
   ('sci-planets', 'saturn', 'Saturn', 60),
@@ -1813,8 +1733,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('sci-planets', 'uranus', 'Uranus', rw_normalise('Uranus'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('sci-planets', rw_normalise('Pluto')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('sci-rainbow', 'Name a colour of the rainbow (in the traditional seven)', 'Science', 1, 'Newton’s seven colours', null, null, false, 'Only 7 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('sci-rainbow', 'Name a colour of the rainbow (in the traditional seven)', 'Science', 1, 'Newton’s seven colours', null, null, false, 'Only 7 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('sci-rainbow', 'red', 'Red', 70),
   ('sci-rainbow', 'blue', 'Blue', 50),
   ('sci-rainbow', 'green', 'Green', 45),
@@ -1832,8 +1752,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('sci-rainbow', 'violet', 'Purple', rw_normalise('Purple')),
   ('sci-rainbow', 'indigo', 'Indigo', rw_normalise('Indigo'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('sci-elements', 'Name a chemical element', 'Science', 2, 'IUPAC periodic table (118 elements)', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('sci-elements', 'Name a chemical element', 'Science', 1, 'IUPAC periodic table (118 elements)', null, null, true, null, 'elements')
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('sci-elements', 'oxygen', 'Oxygen', 85),
   ('sci-elements', 'hydrogen', 'Hydrogen', 80),
   ('sci-elements', 'carbon', 'Carbon', 60),
@@ -2076,8 +1996,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('sci-elements', 'tennessine', 'Tennessine', rw_normalise('Tennessine')),
   ('sci-elements', 'oganesson', 'Oganesson', rw_normalise('Oganesson'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('sci-noble-gases', 'Name a noble gas', 'Science', 2, 'IUPAC group 18', null, null, false, 'Only 7 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('sci-noble-gases', 'Name a noble gas', 'Science', 2, 'IUPAC group 18', null, null, false, 'Only 7 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('sci-noble-gases', 'helium', 'Helium', 80),
   ('sci-noble-gases', 'neon', 'Neon', 60),
   ('sci-noble-gases', 'argon', 'Argon', 40),
@@ -2094,8 +2014,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('sci-noble-gases', 'radon', 'Radon', rw_normalise('Radon')),
   ('sci-noble-gases', 'oganesson', 'Oganesson', rw_normalise('Oganesson'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('sci-one-letter', 'Name a chemical element whose symbol is a single letter', 'Science', 3, 'IUPAC periodic table', null, null, false, 'Only 14 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('sci-one-letter', 'Name a chemical element whose symbol is a single letter', 'Science', 3, 'IUPAC periodic table', null, null, true, null, 'elements')
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('sci-one-letter', 'hydrogen', 'Hydrogen', 70),
   ('sci-one-letter', 'oxygen', 'Oxygen', 70),
   ('sci-one-letter', 'carbon', 'Carbon', 55),
@@ -2128,8 +2048,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('sci-one-letter', 'yttrium', 'Yttrium', rw_normalise('Yttrium'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('sci-one-letter', rw_normalise('Iron')), ('sci-one-letter', rw_normalise('Sodium')), ('sci-one-letter', rw_normalise('Gold')), ('sci-one-letter', rw_normalise('Silver')), ('sci-one-letter', rw_normalise('Lead')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('sci-si-units', 'Name one of the seven SI base units', 'Science', 2, 'BIPM SI Brochure', null, null, false, 'Only 7 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('sci-si-units', 'Name one of the seven SI base units', 'Science', 2, 'BIPM SI Brochure', null, null, false, 'Only 7 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('sci-si-units', 'metre', 'Metre', 70),
   ('sci-si-units', 'kilogram', 'Kilogram', 55),
   ('sci-si-units', 'second', 'Second', 50),
@@ -2150,8 +2070,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('sci-si-units', 'candela', 'Candela', rw_normalise('Candela'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('sci-si-units', rw_normalise('Gram')), ('sci-si-units', rw_normalise('Litre')), ('sci-si-units', rw_normalise('Newton')), ('sci-si-units', rw_normalise('Joule')), ('sci-si-units', rw_normalise('Watt')), ('sci-si-units', rw_normalise('Volt')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('sci-vitamins', 'Name a vitamin', 'Science', 2, 'NHS vitamins and minerals', null, null, false, 'Only 13 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('sci-vitamins', 'Name a vitamin', 'Science', 2, 'NHS vitamins and minerals', null, null, false, 'Only 13 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('sci-vitamins', 'c', 'C', 80),
   ('sci-vitamins', 'd', 'D', 60),
   ('sci-vitamins', 'a', 'A', 45),
@@ -2224,8 +2144,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('sci-vitamins', 'b5', 'vitamin B 5', rw_normalise('vitamin B 5'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('sci-vitamins', rw_normalise('B')), ('sci-vitamins', rw_normalise('Iron')), ('sci-vitamins', rw_normalise('Zinc')), ('sci-vitamins', rw_normalise('Calcium')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('sci-greek-letters', 'Name a letter of the Greek alphabet', 'Science', 2, 'Unicode Greek block', null, null, false, 'Only 24 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('sci-greek-letters', 'Name a letter of the Greek alphabet', 'Science', 2, 'Unicode Greek block', null, null, true, null, null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('sci-greek-letters', 'alpha', 'Alpha', 70),
   ('sci-greek-letters', 'omega', 'Omega', 45),
   ('sci-greek-letters', 'beta', 'Beta', 45),
@@ -2276,8 +2196,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('sci-greek-letters', 'nu', 'Nu', rw_normalise('Nu')),
   ('sci-greek-letters', 'upsilon', 'Upsilon', rw_normalise('Upsilon'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('sci-clouds', 'Name one of the ten main cloud types (genera)', 'Science', 2, 'WMO International Cloud Atlas', null, null, false, 'Only 10 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('sci-clouds', 'Name one of the ten main cloud types (genera)', 'Science', 2, 'WMO International Cloud Atlas', null, null, false, 'Only 10 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('sci-clouds', 'cumulus', 'Cumulus', 70),
   ('sci-clouds', 'cirrus', 'Cirrus', 55),
   ('sci-clouds', 'stratus', 'Stratus', 40),
@@ -2301,8 +2221,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('sci-clouds', 'cirrostratus', 'Cirrostratus', rw_normalise('Cirrostratus'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('sci-clouds', rw_normalise('Nimbus')), ('sci-clouds', rw_normalise('Mammatus')), ('sci-clouds', rw_normalise('Lenticular')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('sci-saturn-moons', 'Name a moon of Saturn', 'Science', 3, 'NASA / IAU named satellites', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('sci-saturn-moons', 'Name a moon of Saturn', 'Science', 4, 'NASA / IAU named satellites', null, null, true, null, 'moons')
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('sci-saturn-moons', 'titan', 'Titan', 80),
   ('sci-saturn-moons', 'enceladus', 'Enceladus', 25),
   ('sci-saturn-moons', 'mimas', 'Mimas', 8),
@@ -2410,151 +2330,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('sci-saturn-moons', 'surtur', 'Surtur', rw_normalise('Surtur'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('sci-saturn-moons', rw_normalise('Io')), ('sci-saturn-moons', rw_normalise('Europa')), ('sci-saturn-moons', rw_normalise('Ganymede')), ('sci-saturn-moons', rw_normalise('Callisto')), ('sci-saturn-moons', rw_normalise('Triton')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('sci-bones', 'Name a bone in the human body', 'Science', 3, 'Gray’s Anatomy', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
-insert into valid_answers (question_id, key, canonical, seed_weight) values ('sci-bones', 'femur', 'Femur', 70),
-  ('sci-bones', 'tibia', 'Tibia', 35),
-  ('sci-bones', 'fibula', 'Fibula', 25),
-  ('sci-bones', 'humerus', 'Humerus', 30),
-  ('sci-bones', 'radius', 'Radius', 20),
-  ('sci-bones', 'ulna', 'Ulna', 18),
-  ('sci-bones', 'patella', 'Patella', 20),
-  ('sci-bones', 'clavicle', 'Clavicle', 20),
-  ('sci-bones', 'scapula', 'Scapula', 15),
-  ('sci-bones', 'sternum', 'Sternum', 15),
-  ('sci-bones', 'mandible', 'Mandible', 15),
-  ('sci-bones', 'maxilla', 'Maxilla', 5),
-  ('sci-bones', 'coccyx', 'Coccyx', 12),
-  ('sci-bones', 'rib', 'Rib', 15),
-  ('sci-bones', 'vertebra', 'Vertebra', 10),
-  ('sci-bones', 'sacrum', 'Sacrum', 6),
-  ('sci-bones', 'pelvis', 'Pelvis', 10),
-  ('sci-bones', 'ilium', 'Ilium', 2),
-  ('sci-bones', 'ischium', 'Ischium', 1),
-  ('sci-bones', 'pubis', 'Pubis', 1),
-  ('sci-bones', 'stapes', 'Stapes', 6),
-  ('sci-bones', 'incus', 'Incus', 3),
-  ('sci-bones', 'malleus', 'Malleus', 3),
-  ('sci-bones', 'hyoid', 'Hyoid', 2),
-  ('sci-bones', 'frontal-bone', 'Frontal bone', 3),
-  ('sci-bones', 'parietal-bone', 'Parietal bone', 2),
-  ('sci-bones', 'temporal-bone', 'Temporal bone', 2),
-  ('sci-bones', 'occipital-bone', 'Occipital bone', 2),
-  ('sci-bones', 'sphenoid', 'Sphenoid', 1),
-  ('sci-bones', 'ethmoid', 'Ethmoid', 1),
-  ('sci-bones', 'zygomatic-bone', 'Zygomatic bone', 1),
-  ('sci-bones', 'nasal-bone', 'Nasal bone', 1),
-  ('sci-bones', 'lacrimal-bone', 'Lacrimal bone', 0.5),
-  ('sci-bones', 'palatine-bone', 'Palatine bone', 0.5),
-  ('sci-bones', 'vomer', 'Vomer', 0.5),
-  ('sci-bones', 'atlas', 'Atlas', 1),
-  ('sci-bones', 'axis', 'Axis', 1),
-  ('sci-bones', 'scaphoid', 'Scaphoid', 2),
-  ('sci-bones', 'lunate', 'Lunate', 0.5),
-  ('sci-bones', 'triquetrum', 'Triquetrum', 0.3),
-  ('sci-bones', 'pisiform', 'Pisiform', 0.3),
-  ('sci-bones', 'trapezium', 'Trapezium', 0.3),
-  ('sci-bones', 'trapezoid', 'Trapezoid', 0.3),
-  ('sci-bones', 'capitate', 'Capitate', 0.3),
-  ('sci-bones', 'hamate', 'Hamate', 0.3),
-  ('sci-bones', 'metacarpal', 'Metacarpal', 2),
-  ('sci-bones', 'phalanx', 'Phalanx', 4),
-  ('sci-bones', 'talus', 'Talus', 1),
-  ('sci-bones', 'calcaneus', 'Calcaneus', 2),
-  ('sci-bones', 'navicular', 'Navicular', 0.5),
-  ('sci-bones', 'cuboid', 'Cuboid', 0.5),
-  ('sci-bones', 'cuneiform', 'Cuneiform', 0.5),
-  ('sci-bones', 'metatarsal', 'Metatarsal', 3)
-  on conflict (question_id, key) do update set canonical = excluded.canonical, seed_weight = excluded.seed_weight, active = true;
-insert into answer_aliases (question_id, answer_key, alias, alias_norm) values ('sci-bones', 'femur', 'Femur', rw_normalise('Femur')),
-  ('sci-bones', 'femur', 'Thigh bone', rw_normalise('Thigh bone')),
-  ('sci-bones', 'tibia', 'Tibia', rw_normalise('Tibia')),
-  ('sci-bones', 'tibia', 'Shin bone', rw_normalise('Shin bone')),
-  ('sci-bones', 'tibia', 'Shinbone', rw_normalise('Shinbone')),
-  ('sci-bones', 'fibula', 'Fibula', rw_normalise('Fibula')),
-  ('sci-bones', 'humerus', 'Humerus', rw_normalise('Humerus')),
-  ('sci-bones', 'radius', 'Radius', rw_normalise('Radius')),
-  ('sci-bones', 'ulna', 'Ulna', rw_normalise('Ulna')),
-  ('sci-bones', 'patella', 'Patella', rw_normalise('Patella')),
-  ('sci-bones', 'patella', 'Kneecap', rw_normalise('Kneecap')),
-  ('sci-bones', 'patella', 'Knee cap', rw_normalise('Knee cap')),
-  ('sci-bones', 'clavicle', 'Clavicle', rw_normalise('Clavicle')),
-  ('sci-bones', 'clavicle', 'Collarbone', rw_normalise('Collarbone')),
-  ('sci-bones', 'clavicle', 'Collar bone', rw_normalise('Collar bone')),
-  ('sci-bones', 'scapula', 'Scapula', rw_normalise('Scapula')),
-  ('sci-bones', 'scapula', 'Shoulder blade', rw_normalise('Shoulder blade')),
-  ('sci-bones', 'sternum', 'Sternum', rw_normalise('Sternum')),
-  ('sci-bones', 'sternum', 'Breastbone', rw_normalise('Breastbone')),
-  ('sci-bones', 'sternum', 'Breast bone', rw_normalise('Breast bone')),
-  ('sci-bones', 'mandible', 'Mandible', rw_normalise('Mandible')),
-  ('sci-bones', 'mandible', 'Jawbone', rw_normalise('Jawbone')),
-  ('sci-bones', 'mandible', 'Jaw bone', rw_normalise('Jaw bone')),
-  ('sci-bones', 'maxilla', 'Maxilla', rw_normalise('Maxilla')),
-  ('sci-bones', 'coccyx', 'Coccyx', rw_normalise('Coccyx')),
-  ('sci-bones', 'coccyx', 'Tailbone', rw_normalise('Tailbone')),
-  ('sci-bones', 'coccyx', 'Tail bone', rw_normalise('Tail bone')),
-  ('sci-bones', 'rib', 'Rib', rw_normalise('Rib')),
-  ('sci-bones', 'vertebra', 'Vertebra', rw_normalise('Vertebra')),
-  ('sci-bones', 'vertebra', 'Vertebrae', rw_normalise('Vertebrae')),
-  ('sci-bones', 'sacrum', 'Sacrum', rw_normalise('Sacrum')),
-  ('sci-bones', 'pelvis', 'Pelvis', rw_normalise('Pelvis')),
-  ('sci-bones', 'pelvis', 'Hip bone', rw_normalise('Hip bone')),
-  ('sci-bones', 'pelvis', 'Hipbone', rw_normalise('Hipbone')),
-  ('sci-bones', 'ilium', 'Ilium', rw_normalise('Ilium')),
-  ('sci-bones', 'ischium', 'Ischium', rw_normalise('Ischium')),
-  ('sci-bones', 'pubis', 'Pubis', rw_normalise('Pubis')),
-  ('sci-bones', 'stapes', 'Stapes', rw_normalise('Stapes')),
-  ('sci-bones', 'stapes', 'Stirrup', rw_normalise('Stirrup')),
-  ('sci-bones', 'incus', 'Incus', rw_normalise('Incus')),
-  ('sci-bones', 'incus', 'Anvil', rw_normalise('Anvil')),
-  ('sci-bones', 'malleus', 'Malleus', rw_normalise('Malleus')),
-  ('sci-bones', 'malleus', 'Hammer', rw_normalise('Hammer')),
-  ('sci-bones', 'hyoid', 'Hyoid', rw_normalise('Hyoid')),
-  ('sci-bones', 'frontal-bone', 'Frontal bone', rw_normalise('Frontal bone')),
-  ('sci-bones', 'frontal-bone', 'Frontal', rw_normalise('Frontal')),
-  ('sci-bones', 'parietal-bone', 'Parietal bone', rw_normalise('Parietal bone')),
-  ('sci-bones', 'parietal-bone', 'Parietal', rw_normalise('Parietal')),
-  ('sci-bones', 'temporal-bone', 'Temporal bone', rw_normalise('Temporal bone')),
-  ('sci-bones', 'temporal-bone', 'Temporal', rw_normalise('Temporal')),
-  ('sci-bones', 'occipital-bone', 'Occipital bone', rw_normalise('Occipital bone')),
-  ('sci-bones', 'occipital-bone', 'Occipital', rw_normalise('Occipital')),
-  ('sci-bones', 'sphenoid', 'Sphenoid', rw_normalise('Sphenoid')),
-  ('sci-bones', 'ethmoid', 'Ethmoid', rw_normalise('Ethmoid')),
-  ('sci-bones', 'zygomatic-bone', 'Zygomatic bone', rw_normalise('Zygomatic bone')),
-  ('sci-bones', 'zygomatic-bone', 'Zygomatic', rw_normalise('Zygomatic')),
-  ('sci-bones', 'zygomatic-bone', 'Cheekbone', rw_normalise('Cheekbone')),
-  ('sci-bones', 'nasal-bone', 'Nasal bone', rw_normalise('Nasal bone')),
-  ('sci-bones', 'lacrimal-bone', 'Lacrimal bone', rw_normalise('Lacrimal bone')),
-  ('sci-bones', 'lacrimal-bone', 'Lacrimal', rw_normalise('Lacrimal')),
-  ('sci-bones', 'palatine-bone', 'Palatine bone', rw_normalise('Palatine bone')),
-  ('sci-bones', 'palatine-bone', 'Palatine', rw_normalise('Palatine')),
-  ('sci-bones', 'vomer', 'Vomer', rw_normalise('Vomer')),
-  ('sci-bones', 'atlas', 'Atlas', rw_normalise('Atlas')),
-  ('sci-bones', 'axis', 'Axis', rw_normalise('Axis')),
-  ('sci-bones', 'scaphoid', 'Scaphoid', rw_normalise('Scaphoid')),
-  ('sci-bones', 'lunate', 'Lunate', rw_normalise('Lunate')),
-  ('sci-bones', 'triquetrum', 'Triquetrum', rw_normalise('Triquetrum')),
-  ('sci-bones', 'pisiform', 'Pisiform', rw_normalise('Pisiform')),
-  ('sci-bones', 'trapezium', 'Trapezium', rw_normalise('Trapezium')),
-  ('sci-bones', 'trapezoid', 'Trapezoid', rw_normalise('Trapezoid')),
-  ('sci-bones', 'capitate', 'Capitate', rw_normalise('Capitate')),
-  ('sci-bones', 'hamate', 'Hamate', rw_normalise('Hamate')),
-  ('sci-bones', 'metacarpal', 'Metacarpal', rw_normalise('Metacarpal')),
-  ('sci-bones', 'phalanx', 'Phalanx', rw_normalise('Phalanx')),
-  ('sci-bones', 'phalanx', 'Phalanges', rw_normalise('Phalanges')),
-  ('sci-bones', 'talus', 'Talus', rw_normalise('Talus')),
-  ('sci-bones', 'talus', 'Ankle bone', rw_normalise('Ankle bone')),
-  ('sci-bones', 'talus', 'Astragalus', rw_normalise('Astragalus')),
-  ('sci-bones', 'calcaneus', 'Calcaneus', rw_normalise('Calcaneus')),
-  ('sci-bones', 'calcaneus', 'Heel bone', rw_normalise('Heel bone')),
-  ('sci-bones', 'navicular', 'Navicular', rw_normalise('Navicular')),
-  ('sci-bones', 'cuboid', 'Cuboid', rw_normalise('Cuboid')),
-  ('sci-bones', 'cuneiform', 'Cuneiform', rw_normalise('Cuneiform')),
-  ('sci-bones', 'metatarsal', 'Metatarsal', rw_normalise('Metatarsal'))
-  on conflict do nothing;
-insert into rejected_answers (question_id, reject_norm) values ('sci-bones', rw_normalise('Funny bone')), ('sci-bones', rw_normalise('Skull')), ('sci-bones', rw_normalise('Spine')), ('sci-bones', rw_normalise('Cranium')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('nat-big-cats', 'Name one of the five species of the big-cat genus Panthera', 'Nature', 2, 'IUCN / Cat Specialist Group', null, null, false, 'Only 5 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('nat-big-cats', 'Name one of the five species of the big-cat genus Panthera', 'Nature', 2, 'IUCN / Cat Specialist Group', null, null, false, 'Only 5 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('nat-big-cats', 'lion', 'Lion', 80),
   ('nat-big-cats', 'tiger', 'Tiger', 75),
   ('nat-big-cats', 'leopard', 'Leopard', 45),
@@ -2568,8 +2345,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('nat-big-cats', 'snow-leopard', 'Snow leopard', rw_normalise('Snow leopard'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('nat-big-cats', rw_normalise('Cheetah')), ('nat-big-cats', rw_normalise('Puma')), ('nat-big-cats', rw_normalise('Cougar')), ('nat-big-cats', rw_normalise('Lynx')), ('nat-big-cats', rw_normalise('Panther')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('nat-great-apes', 'Name a species of great ape (humans count)', 'Nature', 2, 'IUCN (family Hominidae)', null, null, false, 'Only 5 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('nat-great-apes', 'Name a species of great ape (humans count)', 'Nature', 2, 'IUCN (family Hominidae)', null, null, false, 'Only 5 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('nat-great-apes', 'gorilla', 'Gorilla', 80),
   ('nat-great-apes', 'chimpanzee', 'Chimpanzee', 70),
   ('nat-great-apes', 'orangutan', 'Orangutan', 55),
@@ -2585,8 +2362,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('nat-great-apes', 'human', 'Homo sapiens', rw_normalise('Homo sapiens'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('nat-great-apes', rw_normalise('Gibbon')), ('nat-great-apes', rw_normalise('Baboon')), ('nat-great-apes', rw_normalise('Monkey')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('nat-flightless', 'Name a bird that cannot fly (living or extinct)', 'Nature', 2, 'BirdLife International', null, null, false, 'Only 15 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('nat-flightless', 'Name a bird that cannot fly (living or extinct)', 'Nature', 2, 'BirdLife International', null, null, false, 'Only 15 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('nat-flightless', 'penguin', 'Penguin', 80),
   ('nat-flightless', 'ostrich', 'Ostrich', 75),
   ('nat-flightless', 'emu', 'Emu', 50),
@@ -2621,8 +2398,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('nat-flightless', 'inaccessible-island-rail', 'Inaccessible Island rail', rw_normalise('Inaccessible Island rail'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('nat-flightless', rw_normalise('Chicken')), ('nat-flightless', rw_normalise('Turkey')), ('nat-flightless', rw_normalise('Peacock')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('nat-penguins', 'Name a species of penguin', 'Nature', 3, 'BirdLife International (18 species)', null, null, false, 'Only 17 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('nat-penguins', 'Name a species of penguin', 'Nature', 3, 'BirdLife International (18 species)', null, null, true, null, null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('nat-penguins', 'emperor-penguin', 'Emperor penguin', 80),
   ('nat-penguins', 'king-penguin', 'King penguin', 40),
   ('nat-penguins', 'adelie-penguin', 'Adelie penguin', 15),
@@ -2690,8 +2467,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('nat-penguins', 'yellow-eyed-penguin', 'Yellow-eyed penguin', rw_normalise('Yellow-eyed penguin')),
   ('nat-penguins', 'yellow-eyed-penguin', 'Yellow-eyed', rw_normalise('Yellow-eyed'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('nat-uk-deer', 'Name one of the six species of wild deer living in the UK', 'Nature', 3, 'British Deer Society', null, null, false, 'Only 6 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('nat-uk-deer', 'Name one of the six species of wild deer living in the UK', 'Nature', 3, 'British Deer Society', null, null, false, 'Only 6 possible answers — needs 12 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('nat-uk-deer', 'red-deer', 'Red deer', 60),
   ('nat-uk-deer', 'roe-deer', 'Roe deer', 40),
   ('nat-uk-deer', 'fallow-deer', 'Fallow deer', 35),
@@ -2717,8 +2494,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('nat-uk-deer', 'chinese-water-deer', 'Chinese water', rw_normalise('Chinese water'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('nat-uk-deer', rw_normalise('Reindeer')), ('nat-uk-deer', rw_normalise('Elk')), ('nat-uk-deer', rw_normalise('Moose')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('nat-native-trees', 'Name a tree species native to Britain', 'Nature', 3, 'Woodland Trust native trees', null, null, false, 'Only 29 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('nat-native-trees', 'Name a tree species native to Britain', 'Nature', 3, 'Woodland Trust native trees', null, null, true, null, null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('nat-native-trees', 'oak', 'Oak', 80),
   ('nat-native-trees', 'ash', 'Ash', 35),
   ('nat-native-trees', 'beech', 'Beech', 30),
@@ -2795,8 +2572,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('nat-native-trees', 'large-leaved-lime', 'Large-leaved lime', rw_normalise('Large-leaved lime'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('nat-native-trees', rw_normalise('Sycamore')), ('nat-native-trees', rw_normalise('Horse chestnut')), ('nat-native-trees', rw_normalise('Sweet chestnut')), ('nat-native-trees', rw_normalise('Norway spruce')), ('nat-native-trees', rw_normalise('Larch')), ('nat-native-trees', rw_normalise('Leylandii')), ('nat-native-trees', rw_normalise('Plane')), ('nat-native-trees', rw_normalise('London plane')), ('nat-native-trees', rw_normalise('Eucalyptus')), ('nat-native-trees', rw_normalise('Monkey puzzle')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('nat-marsupials', 'Name a marsupial', 'Nature', 2, 'Australian Museum', null, null, false, 'Only 20 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('nat-marsupials', 'Name a marsupial', 'Nature', 2, 'Australian Museum', null, null, true, null, null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('nat-marsupials', 'kangaroo', 'Kangaroo', 80),
   ('nat-marsupials', 'koala', 'Koala', 70),
   ('nat-marsupials', 'wombat', 'Wombat', 35),
@@ -2842,8 +2619,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('nat-marsupials', 'marsupial-mole', 'Marsupial mole', rw_normalise('Marsupial mole'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('nat-marsupials', rw_normalise('Platypus')), ('nat-marsupials', rw_normalise('Echidna')), ('nat-marsupials', rw_normalise('Sloth')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('gen-chinese-zodiac', 'Name an animal in the Chinese zodiac', 'General Culture', 1, 'Traditional Chinese zodiac', null, null, false, 'Only 12 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('gen-chinese-zodiac', 'Name an animal in the Chinese zodiac', 'General Culture', 1, 'Traditional Chinese zodiac', null, null, false, 'Only 12 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('gen-chinese-zodiac', 'dragon', 'Dragon', 70),
   ('gen-chinese-zodiac', 'tiger', 'Tiger', 55),
   ('gen-chinese-zodiac', 'rat', 'Rat', 45),
@@ -2876,8 +2653,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('gen-chinese-zodiac', 'goat', 'Sheep', rw_normalise('Sheep')),
   ('gen-chinese-zodiac', 'goat', 'Ram', rw_normalise('Ram'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('mus-beatles', 'Name one of the four Beatles', 'Music', 1, 'thebeatles.com', null, null, false, 'Only 4 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('mus-beatles', 'Name one of the four Beatles', 'Music', 1, 'thebeatles.com', null, null, false, 'Only 4 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('mus-beatles', 'john-lennon', 'John Lennon', 80),
   ('mus-beatles', 'paul-mccartney', 'Paul McCartney', 75),
   ('mus-beatles', 'ringo-starr', 'Ringo Starr', 55),
@@ -2894,8 +2671,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('mus-beatles', 'george-harrison', 'Harrison', rw_normalise('Harrison'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('mus-beatles', rw_normalise('Pete Best')), ('mus-beatles', rw_normalise('Stuart Sutcliffe')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('mus-beatles-albums', 'Name a UK studio album by The Beatles', 'Music', 3, 'thebeatles.com discography', null, null, false, 'Only 13 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('mus-beatles-albums', 'Name a UK studio album by The Beatles', 'Music', 3, 'thebeatles.com discography', null, null, true, null, null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('mus-beatles-albums', 'abbey-road', 'Abbey Road', 70),
   ('mus-beatles-albums', 'sgt-peppers-lonely-hearts-club-band', 'Sgt Pepper’s Lonely Hearts Club Band', 60),
   ('mus-beatles-albums', 'revolver', 'Revolver', 35),
@@ -2927,8 +2704,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('mus-beatles-albums', 'with-the-beatles', 'With the Beatles', rw_normalise('With the Beatles')),
   ('mus-beatles-albums', 'beatles-for-sale', 'Beatles for Sale', rw_normalise('Beatles for Sale'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('mus-queen', 'Name a member of Queen’s classic line-up', 'Music', 2, 'queenonline.com', null, null, false, 'Only 4 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('mus-queen', 'Name a member of Queen’s classic line-up', 'Music', 2, 'queenonline.com', null, null, false, 'Only 4 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('mus-queen', 'freddie-mercury', 'Freddie Mercury', 90),
   ('mus-queen', 'brian-may', 'Brian May', 60),
   ('mus-queen', 'roger-taylor', 'Roger Taylor', 25),
@@ -2944,8 +2721,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('mus-queen', 'john-deacon', 'John Deacon', rw_normalise('John Deacon')),
   ('mus-queen', 'john-deacon', 'Deacon', rw_normalise('Deacon'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('mus-spice-girls', 'Name a Spice Girl (nickname or real name)', 'Music', 2, 'Official Spice Girls site', null, null, false, 'Only 5 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('mus-spice-girls', 'Name a Spice Girl (nickname or real name)', 'Music', 2, 'Official Spice Girls site', null, null, false, 'Only 5 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('mus-spice-girls', 'posh', 'Posh', 70),
   ('mus-spice-girls', 'scary', 'Scary', 50),
   ('mus-spice-girls', 'ginger', 'Ginger', 50),
@@ -2974,8 +2751,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('mus-spice-girls', 'sporty', 'Mel C', rw_normalise('Mel C')),
   ('mus-spice-girls', 'sporty', 'Melanie Chisholm', rw_normalise('Melanie Chisholm'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('mus-abba', 'Name a member of ABBA', 'Music', 2, 'abbasite.com', null, null, false, 'Only 4 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('mus-abba', 'Name a member of ABBA', 'Music', 2, 'abbasite.com', null, null, false, 'Only 4 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('mus-abba', 'agnetha-faltskog', 'Agnetha Faltskog', 40),
   ('mus-abba', 'bjorn-ulvaeus', 'Bjorn Ulvaeus', 40),
   ('mus-abba', 'benny-andersson', 'Benny Andersson', 40),
@@ -2991,8 +2768,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('mus-abba', 'anni-frid-lyngstad', 'Frida', rw_normalise('Frida')),
   ('mus-abba', 'anni-frid-lyngstad', 'Anni-Frid', rw_normalise('Anni-Frid'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('mus-rolling-stones', 'Name anyone who has been a member of the Rolling Stones', 'Music', 3, 'rollingstones.com', null, null, false, 'Only 8 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('mus-rolling-stones', 'Name anyone who has been a member of the Rolling Stones', 'Music', 3, 'rollingstones.com', null, null, false, 'Only 8 possible answers — needs 12 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('mus-rolling-stones', 'mick-jagger', 'Mick Jagger', 90),
   ('mus-rolling-stones', 'keith-richards', 'Keith Richards', 60),
   ('mus-rolling-stones', 'charlie-watts', 'Charlie Watts', 25),
@@ -3020,8 +2797,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('mus-rolling-stones', 'ian-stewart', 'Ian Stewart', rw_normalise('Ian Stewart')),
   ('mus-rolling-stones', 'ian-stewart', 'Stewart', rw_normalise('Stewart'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('mus-strings', 'Name a string instrument in a symphony orchestra', 'Music', 1, 'Standard orchestral string section', null, null, false, 'Only 5 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('mus-strings', 'Name a string instrument in a symphony orchestra', 'Music', 1, 'Standard orchestral string section', null, null, false, 'Only 5 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('mus-strings', 'violin', 'Violin', 85),
   ('mus-strings', 'cello', 'Cello', 60),
   ('mus-strings', 'double-bass', 'Double bass', 30),
@@ -3039,8 +2816,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('mus-strings', 'harp', 'Harp', rw_normalise('Harp'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('mus-strings', rw_normalise('Guitar')), ('mus-strings', rw_normalise('Piano')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('mus-woodwind', 'Name a woodwind instrument', 'Music', 2, 'Hornbostel–Sachs / orchestral convention', null, null, false, 'Only 12 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('mus-woodwind', 'Name a woodwind instrument', 'Music', 2, 'Hornbostel–Sachs / orchestral convention', null, null, false, 'Only 12 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('mus-woodwind', 'flute', 'Flute', 70),
   ('mus-woodwind', 'clarinet', 'Clarinet', 65),
   ('mus-woodwind', 'oboe', 'Oboe', 40),
@@ -3072,8 +2849,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('mus-woodwind', 'pan-pipes', 'Pan flute', rw_normalise('Pan flute'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('mus-woodwind', rw_normalise('Trumpet')), ('mus-woodwind', rw_normalise('Horn')), ('mus-woodwind', rw_normalise('French horn')), ('mus-woodwind', rw_normalise('Harmonica')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('mus-brass', 'Name a brass instrument', 'Music', 2, 'Orchestral and brass-band convention', null, null, false, 'Only 11 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('mus-brass', 'Name a brass instrument', 'Music', 2, 'Orchestral and brass-band convention', null, null, false, 'Only 11 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('mus-brass', 'trumpet', 'Trumpet', 80),
   ('mus-brass', 'trombone', 'Trombone', 55),
   ('mus-brass', 'tuba', 'Tuba', 45),
@@ -3102,8 +2879,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('mus-brass', 'baritone-horn', 'Baritone', rw_normalise('Baritone'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('mus-brass', rw_normalise('Saxophone')), ('mus-brass', rw_normalise('Sax')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('mus-voices', 'Name a classical singing voice type', 'Music', 1, 'Fach / standard voice classification', null, null, false, 'Only 8 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('mus-voices', 'Name a classical singing voice type', 'Music', 1, 'Fach / standard voice classification', null, null, false, 'Only 8 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('mus-voices', 'soprano', 'Soprano', 80),
   ('mus-voices', 'tenor', 'Tenor', 60),
   ('mus-voices', 'alto', 'Alto', 45),
@@ -3124,8 +2901,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('mus-voices', 'countertenor', 'Countertenor', rw_normalise('Countertenor')),
   ('mus-voices', 'bass-baritone', 'Bass-baritone', rw_normalise('Bass-baritone'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('mus-eurovision', 'Name a country that has won the Eurovision Song Contest (up to 2025)', 'Music', 3, 'eurovision.tv winners', '2025', null, false, 'Only 27 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('mus-eurovision', 'Name a country that has won the Eurovision Song Contest (up to 2025)', 'Music', 3, 'eurovision.tv winners', '2025', null, true, null, null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('mus-eurovision', 'sweden', 'Sweden', 60),
   ('mus-eurovision', 'ireland', 'Ireland', 50),
   ('mus-eurovision', 'united-kingdom', 'United Kingdom', 45),
@@ -3185,8 +2962,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('mus-eurovision', 'monaco', 'Monaco', rw_normalise('Monaco')),
   ('mus-eurovision', 'yugoslavia', 'Yugoslavia', rw_normalise('Yugoslavia'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('mus-lloyd-webber', 'Name a musical with music by Andrew Lloyd Webber', 'Music', 3, 'andrewlloydwebber.com', null, null, false, 'Only 19 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('mus-lloyd-webber', 'Name a musical with music by Andrew Lloyd Webber', 'Music', 3, 'andrewlloydwebber.com', null, null, true, null, null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('mus-lloyd-webber', 'the-phantom-of-the-opera', 'The Phantom of the Opera', 70),
   ('mus-lloyd-webber', 'cats', 'Cats', 55),
   ('mus-lloyd-webber', 'evita', 'Evita', 40),
@@ -3232,8 +3009,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('mus-lloyd-webber', 'the-likes-of-us', 'The Likes of Us', rw_normalise('The Likes of Us'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('mus-lloyd-webber', rw_normalise('Les Miserables')), ('mus-lloyd-webber', rw_normalise('Miss Saigon')), ('mus-lloyd-webber', rw_normalise('Mamma Mia')), ('mus-lloyd-webber', rw_normalise('Wicked')), ('mus-lloyd-webber', rw_normalise('Hamilton')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('mus-mozart-operas', 'Name an opera by Mozart', 'Music', 3, 'Köchel catalogue', null, null, false, 'Only 18 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('mus-mozart-operas', 'Name an opera by Mozart', 'Music', 4, 'Köchel catalogue', null, null, true, null, null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('mus-mozart-operas', 'the-magic-flute', 'The Magic Flute', 70),
   ('mus-mozart-operas', 'the-marriage-of-figaro', 'The Marriage of Figaro', 60),
   ('mus-mozart-operas', 'don-giovanni', 'Don Giovanni', 50),
@@ -3281,8 +3058,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('mus-mozart-operas', 'il-sogno-di-scipione', 'Il sogno di Scipione', rw_normalise('Il sogno di Scipione'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('mus-mozart-operas', rw_normalise('Requiem')), ('mus-mozart-operas', rw_normalise('Carmen')), ('mus-mozart-operas', rw_normalise('La Traviata')), ('mus-mozart-operas', rw_normalise('Eine kleine Nachtmusik')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('ftv-friends', 'Name one of the six main characters in Friends', 'Film & TV', 1, 'Warner Bros. Television', null, null, false, 'Only 6 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('ftv-friends', 'Name one of the six main characters in Friends', 'Film & TV', 1, 'Warner Bros. Television', null, null, false, 'Only 6 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('ftv-friends', 'rachel', 'Rachel', 60),
   ('ftv-friends', 'ross', 'Ross', 55),
   ('ftv-friends', 'monica', 'Monica', 50),
@@ -3304,8 +3081,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('ftv-friends', 'phoebe', 'Phoebe Buffay', rw_normalise('Phoebe Buffay'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('ftv-friends', rw_normalise('Gunther')), ('ftv-friends', rw_normalise('Janice')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('ftv-simpsons', 'Name a member of the Simpson family who lives at 742 Evergreen Terrace (people only)', 'Film & TV', 1, 'The Simpsons (20th Television)', null, null, false, 'Only 5 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('ftv-simpsons', 'Name a member of the Simpson family who lives at 742 Evergreen Terrace (people only)', 'Film & TV', 1, 'The Simpsons (20th Television)', null, null, false, 'Only 5 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('ftv-simpsons', 'homer', 'Homer', 80),
   ('ftv-simpsons', 'bart', 'Bart', 75),
   ('ftv-simpsons', 'marge', 'Marge', 55),
@@ -3324,8 +3101,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('ftv-simpsons', 'maggie', 'Maggie simpson', rw_normalise('Maggie simpson'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('ftv-simpsons', rw_normalise('Abe')), ('ftv-simpsons', rw_normalise('Grandpa')), ('ftv-simpsons', rw_normalise('Santa’s Little Helper')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('ftv-avengers', 'Name a member of the Avengers team in the 2012 film The Avengers', 'Film & TV', 1, 'Marvel Studios', null, null, false, 'Only 6 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('ftv-avengers', 'Name a member of the Avengers team in the 2012 film The Avengers', 'Film & TV', 1, 'Marvel Studios', null, null, false, 'Only 6 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('ftv-avengers', 'iron-man', 'Iron Man', 75),
   ('ftv-avengers', 'captain-america', 'Captain America', 65),
   ('ftv-avengers', 'thor', 'Thor', 60),
@@ -3346,8 +3123,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('ftv-avengers', 'hawkeye', 'Clint Barton', rw_normalise('Clint Barton'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('ftv-avengers', rw_normalise('Spider-Man')), ('ftv-avengers', rw_normalise('Nick Fury')), ('ftv-avengers', rw_normalise('Loki')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('ftv-teletubbies', 'Name a Teletubby', 'Film & TV', 1, 'BBC / Ragdoll Productions', null, null, false, 'Only 4 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('ftv-teletubbies', 'Name a Teletubby', 'Film & TV', 1, 'BBC / Ragdoll Productions', null, null, false, 'Only 4 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('ftv-teletubbies', 'tinky-winky', 'Tinky Winky', 60),
   ('ftv-teletubbies', 'po', 'Po', 50),
   ('ftv-teletubbies', 'laa-laa', 'Laa-Laa', 55),
@@ -3359,8 +3136,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('ftv-teletubbies', 'laa-laa', 'Lala', rw_normalise('Lala')),
   ('ftv-teletubbies', 'dipsy', 'Dipsy', rw_normalise('Dipsy'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('ftv-dwarfs', 'Name one of the Seven Dwarfs in Disney’s Snow White (1937)', 'Film & TV', 1, 'Walt Disney Animation Studios', null, null, false, 'Only 7 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('ftv-dwarfs', 'Name one of the Seven Dwarfs in Disney’s Snow White (1937)', 'Film & TV', 1, 'Walt Disney Animation Studios', null, null, false, 'Only 7 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('ftv-dwarfs', 'grumpy', 'Grumpy', 60),
   ('ftv-dwarfs', 'dopey', 'Dopey', 55),
   ('ftv-dwarfs', 'sleepy', 'Sleepy', 45),
@@ -3377,8 +3154,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('ftv-dwarfs', 'sneezy', 'Sneezy', rw_normalise('Sneezy')),
   ('ftv-dwarfs', 'bashful', 'Bashful', rw_normalise('Bashful'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('ftv-pixar', 'Name a Pixar feature film released up to 2024', 'Film & TV', 2, 'pixar.com feature films', '2024', null, false, 'Only 28 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('ftv-pixar', 'Name a Pixar feature film released up to 2024', 'Film & TV', 2, 'pixar.com feature films', '2024', null, true, null, null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('ftv-pixar', 'toy-story', 'Toy Story', 80),
   ('ftv-pixar', 'finding-nemo', 'Finding Nemo', 55),
   ('ftv-pixar', 'up', 'Up', 45),
@@ -3438,8 +3215,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('ftv-pixar', 'inside-out-2', 'Inside Out 2', rw_normalise('Inside Out 2'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('ftv-pixar', rw_normalise('Shrek')), ('ftv-pixar', rw_normalise('Frozen')), ('ftv-pixar', rw_normalise('Moana')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('ftv-bond-films', 'Name an official Eon James Bond film (Dr. No to No Time to Die)', 'Film & TV', 2, '007.com', null, null, false, 'Only 25 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('ftv-bond-films', 'Name an official Eon James Bond film (Dr. No to No Time to Die)', 'Film & TV', 2, '007.com', null, null, true, null, null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('ftv-bond-films', 'goldfinger', 'Goldfinger', 50),
   ('ftv-bond-films', 'skyfall', 'Skyfall', 50),
   ('ftv-bond-films', 'casino-royale', 'Casino Royale', 45),
@@ -3496,8 +3273,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('ftv-bond-films', 'on-her-majestys-secret-service', 'OHMSS', rw_normalise('OHMSS'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('ftv-bond-films', rw_normalise('Never Say Never Again')), ('ftv-bond-films', rw_normalise('Casino Royale 1967')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('ftv-bond-actors', 'Name an actor who played James Bond in an official Eon film (up to No Time to Die)', 'Film & TV', 1, '007.com', null, null, false, 'Only 6 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('ftv-bond-actors', 'Name an actor who played James Bond in an official Eon film (up to No Time to Die)', 'Film & TV', 1, '007.com', null, null, false, 'Only 6 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('ftv-bond-actors', 'sean-connery', 'Sean Connery', 75),
   ('ftv-bond-actors', 'daniel-craig', 'Daniel Craig', 65),
   ('ftv-bond-actors', 'roger-moore', 'Roger Moore', 55),
@@ -3519,8 +3296,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('ftv-bond-actors', 'george-lazenby', 'Lazenby', rw_normalise('Lazenby'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('ftv-bond-actors', rw_normalise('David Niven')), ('ftv-bond-actors', rw_normalise('Barry Nelson')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('ftv-star-wars', 'Name a Star Wars saga film (Episodes I–IX)', 'Film & TV', 2, 'starwars.com', null, null, false, 'Only 9 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('ftv-star-wars', 'Name a Star Wars saga film (Episodes I–IX)', 'Film & TV', 2, 'starwars.com', null, null, false, 'Only 9 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('ftv-star-wars', 'a-new-hope', 'A New Hope', 60),
   ('ftv-star-wars', 'the-empire-strikes-back', 'The Empire Strikes Back', 50),
   ('ftv-star-wars', 'return-of-the-jedi', 'Return of the Jedi', 45),
@@ -3543,8 +3320,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('ftv-star-wars', 'the-rise-of-skywalker', 'The Rise of Skywalker', rw_normalise('The Rise of Skywalker'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('ftv-star-wars', rw_normalise('Rogue One')), ('ftv-star-wars', rw_normalise('Solo')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('ftv-batman', 'Name an actor who played Batman in a live-action cinema feature film', 'Film & TV', 2, 'DC / Warner Bros. filmography (Adam West: Batman, 1966)', null, null, false, 'Only 7 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('ftv-batman', 'Name an actor who played Batman in a live-action cinema feature film', 'Film & TV', 2, 'DC / Warner Bros. filmography (Adam West: Batman, 1966)', null, null, false, 'Only 7 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('ftv-batman', 'christian-bale', 'Christian Bale', 60),
   ('ftv-batman', 'michael-keaton', 'Michael Keaton', 45),
   ('ftv-batman', 'ben-affleck', 'Ben Affleck', 40),
@@ -3568,8 +3345,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('ftv-batman', 'adam-west', 'Adam West', rw_normalise('Adam West')),
   ('ftv-batman', 'adam-west', 'West', rw_normalise('West'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('ftv-princesses', 'Name an official Disney Princess', 'Film & TV', 2, 'Disney Princess franchise line-up', null, null, false, 'Only 13 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('ftv-princesses', 'Name an official Disney Princess', 'Film & TV', 2, 'Disney Princess franchise line-up', null, null, false, 'Only 13 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('ftv-princesses', 'cinderella', 'Cinderella', 60),
   ('ftv-princesses', 'ariel', 'Ariel', 50),
   ('ftv-princesses', 'belle', 'Belle', 50),
@@ -3600,8 +3377,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('ftv-princesses', 'raya', 'Raya', rw_normalise('Raya'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('ftv-princesses', rw_normalise('Elsa')), ('ftv-princesses', rw_normalise('Anna')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('ftv-wallace-gromit', 'Name a Wallace & Gromit film or short', 'Film & TV', 3, 'Aardman Animations', '2024', null, false, 'Only 6 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('ftv-wallace-gromit', 'Name a Wallace & Gromit film or short', 'Film & TV', 3, 'Aardman Animations', '2024', null, false, 'Only 6 possible answers — needs 12 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('ftv-wallace-gromit', 'the-wrong-trousers', 'The Wrong Trousers', 40),
   ('ftv-wallace-gromit', 'a-close-shave', 'A Close Shave', 35),
   ('ftv-wallace-gromit', 'a-grand-day-out', 'A Grand Day Out', 35),
@@ -3616,8 +3393,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('ftv-wallace-gromit', 'a-matter-of-loaf-and-death', 'A Matter of Loaf and Death', rw_normalise('A Matter of Loaf and Death')),
   ('ftv-wallace-gromit', 'vengeance-most-fowl', 'Vengeance Most Fowl', rw_normalise('Vengeance Most Fowl'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('ftv-ghibli', 'Name a Studio Ghibli feature film (up to The Boy and the Heron)', 'Film & TV', 3, 'ghibli.jp filmography (Nausicaä accepted)', '2023', null, false, 'Only 25 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('ftv-ghibli', 'Name a Studio Ghibli feature film (up to The Boy and the Heron)', 'Film & TV', 3, 'ghibli.jp filmography (Nausicaä accepted)', '2023', null, true, null, null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('ftv-ghibli', 'spirited-away', 'Spirited Away', 80),
   ('ftv-ghibli', 'my-neighbor-totoro', 'My Neighbor Totoro', 60),
   ('ftv-ghibli', 'princess-mononoke', 'Princess Mononoke', 40),
@@ -3676,8 +3453,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('ftv-ghibli', 'earwig-and-the-witch', 'Earwig and the Witch', rw_normalise('Earwig and the Witch')),
   ('ftv-ghibli', 'the-red-turtle', 'The Red Turtle', rw_normalise('The Red Turtle'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('fod-tastes', 'Name one of the five basic tastes', 'Food & Drink', 1, 'Sensory science consensus', null, null, false, 'Only 5 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('fod-tastes', 'Name one of the five basic tastes', 'Food & Drink', 1, 'Sensory science consensus', null, null, false, 'Only 5 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('fod-tastes', 'sweet', 'Sweet', 80),
   ('fod-tastes', 'sour', 'Sour', 60),
   ('fod-tastes', 'salty', 'Salty', 60),
@@ -3694,8 +3471,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('fod-tastes', 'umami', 'Savory', rw_normalise('Savory'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('fod-tastes', rw_normalise('Spicy')), ('fod-tastes', rw_normalise('Hot')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('fod-citrus', 'Name a citrus fruit', 'Food & Drink', 2, 'Royal Horticultural Society', null, null, false, 'Only 22 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('fod-citrus', 'Name a citrus fruit', 'Food & Drink', 2, 'Royal Horticultural Society', null, null, true, null, null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('fod-citrus', 'orange', 'Orange', 85),
   ('fod-citrus', 'lemon', 'Lemon', 80),
   ('fod-citrus', 'lime', 'Lime', 60),
@@ -3745,8 +3522,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('fod-citrus', 'sudachi', 'Sudachi', rw_normalise('Sudachi'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('fod-citrus', rw_normalise('Pineapple')), ('fod-citrus', rw_normalise('Kiwi')), ('fod-citrus', rw_normalise('Passion fruit')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('fod-mother-sauces', 'Name one of the five French mother sauces', 'Food & Drink', 3, 'Escoffier, Le Guide Culinaire (modern five)', null, null, false, 'Only 5 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('fod-mother-sauces', 'Name one of the five French mother sauces', 'Food & Drink', 3, 'Escoffier, Le Guide Culinaire (modern five)', null, null, false, 'Only 5 possible answers — needs 12 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('fod-mother-sauces', 'bechamel', 'Bechamel', 70),
   ('fod-mother-sauces', 'hollandaise', 'Hollandaise', 50),
   ('fod-mother-sauces', 'veloute', 'Veloute', 25),
@@ -3762,8 +3539,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('fod-mother-sauces', 'tomato', 'Sauce tomate', rw_normalise('Sauce tomate'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('fod-mother-sauces', rw_normalise('Bearnaise')), ('fod-mother-sauces', rw_normalise('Mayonnaise')), ('fod-mother-sauces', rw_normalise('Beurre blanc')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('fod-long-island', 'Name an alcoholic ingredient in a classic Long Island Iced Tea', 'Food & Drink', 2, 'IBA official cocktail recipe', null, null, false, 'Only 5 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('fod-long-island', 'Name an alcoholic ingredient in a classic Long Island Iced Tea', 'Food & Drink', 2, 'IBA official cocktail recipe', null, null, false, 'Only 5 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('fod-long-island', 'vodka', 'Vodka', 70),
   ('fod-long-island', 'gin', 'Gin', 55),
   ('fod-long-island', 'rum', 'Rum', 50),
@@ -3781,8 +3558,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('fod-long-island', 'triple-sec', 'Orange liqueur', rw_normalise('Orange liqueur'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('fod-long-island', rw_normalise('Whisky')), ('fod-long-island', rw_normalise('Whiskey')), ('fod-long-island', rw_normalise('Brandy')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('fod-tea-types', 'Name one of the six main types of tea made from the tea plant', 'Food & Drink', 2, 'Chinese six-class tea classification', null, null, false, 'Only 6 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('fod-tea-types', 'Name one of the six main types of tea made from the tea plant', 'Food & Drink', 2, 'Chinese six-class tea classification', null, null, false, 'Only 6 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('fod-tea-types', 'green-tea', 'Green tea', 75),
   ('fod-tea-types', 'black-tea', 'Black tea', 70),
   ('fod-tea-types', 'white-tea', 'White tea', 30),
@@ -3808,8 +3585,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('fod-tea-types', 'dark-tea', 'Puerh tea', rw_normalise('Puerh tea'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('fod-tea-types', rw_normalise('Herbal')), ('fod-tea-types', rw_normalise('Rooibos')), ('fod-tea-types', rw_normalise('Peppermint')), ('fod-tea-types', rw_normalise('Chamomile')), ('fod-tea-types', rw_normalise('Earl Grey')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('fod-coffee-species', 'Name a species of coffee plant grown commercially', 'Food & Drink', 3, 'International Coffee Organization', null, null, false, 'Only 4 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('fod-coffee-species', 'Name a species of coffee plant grown commercially', 'Food & Drink', 3, 'International Coffee Organization', null, null, false, 'Only 4 possible answers — needs 12 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('fod-coffee-species', 'arabica', 'Arabica', 80),
   ('fod-coffee-species', 'robusta', 'Robusta', 50),
   ('fod-coffee-species', 'liberica', 'Liberica', 8),
@@ -3823,8 +3600,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('fod-coffee-species', 'excelsa', 'Excelsa', rw_normalise('Excelsa'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('fod-coffee-species', rw_normalise('Espresso')), ('fod-coffee-species', rw_normalise('Kopi luwak')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('fod-wine-regions', 'Name a major wine region of France', 'Food & Drink', 3, 'Vins de France / INAO', null, null, false, 'Only 13 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('fod-wine-regions', 'Name a major wine region of France', 'Food & Drink', 3, 'Vins de France / INAO', null, null, true, null, null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('fod-wine-regions', 'bordeaux', 'Bordeaux', 80),
   ('fod-wine-regions', 'champagne', 'Champagne', 70),
   ('fod-wine-regions', 'burgundy', 'Burgundy', 55),
@@ -3858,8 +3635,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('fod-wine-regions', 'south-west-france', 'Sud-Ouest', rw_normalise('Sud-Ouest')),
   ('fod-wine-regions', 'corsica', 'Corsica', rw_normalise('Corsica'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('fod-pastry', 'Name a type of pastry dough', 'Food & Drink', 2, 'Leiths / Le Cordon Bleu technique', null, null, false, 'Only 10 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('fod-pastry', 'Name a type of pastry dough', 'Food & Drink', 2, 'Leiths / Le Cordon Bleu technique', null, null, false, 'Only 10 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('fod-pastry', 'puff-pastry', 'Puff pastry', 70),
   ('fod-pastry', 'shortcrust-pastry', 'Shortcrust pastry', 65),
   ('fod-pastry', 'filo-pastry', 'Filo pastry', 40),
@@ -3898,8 +3675,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('fod-pastry', 'croissant-dough', 'Croissant dough pastry', rw_normalise('Croissant dough pastry')),
   ('fod-pastry', 'croissant-dough', 'Laminated dough pastry', rw_normalise('Laminated dough pastry'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('fod-champagne-sizes', 'Name a named Champagne bottle size', 'Food & Drink', 3, 'Comité Champagne bottle sizes', null, null, false, 'Only 14 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('fod-champagne-sizes', 'Name a named Champagne bottle size', 'Food & Drink', 4, 'Comité Champagne bottle sizes', null, null, true, null, null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('fod-champagne-sizes', 'magnum', 'Magnum', 80),
   ('fod-champagne-sizes', 'jeroboam', 'Jeroboam', 40),
   ('fod-champagne-sizes', 'methuselah', 'Methuselah', 20),
@@ -3936,8 +3713,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('fod-champagne-sizes', 'melchizedek', 'Melchizedek', rw_normalise('Melchizedek')),
   ('fod-champagne-sizes', 'melchizedek', 'Midas', rw_normalise('Midas'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('fod-pesto', 'Name an ingredient of traditional pesto alla genovese', 'Food & Drink', 2, 'Consorzio del Pesto Genovese', null, null, false, 'Only 7 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('fod-pesto', 'Name an ingredient of traditional pesto alla genovese', 'Food & Drink', 2, 'Consorzio del Pesto Genovese', null, null, false, 'Only 7 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('fod-pesto', 'basil', 'Basil', 80),
   ('fod-pesto', 'pine-nuts', 'Pine nuts', 55),
   ('fod-pesto', 'garlic', 'Garlic', 50),
@@ -3960,8 +3737,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('fod-pesto', 'salt', 'Sea salt', rw_normalise('Sea salt'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('fod-pesto', rw_normalise('Walnuts')), ('fod-pesto', rw_normalise('Spinach')), ('fod-pesto', rw_normalise('Pepper')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('fod-brassicas', 'Name a vegetable from the cabbage (brassica) family', 'Food & Drink', 2, 'RHS / Brassicaceae family', null, null, false, 'Only 18 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('fod-brassicas', 'Name a vegetable from the cabbage (brassica) family', 'Food & Drink', 2, 'RHS / Brassicaceae family', null, null, false, 'Only 18 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('fod-brassicas', 'broccoli', 'Broccoli', 75),
   ('fod-brassicas', 'cabbage', 'Cabbage', 60),
   ('fod-brassicas', 'cauliflower', 'Cauliflower', 55),
@@ -4009,151 +3786,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('fod-brassicas', 'wasabi', 'Wasabi', rw_normalise('Wasabi'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('fod-brassicas', rw_normalise('Lettuce')), ('fod-brassicas', rw_normalise('Spinach')), ('fod-brassicas', rw_normalise('Leek')), ('fod-brassicas', rw_normalise('Celery')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('lit-shakespeare', 'Name a play by William Shakespeare', 'Literature', 2, 'Folger Shakespeare Library', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
-insert into valid_answers (question_id, key, canonical, seed_weight) values ('lit-shakespeare', 'romeo-and-juliet', 'Romeo and Juliet', 95),
-  ('lit-shakespeare', 'hamlet', 'Hamlet', 90),
-  ('lit-shakespeare', 'macbeth', 'Macbeth', 85),
-  ('lit-shakespeare', 'othello', 'Othello', 45),
-  ('lit-shakespeare', 'a-midsummer-nights-dream', 'A Midsummer Night’s Dream', 45),
-  ('lit-shakespeare', 'king-lear', 'King Lear', 40),
-  ('lit-shakespeare', 'the-tempest', 'The Tempest', 30),
-  ('lit-shakespeare', 'julius-caesar', 'Julius Caesar', 30),
-  ('lit-shakespeare', 'much-ado-about-nothing', 'Much Ado About Nothing', 20),
-  ('lit-shakespeare', 'twelfth-night', 'Twelfth Night', 20),
-  ('lit-shakespeare', 'the-merchant-of-venice', 'The Merchant of Venice', 20),
-  ('lit-shakespeare', 'the-taming-of-the-shrew', 'The Taming of the Shrew', 18),
-  ('lit-shakespeare', 'as-you-like-it', 'As You Like It', 12),
-  ('lit-shakespeare', 'richard-iii', 'Richard III', 12),
-  ('lit-shakespeare', 'henry-v', 'Henry V', 10),
-  ('lit-shakespeare', 'antony-and-cleopatra', 'Antony and Cleopatra', 10),
-  ('lit-shakespeare', 'the-winters-tale', 'The Winter’s Tale', 5),
-  ('lit-shakespeare', 'the-comedy-of-errors', 'The Comedy of Errors', 4),
-  ('lit-shakespeare', 'titus-andronicus', 'Titus Andronicus', 4),
-  ('lit-shakespeare', 'richard-ii', 'Richard II', 4),
-  ('lit-shakespeare', 'coriolanus', 'Coriolanus', 3),
-  ('lit-shakespeare', 'measure-for-measure', 'Measure for Measure', 3),
-  ('lit-shakespeare', 'the-merry-wives-of-windsor', 'The Merry Wives of Windsor', 3),
-  ('lit-shakespeare', 'alls-well-that-ends-well', 'All’s Well That Ends Well', 3),
-  ('lit-shakespeare', 'henry-iv-part-1', 'Henry IV Part 1', 3),
-  ('lit-shakespeare', 'henry-iv-part-2', 'Henry IV Part 2', 1.5),
-  ('lit-shakespeare', 'loves-labours-lost', 'Love’s Labour’s Lost', 2),
-  ('lit-shakespeare', 'the-two-gentlemen-of-verona', 'The Two Gentlemen of Verona', 2),
-  ('lit-shakespeare', 'troilus-and-cressida', 'Troilus and Cressida', 2),
-  ('lit-shakespeare', 'henry-viii', 'Henry VIII', 2),
-  ('lit-shakespeare', 'king-john', 'King John', 1.5),
-  ('lit-shakespeare', 'cymbeline', 'Cymbeline', 1.5),
-  ('lit-shakespeare', 'pericles', 'Pericles', 1.5),
-  ('lit-shakespeare', 'timon-of-athens', 'Timon of Athens', 1),
-  ('lit-shakespeare', 'henry-vi-part-1', 'Henry VI Part 1', 1),
-  ('lit-shakespeare', 'henry-vi-part-2', 'Henry VI Part 2', 0.6),
-  ('lit-shakespeare', 'henry-vi-part-3', 'Henry VI Part 3', 0.5),
-  ('lit-shakespeare', 'the-two-noble-kinsmen', 'The Two Noble Kinsmen', 0.5)
-  on conflict (question_id, key) do update set canonical = excluded.canonical, seed_weight = excluded.seed_weight, active = true;
-insert into answer_aliases (question_id, answer_key, alias, alias_norm) values ('lit-shakespeare', 'romeo-and-juliet', 'Romeo and Juliet', rw_normalise('Romeo and Juliet')),
-  ('lit-shakespeare', 'hamlet', 'Hamlet', rw_normalise('Hamlet')),
-  ('lit-shakespeare', 'macbeth', 'Macbeth', rw_normalise('Macbeth')),
-  ('lit-shakespeare', 'othello', 'Othello', rw_normalise('Othello')),
-  ('lit-shakespeare', 'a-midsummer-nights-dream', 'A Midsummer Night’s Dream', rw_normalise('A Midsummer Night’s Dream')),
-  ('lit-shakespeare', 'king-lear', 'King Lear', rw_normalise('King Lear')),
-  ('lit-shakespeare', 'the-tempest', 'The Tempest', rw_normalise('The Tempest')),
-  ('lit-shakespeare', 'julius-caesar', 'Julius Caesar', rw_normalise('Julius Caesar')),
-  ('lit-shakespeare', 'much-ado-about-nothing', 'Much Ado About Nothing', rw_normalise('Much Ado About Nothing')),
-  ('lit-shakespeare', 'twelfth-night', 'Twelfth Night', rw_normalise('Twelfth Night')),
-  ('lit-shakespeare', 'the-merchant-of-venice', 'The Merchant of Venice', rw_normalise('The Merchant of Venice')),
-  ('lit-shakespeare', 'the-taming-of-the-shrew', 'The Taming of the Shrew', rw_normalise('The Taming of the Shrew')),
-  ('lit-shakespeare', 'as-you-like-it', 'As You Like It', rw_normalise('As You Like It')),
-  ('lit-shakespeare', 'richard-iii', 'Richard III', rw_normalise('Richard III')),
-  ('lit-shakespeare', 'richard-iii', 'Richard 3', rw_normalise('Richard 3')),
-  ('lit-shakespeare', 'richard-iii', 'Richard the Third', rw_normalise('Richard the Third')),
-  ('lit-shakespeare', 'henry-v', 'Henry V', rw_normalise('Henry V')),
-  ('lit-shakespeare', 'henry-v', 'Henry 5', rw_normalise('Henry 5')),
-  ('lit-shakespeare', 'henry-v', 'Henry the Fifth', rw_normalise('Henry the Fifth')),
-  ('lit-shakespeare', 'antony-and-cleopatra', 'Antony and Cleopatra', rw_normalise('Antony and Cleopatra')),
-  ('lit-shakespeare', 'the-winters-tale', 'The Winter’s Tale', rw_normalise('The Winter’s Tale')),
-  ('lit-shakespeare', 'the-comedy-of-errors', 'The Comedy of Errors', rw_normalise('The Comedy of Errors')),
-  ('lit-shakespeare', 'titus-andronicus', 'Titus Andronicus', rw_normalise('Titus Andronicus')),
-  ('lit-shakespeare', 'richard-ii', 'Richard II', rw_normalise('Richard II')),
-  ('lit-shakespeare', 'richard-ii', 'Richard 2', rw_normalise('Richard 2')),
-  ('lit-shakespeare', 'richard-ii', 'Richard the Second', rw_normalise('Richard the Second')),
-  ('lit-shakespeare', 'coriolanus', 'Coriolanus', rw_normalise('Coriolanus')),
-  ('lit-shakespeare', 'measure-for-measure', 'Measure for Measure', rw_normalise('Measure for Measure')),
-  ('lit-shakespeare', 'the-merry-wives-of-windsor', 'The Merry Wives of Windsor', rw_normalise('The Merry Wives of Windsor')),
-  ('lit-shakespeare', 'alls-well-that-ends-well', 'All’s Well That Ends Well', rw_normalise('All’s Well That Ends Well')),
-  ('lit-shakespeare', 'henry-iv-part-1', 'Henry IV Part 1', rw_normalise('Henry IV Part 1')),
-  ('lit-shakespeare', 'henry-iv-part-1', 'Henry IV', rw_normalise('Henry IV')),
-  ('lit-shakespeare', 'henry-iv-part-1', 'Henry 4', rw_normalise('Henry 4')),
-  ('lit-shakespeare', 'henry-iv-part-1', 'Henry 4 Part 1', rw_normalise('Henry 4 Part 1')),
-  ('lit-shakespeare', 'henry-iv-part-2', 'Henry IV Part 2', rw_normalise('Henry IV Part 2')),
-  ('lit-shakespeare', 'henry-iv-part-2', 'Henry 4 Part 2', rw_normalise('Henry 4 Part 2')),
-  ('lit-shakespeare', 'loves-labours-lost', 'Love’s Labour’s Lost', rw_normalise('Love’s Labour’s Lost')),
-  ('lit-shakespeare', 'the-two-gentlemen-of-verona', 'The Two Gentlemen of Verona', rw_normalise('The Two Gentlemen of Verona')),
-  ('lit-shakespeare', 'troilus-and-cressida', 'Troilus and Cressida', rw_normalise('Troilus and Cressida')),
-  ('lit-shakespeare', 'henry-viii', 'Henry VIII', rw_normalise('Henry VIII')),
-  ('lit-shakespeare', 'henry-viii', 'Henry 8', rw_normalise('Henry 8')),
-  ('lit-shakespeare', 'king-john', 'King John', rw_normalise('King John')),
-  ('lit-shakespeare', 'cymbeline', 'Cymbeline', rw_normalise('Cymbeline')),
-  ('lit-shakespeare', 'pericles', 'Pericles', rw_normalise('Pericles')),
-  ('lit-shakespeare', 'pericles', 'Pericles Prince of Tyre', rw_normalise('Pericles Prince of Tyre')),
-  ('lit-shakespeare', 'timon-of-athens', 'Timon of Athens', rw_normalise('Timon of Athens')),
-  ('lit-shakespeare', 'henry-vi-part-1', 'Henry VI Part 1', rw_normalise('Henry VI Part 1')),
-  ('lit-shakespeare', 'henry-vi-part-1', 'Henry VI', rw_normalise('Henry VI')),
-  ('lit-shakespeare', 'henry-vi-part-1', 'Henry 6', rw_normalise('Henry 6')),
-  ('lit-shakespeare', 'henry-vi-part-1', 'Henry 6 Part 1', rw_normalise('Henry 6 Part 1')),
-  ('lit-shakespeare', 'henry-vi-part-2', 'Henry VI Part 2', rw_normalise('Henry VI Part 2')),
-  ('lit-shakespeare', 'henry-vi-part-2', 'Henry 6 Part 2', rw_normalise('Henry 6 Part 2')),
-  ('lit-shakespeare', 'henry-vi-part-3', 'Henry VI Part 3', rw_normalise('Henry VI Part 3')),
-  ('lit-shakespeare', 'henry-vi-part-3', 'Henry 6 Part 3', rw_normalise('Henry 6 Part 3')),
-  ('lit-shakespeare', 'the-two-noble-kinsmen', 'The Two Noble Kinsmen', rw_normalise('The Two Noble Kinsmen'))
-  on conflict do nothing;
-insert into rejected_answers (question_id, reject_norm) values ('lit-shakespeare', rw_normalise('Hamnet')), ('lit-shakespeare', rw_normalise('Henry VII')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('lit-dickens', 'Name a novel or novella by Charles Dickens', 'Literature', 2, 'Charles Dickens Museum', null, null, false, 'Only 20 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
-insert into valid_answers (question_id, key, canonical, seed_weight) values ('lit-dickens', 'oliver-twist', 'Oliver Twist', 70),
-  ('lit-dickens', 'a-christmas-carol', 'A Christmas Carol', 70),
-  ('lit-dickens', 'great-expectations', 'Great Expectations', 60),
-  ('lit-dickens', 'david-copperfield', 'David Copperfield', 45),
-  ('lit-dickens', 'a-tale-of-two-cities', 'A Tale of Two Cities', 40),
-  ('lit-dickens', 'bleak-house', 'Bleak House', 25),
-  ('lit-dickens', 'nicholas-nickleby', 'Nicholas Nickleby', 20),
-  ('lit-dickens', 'hard-times', 'Hard Times', 15),
-  ('lit-dickens', 'little-dorrit', 'Little Dorrit', 12),
-  ('lit-dickens', 'the-pickwick-papers', 'The Pickwick Papers', 12),
-  ('lit-dickens', 'the-old-curiosity-shop', 'The Old Curiosity Shop', 12),
-  ('lit-dickens', 'our-mutual-friend', 'Our Mutual Friend', 6),
-  ('lit-dickens', 'dombey-and-son', 'Dombey and Son', 5),
-  ('lit-dickens', 'martin-chuzzlewit', 'Martin Chuzzlewit', 5),
-  ('lit-dickens', 'barnaby-rudge', 'Barnaby Rudge', 4),
-  ('lit-dickens', 'the-mystery-of-edwin-drood', 'The Mystery of Edwin Drood', 4),
-  ('lit-dickens', 'the-chimes', 'The Chimes', 1),
-  ('lit-dickens', 'the-cricket-on-the-hearth', 'The Cricket on the Hearth', 1),
-  ('lit-dickens', 'the-battle-of-life', 'The Battle of Life', 0.4),
-  ('lit-dickens', 'the-haunted-man', 'The Haunted Man', 0.4)
-  on conflict (question_id, key) do update set canonical = excluded.canonical, seed_weight = excluded.seed_weight, active = true;
-insert into answer_aliases (question_id, answer_key, alias, alias_norm) values ('lit-dickens', 'oliver-twist', 'Oliver Twist', rw_normalise('Oliver Twist')),
-  ('lit-dickens', 'a-christmas-carol', 'A Christmas Carol', rw_normalise('A Christmas Carol')),
-  ('lit-dickens', 'great-expectations', 'Great Expectations', rw_normalise('Great Expectations')),
-  ('lit-dickens', 'david-copperfield', 'David Copperfield', rw_normalise('David Copperfield')),
-  ('lit-dickens', 'a-tale-of-two-cities', 'A Tale of Two Cities', rw_normalise('A Tale of Two Cities')),
-  ('lit-dickens', 'bleak-house', 'Bleak House', rw_normalise('Bleak House')),
-  ('lit-dickens', 'nicholas-nickleby', 'Nicholas Nickleby', rw_normalise('Nicholas Nickleby')),
-  ('lit-dickens', 'hard-times', 'Hard Times', rw_normalise('Hard Times')),
-  ('lit-dickens', 'little-dorrit', 'Little Dorrit', rw_normalise('Little Dorrit')),
-  ('lit-dickens', 'the-pickwick-papers', 'The Pickwick Papers', rw_normalise('The Pickwick Papers')),
-  ('lit-dickens', 'the-old-curiosity-shop', 'The Old Curiosity Shop', rw_normalise('The Old Curiosity Shop')),
-  ('lit-dickens', 'our-mutual-friend', 'Our Mutual Friend', rw_normalise('Our Mutual Friend')),
-  ('lit-dickens', 'dombey-and-son', 'Dombey and Son', rw_normalise('Dombey and Son')),
-  ('lit-dickens', 'martin-chuzzlewit', 'Martin Chuzzlewit', rw_normalise('Martin Chuzzlewit')),
-  ('lit-dickens', 'barnaby-rudge', 'Barnaby Rudge', rw_normalise('Barnaby Rudge')),
-  ('lit-dickens', 'the-mystery-of-edwin-drood', 'The Mystery of Edwin Drood', rw_normalise('The Mystery of Edwin Drood')),
-  ('lit-dickens', 'the-mystery-of-edwin-drood', 'Edwin Drood', rw_normalise('Edwin Drood')),
-  ('lit-dickens', 'the-chimes', 'The Chimes', rw_normalise('The Chimes')),
-  ('lit-dickens', 'the-cricket-on-the-hearth', 'The Cricket on the Hearth', rw_normalise('The Cricket on the Hearth')),
-  ('lit-dickens', 'the-battle-of-life', 'The Battle of Life', rw_normalise('The Battle of Life')),
-  ('lit-dickens', 'the-haunted-man', 'The Haunted Man', rw_normalise('The Haunted Man'))
-  on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('lit-austen', 'Name a novel by Jane Austen (completed or unfinished)', 'Literature', 2, 'Jane Austen’s House', null, null, false, 'Only 9 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('lit-austen', 'Name a novel by Jane Austen (completed or unfinished)', 'Literature', 2, 'Jane Austen’s House', null, null, false, 'Only 9 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('lit-austen', 'pride-and-prejudice', 'Pride and Prejudice', 90),
   ('lit-austen', 'emma', 'Emma', 50),
   ('lit-austen', 'sense-and-sensibility', 'Sense and Sensibility', 50),
@@ -4174,8 +3808,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('lit-austen', 'lady-susan', 'Lady Susan', rw_normalise('Lady Susan')),
   ('lit-austen', 'the-watsons', 'The Watsons', rw_normalise('The Watsons'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('lit-harry-potter', 'Name one of the seven Harry Potter novels', 'Literature', 1, 'Bloomsbury', null, null, false, 'Only 7 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('lit-harry-potter', 'Name one of the seven Harry Potter novels', 'Literature', 1, 'Bloomsbury', null, null, false, 'Only 7 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('lit-harry-potter', 'philosophers-stone', 'Philosopher’s Stone', 70),
   ('lit-harry-potter', 'chamber-of-secrets', 'Chamber of Secrets', 45),
   ('lit-harry-potter', 'prisoner-of-azkaban', 'Prisoner of Azkaban', 50),
@@ -4201,8 +3835,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('lit-harry-potter', 'deathly-hallows', 'Harry Potter and the Deathly Hallows', rw_normalise('Harry Potter and the Deathly Hallows'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('lit-harry-potter', rw_normalise('Cursed Child')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('lit-narnia', 'Name one of the seven Chronicles of Narnia books', 'Literature', 2, 'HarperCollins', null, null, false, 'Only 7 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('lit-narnia', 'Name one of the seven Chronicles of Narnia books', 'Literature', 2, 'HarperCollins', null, null, false, 'Only 7 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('lit-narnia', 'the-lion-the-witch-and-the-wardrobe', 'The Lion, the Witch and the Wardrobe', 90),
   ('lit-narnia', 'prince-caspian', 'Prince Caspian', 35),
   ('lit-narnia', 'the-voyage-of-the-dawn-treader', 'The Voyage of the Dawn Treader', 30),
@@ -4221,8 +3855,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('lit-narnia', 'the-horse-and-his-boy', 'The Horse and His Boy', rw_normalise('The Horse and His Boy')),
   ('lit-narnia', 'the-last-battle', 'The Last Battle', rw_normalise('The Last Battle'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('lit-dahl', 'Name a children’s book by Roald Dahl', 'Literature', 2, 'roalddahl.com', null, null, false, 'Only 22 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('lit-dahl', 'Name a children’s book by Roald Dahl', 'Literature', 2, 'roalddahl.com', null, null, true, null, null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('lit-dahl', 'charlie-and-the-chocolate-factory', 'Charlie and the Chocolate Factory', 80),
   ('lit-dahl', 'matilda', 'Matilda', 65),
   ('lit-dahl', 'the-bfg', 'The BFG', 55),
@@ -4269,8 +3903,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('lit-dahl', 'rhyme-stew', 'Rhyme Stew', rw_normalise('Rhyme Stew')),
   ('lit-dahl', 'the-gremlins', 'The Gremlins', rw_normalise('The Gremlins'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('lit-fellowship', 'Name a member of the Fellowship of the Ring', 'Literature', 2, 'J.R.R. Tolkien, The Fellowship of the Ring', null, null, false, 'Only 9 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('lit-fellowship', 'Name a member of the Fellowship of the Ring', 'Literature', 2, 'J.R.R. Tolkien, The Fellowship of the Ring', null, null, false, 'Only 9 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('lit-fellowship', 'frodo', 'Frodo', 70),
   ('lit-fellowship', 'gandalf', 'Gandalf', 65),
   ('lit-fellowship', 'aragorn', 'Aragorn', 50),
@@ -4301,8 +3935,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('lit-fellowship', 'pippin', 'Peregrin Took', rw_normalise('Peregrin Took'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('lit-fellowship', rw_normalise('Bilbo')), ('lit-fellowship', rw_normalise('Gollum')), ('lit-fellowship', rw_normalise('Faramir')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('lit-bronte', 'Name a novel by any of the Brontë sisters', 'Literature', 3, 'Brontë Society', null, null, false, 'Only 7 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('lit-bronte', 'Name a novel by any of the Brontë sisters', 'Literature', 3, 'Brontë Society', null, null, false, 'Only 7 possible answers — needs 12 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('lit-bronte', 'jane-eyre', 'Jane Eyre', 80),
   ('lit-bronte', 'wuthering-heights', 'Wuthering Heights', 75),
   ('lit-bronte', 'the-tenant-of-wildfell-hall', 'The Tenant of Wildfell Hall', 15),
@@ -4319,8 +3953,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('lit-bronte', 'shirley', 'Shirley', rw_normalise('Shirley')),
   ('lit-bronte', 'the-professor', 'The Professor', rw_normalise('The Professor'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('lit-holmes-novels', 'Name one of the four Sherlock Holmes novels by Arthur Conan Doyle', 'Literature', 3, 'Arthur Conan Doyle Encyclopedia', null, null, false, 'Only 4 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('lit-holmes-novels', 'Name one of the four Sherlock Holmes novels by Arthur Conan Doyle', 'Literature', 3, 'Arthur Conan Doyle Encyclopedia', null, null, false, 'Only 4 possible answers — needs 12 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('lit-holmes-novels', 'the-hound-of-the-baskervilles', 'The Hound of the Baskervilles', 80),
   ('lit-holmes-novels', 'a-study-in-scarlet', 'A Study in Scarlet', 45),
   ('lit-holmes-novels', 'the-sign-of-the-four', 'The Sign of the Four', 20),
@@ -4334,8 +3968,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('lit-holmes-novels', 'the-valley-of-fear', 'The Valley of Fear', rw_normalise('The Valley of Fear'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('lit-holmes-novels', rw_normalise('A Scandal in Bohemia')), ('lit-holmes-novels', rw_normalise('The Speckled Band')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('lit-christie-detectives', 'Name a recurring detective created by Agatha Christie', 'Literature', 3, 'agathachristie.com', null, null, false, 'Only 7 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('lit-christie-detectives', 'Name a recurring detective created by Agatha Christie', 'Literature', 3, 'agathachristie.com', null, null, false, 'Only 7 possible answers — needs 12 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('lit-christie-detectives', 'hercule-poirot', 'Hercule Poirot', 85),
   ('lit-christie-detectives', 'miss-marple', 'Miss Marple', 70),
   ('lit-christie-detectives', 'tommy-and-tuppence', 'Tommy and Tuppence', 12),
@@ -4360,8 +3994,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('lit-christie-detectives', 'superintendent-battle', 'Superintendent Battle', rw_normalise('Superintendent Battle')),
   ('lit-christie-detectives', 'superintendent-battle', 'Battle', rw_normalise('Battle'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('lit-muses', 'Name one of the nine Muses of Greek mythology', 'Literature', 3, 'Hesiod, Theogony', null, null, false, 'Only 9 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('lit-muses', 'Name one of the nine Muses of Greek mythology', 'Literature', 3, 'Hesiod, Theogony', null, null, false, 'Only 9 possible answers — needs 12 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('lit-muses', 'calliope', 'Calliope', 50),
   ('lit-muses', 'clio', 'Clio', 40),
   ('lit-muses', 'terpsichore', 'Terpsichore', 25),
@@ -4382,8 +4016,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('lit-muses', 'urania', 'Urania', rw_normalise('Urania')),
   ('lit-muses', 'polyhymnia', 'Polyhymnia', rw_normalise('Polyhymnia'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('lit-pooh', 'Name a character from A.A. Milne’s Winnie-the-Pooh books', 'Literature', 1, 'A.A. Milne (1926, 1928)', null, null, false, 'Only 12 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('lit-pooh', 'Name a character from A.A. Milne’s Winnie-the-Pooh books', 'Literature', 1, 'A.A. Milne (1926, 1928)', null, null, false, 'Only 12 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('lit-pooh', 'winnie-the-pooh', 'Winnie-the-Pooh', 70),
   ('lit-pooh', 'piglet', 'Piglet', 60),
   ('lit-pooh', 'eeyore', 'Eeyore', 55),
@@ -4414,8 +4048,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('lit-pooh', 'small', 'Alexander Beetle', rw_normalise('Alexander Beetle'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('lit-pooh', rw_normalise('Gopher')), ('lit-pooh', rw_normalise('Lumpy')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('tec-meta-apps', 'Name an app or platform owned by Meta', 'Technology', 1, 'meta.com/technologies', '2026', null, false, 'Only 5 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('tec-meta-apps', 'Name an app or platform owned by Meta', 'Technology', 1, 'meta.com/technologies', '2026', null, false, 'Only 5 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('tec-meta-apps', 'facebook', 'Facebook', 85),
   ('tec-meta-apps', 'instagram', 'Instagram', 80),
   ('tec-meta-apps', 'whatsapp', 'WhatsApp', 70),
@@ -4430,8 +4064,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('tec-meta-apps', 'threads', 'Threads', rw_normalise('Threads'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('tec-meta-apps', rw_normalise('Twitter')), ('tec-meta-apps', rw_normalise('X')), ('tec-meta-apps', rw_normalise('TikTok')), ('tec-meta-apps', rw_normalise('Snapchat')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('tec-faang', 'Name a company in the original FAANG acronym', 'Technology', 1, 'Jim Cramer, CNBC (2013)', null, null, false, 'Only 5 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('tec-faang', 'Name a company in the original FAANG acronym', 'Technology', 1, 'Jim Cramer, CNBC (2013)', null, null, false, 'Only 5 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('tec-faang', 'facebook', 'Facebook', 60),
   ('tec-faang', 'apple', 'Apple', 70),
   ('tec-faang', 'amazon', 'Amazon', 60),
@@ -4447,8 +4081,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('tec-faang', 'google', 'Alphabet', rw_normalise('Alphabet'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('tec-faang', rw_normalise('Microsoft')), ('tec-faang', rw_normalise('Tesla')), ('tec-faang', rw_normalise('Nvidia')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('tec-nato-alphabet', 'Name a word from the NATO phonetic alphabet', 'Technology', 2, 'ICAO radiotelephony alphabet', null, null, false, 'Only 26 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('tec-nato-alphabet', 'Name a word from the NATO phonetic alphabet', 'Technology', 2, 'ICAO radiotelephony alphabet', null, null, true, null, null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('tec-nato-alphabet', 'alpha', 'Alpha', 60),
   ('tec-nato-alphabet', 'bravo', 'Bravo', 45),
   ('tec-nato-alphabet', 'charlie', 'Charlie', 50),
@@ -4506,8 +4140,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('tec-nato-alphabet', 'yankee', 'Yankee', rw_normalise('Yankee')),
   ('tec-nato-alphabet', 'zulu', 'Zulu', rw_normalise('Zulu'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('tec-http', 'Name a standard HTTP request method', 'Technology', 3, 'RFC 9110 / RFC 5789', null, null, false, 'Only 9 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('tec-http', 'Name a standard HTTP request method', 'Technology', 3, 'RFC 9110 / RFC 5789', null, null, false, 'Only 9 possible answers — needs 12 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('tec-http', 'get', 'GET', 70),
   ('tec-http', 'post', 'POST', 60),
   ('tec-http', 'put', 'PUT', 30),
@@ -4528,8 +4162,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('tec-http', 'connect', 'CONNECT', rw_normalise('CONNECT')),
   ('tec-http', 'trace', 'TRACE', rw_normalise('TRACE'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('tec-storage', 'Name a unit of digital storage larger than a byte (decimal or binary)', 'Technology', 2, 'BIPM SI prefixes (2022) / IEC 80000-13', null, null, false, 'Only 18 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('tec-storage', 'Name a unit of digital storage larger than a byte (decimal or binary)', 'Technology', 2, 'BIPM SI prefixes (2022) / IEC 80000-13', null, null, false, 'Only 18 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('tec-storage', 'gigabyte', 'Gigabyte', 70),
   ('tec-storage', 'megabyte', 'Megabyte', 60),
   ('tec-storage', 'terabyte', 'Terabyte', 50),
@@ -4583,8 +4217,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('tec-storage', 'yobibyte', 'Yobibyte', rw_normalise('Yobibyte'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('tec-storage', rw_normalise('Bit')), ('tec-storage', rw_normalise('Nibble')), ('tec-storage', rw_normalise('Byte')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('tec-windows', 'Name a version of Microsoft Windows for PCs', 'Technology', 2, 'Microsoft product lifecycle', null, null, false, 'Only 16 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('tec-windows', 'Name a version of Microsoft Windows for PCs', 'Technology', 2, 'Microsoft product lifecycle', null, null, false, 'Only 16 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('tec-windows', 'windows-95', 'Windows 95', 50),
   ('tec-windows', 'windows-xp', 'Windows XP', 55),
   ('tec-windows', 'windows-10', 'Windows 10', 45),
@@ -4650,8 +4284,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('tec-windows', 'windows-1-0', 'Windows 1', rw_normalise('Windows 1')),
   ('tec-windows', 'windows-1-0', 'windows 1', rw_normalise('windows 1'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('tec-nintendo', 'Name a Nintendo games console (home or handheld)', 'Technology', 2, 'nintendo.com history', '2025', null, false, 'Only 18 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('tec-nintendo', 'Name a Nintendo games console (home or handheld)', 'Technology', 2, 'nintendo.com history', '2025', null, false, 'Only 18 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('tec-nintendo', 'switch', 'Switch', 60),
   ('tec-nintendo', 'wii', 'Wii', 55),
   ('tec-nintendo', 'game-boy', 'Game Boy', 50),
@@ -4702,8 +4336,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('tec-nintendo', 'game-watch', 'Game & Watch', rw_normalise('Game & Watch')),
   ('tec-nintendo', 'color-tv-game', 'Color TV-Game', rw_normalise('Color TV-Game'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('tec-apple-founders', 'Name a co-founder of Apple', 'Technology', 3, 'Apple Inc. incorporation records (1976)', null, null, false, 'Only 3 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('tec-apple-founders', 'Name a co-founder of Apple', 'Technology', 3, 'Apple Inc. incorporation records (1976)', null, null, false, 'Only 3 possible answers — needs 12 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('tec-apple-founders', 'steve-jobs', 'Steve Jobs', 80),
   ('tec-apple-founders', 'steve-wozniak', 'Steve Wozniak', 50),
   ('tec-apple-founders', 'ronald-wayne', 'Ronald Wayne', 5)
@@ -4718,8 +4352,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('tec-apple-founders', 'ronald-wayne', 'Wayne', rw_normalise('Wayne'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('tec-apple-founders', rw_normalise('Tim Cook')), ('tec-apple-founders', rw_normalise('Bill Gates')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('tec-qwerty', 'Name a letter on the top letter row of a standard QWERTY keyboard', 'Technology', 1, 'ISO/IEC 9995 QWERTY layout', null, null, false, 'Only 10 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('tec-qwerty', 'Name a letter on the top letter row of a standard QWERTY keyboard', 'Technology', 1, 'ISO/IEC 9995 QWERTY layout', null, null, false, 'Too simple for daily play', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('tec-qwerty', 'q', 'Q', 60),
   ('tec-qwerty', 'w', 'W', 40),
   ('tec-qwerty', 'e', 'E', 35),
@@ -4742,8 +4376,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('tec-qwerty', 'o', 'O', rw_normalise('O')),
   ('tec-qwerty', 'p', 'P', rw_normalise('P'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('tec-playstation', 'Name a Sony PlayStation console (home or handheld)', 'Technology', 2, 'playstation.com history', '2026', null, false, 'Only 7 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('tec-playstation', 'Name a Sony PlayStation console (home or handheld)', 'Technology', 2, 'playstation.com history', '2026', null, false, 'Only 7 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('tec-playstation', 'playstation-5', 'PlayStation 5', 50),
   ('tec-playstation', 'playstation-4', 'PlayStation 4', 40),
   ('tec-playstation', 'playstation-2', 'PlayStation 2', 40),
@@ -4773,8 +4407,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('tec-playstation', 'ps-vita', 'Vita', rw_normalise('Vita'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('tec-playstation', rw_normalise('PlayStation Portal')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('bus-big-four', 'Name one of the “Big Four” accounting firms', 'Business', 1, 'Financial Times', null, null, false, 'Only 4 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('bus-big-four', 'Name one of the “Big Four” accounting firms', 'Business', 1, 'Financial Times', null, null, false, 'Only 4 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('bus-big-four', 'deloitte', 'Deloitte', 70),
   ('bus-big-four', 'pwc', 'PwC', 65),
   ('bus-big-four', 'kpmg', 'KPMG', 55),
@@ -4789,8 +4423,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('bus-big-four', 'ey', 'Ernst and Young', rw_normalise('Ernst and Young'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('bus-big-four', rw_normalise('Arthur Andersen')), ('bus-big-four', rw_normalise('Grant Thornton')), ('bus-big-four', rw_normalise('BDO')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('bus-mag7', 'Name a company in the “Magnificent Seven” US tech stocks', 'Business', 2, 'Michael Hartnett, Bank of America (2023)', null, null, false, 'Only 7 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('bus-mag7', 'Name a company in the “Magnificent Seven” US tech stocks', 'Business', 2, 'Michael Hartnett, Bank of America (2023)', null, null, false, 'Only 7 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('bus-mag7', 'apple', 'Apple', 70),
   ('bus-mag7', 'microsoft', 'Microsoft', 65),
   ('bus-mag7', 'nvidia', 'Nvidia', 55),
@@ -4810,8 +4444,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('bus-mag7', 'meta', 'Facebook', rw_normalise('Facebook'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('bus-mag7', rw_normalise('Netflix')), ('bus-mag7', rw_normalise('Broadcom')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('bus-g7', 'Name a G7 member country', 'Business', 1, 'G7 (European Union also attends, not a member)', null, null, false, 'Only 7 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('bus-g7', 'Name a G7 member country', 'Business', 1, 'G7 (European Union also attends, not a member)', null, null, false, 'Only 7 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('bus-g7', 'usa', 'USA', 80),
   ('bus-g7', 'united-kingdom', 'United Kingdom', 70),
   ('bus-g7', 'germany', 'Germany', 60),
@@ -4833,8 +4467,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('bus-g7', 'canada', 'Canada', rw_normalise('Canada'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('bus-g7', rw_normalise('Russia')), ('bus-g7', rw_normalise('China')), ('bus-g7', rw_normalise('European Union')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('bus-g20', 'Name a member of the G20', 'Business', 2, 'g20.org members', '2026', null, false, 'Only 21 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('bus-g20', 'Name a member of the G20', 'Business', 2, 'g20.org members', '2026', null, true, null, null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('bus-g20', 'usa', 'USA', 60),
   ('bus-g20', 'china', 'China', 55),
   ('bus-g20', 'united-kingdom', 'United Kingdom', 50),
@@ -4888,8 +4522,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('bus-g20', 'african-union', 'AU', rw_normalise('AU'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('bus-g20', rw_normalise('Spain')), ('bus-g20', rw_normalise('Netherlands')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('bus-unsc', 'Name a permanent member of the UN Security Council', 'Business', 1, 'UN Charter, Article 23', null, null, false, 'Only 5 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('bus-unsc', 'Name a permanent member of the UN Security Council', 'Business', 1, 'UN Charter, Article 23', null, null, false, 'Only 5 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('bus-unsc', 'usa', 'USA', 75),
   ('bus-unsc', 'russia', 'Russia', 60),
   ('bus-unsc', 'china', 'China', 60),
@@ -4907,8 +4541,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('bus-unsc', 'france', 'France', rw_normalise('France'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('bus-unsc', rw_normalise('Germany')), ('bus-unsc', rw_normalise('Japan')), ('bus-unsc', rw_normalise('India')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('bus-opec-founders', 'Name a founding member of OPEC (1960)', 'Business', 3, 'opec.org history', null, null, false, 'Only 5 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('bus-opec-founders', 'Name a founding member of OPEC (1960)', 'Business', 3, 'opec.org history', null, null, false, 'Only 5 possible answers — needs 12 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('bus-opec-founders', 'saudi-arabia', 'Saudi Arabia', 80),
   ('bus-opec-founders', 'iran', 'Iran', 40),
   ('bus-opec-founders', 'iraq', 'Iraq', 35),
@@ -4922,8 +4556,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('bus-opec-founders', 'venezuela', 'Venezuela', rw_normalise('Venezuela'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('bus-opec-founders', rw_normalise('UAE')), ('bus-opec-founders', rw_normalise('Qatar')), ('bus-opec-founders', rw_normalise('Libya')), ('bus-opec-founders', rw_normalise('Nigeria')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('bus-vw-group', 'Name a brand owned by the Volkswagen Group', 'Business', 2, 'volkswagen-group.com brands', '2026', null, false, 'Only 11 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('bus-vw-group', 'Name a brand owned by the Volkswagen Group', 'Business', 2, 'volkswagen-group.com brands', '2026', null, false, 'Only 11 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('bus-vw-group', 'volkswagen', 'Volkswagen', 60),
   ('bus-vw-group', 'audi', 'Audi', 60),
   ('bus-vw-group', 'porsche', 'Porsche', 45),
@@ -4950,8 +4584,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('bus-vw-group', 'scania', 'Scania', rw_normalise('Scania'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('bus-vw-group', rw_normalise('Bugatti')), ('bus-vw-group', rw_normalise('Rolls-Royce')), ('bus-vw-group', rw_normalise('Mercedes')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('bus-japan-cars', 'Name a Japanese car brand', 'Business', 2, 'Japan Automobile Manufacturers Association', null, null, false, 'Only 14 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('bus-japan-cars', 'Name a Japanese car brand', 'Business', 2, 'Japan Automobile Manufacturers Association', null, null, false, 'Only 14 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('bus-japan-cars', 'toyota', 'Toyota', 85),
   ('bus-japan-cars', 'honda', 'Honda', 70),
   ('bus-japan-cars', 'nissan', 'Nissan', 60),
@@ -4983,8 +4617,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('bus-japan-cars', 'hino', 'Hino', rw_normalise('Hino'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('bus-japan-cars', rw_normalise('Hyundai')), ('bus-japan-cars', rw_normalise('Kia')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('bus-g7-currencies', 'Name the currency of a G7 country', 'Business', 1, 'ISO 4217', null, null, false, 'Only 5 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('bus-g7-currencies', 'Name the currency of a G7 country', 'Business', 1, 'ISO 4217', null, null, false, 'Only 5 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('bus-g7-currencies', 'us-dollar', 'US dollar', 75),
   ('bus-g7-currencies', 'pound-sterling', 'Pound sterling', 65),
   ('bus-g7-currencies', 'euro', 'Euro', 65),
@@ -5009,8 +4643,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('bus-g7-currencies', 'canadian-dollar', 'CAD', rw_normalise('CAD'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('bus-g7-currencies', rw_normalise('Franc')), ('bus-g7-currencies', rw_normalise('Lira')), ('bus-g7-currencies', rw_normalise('Deutschmark')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('bus-airline-alliances', 'Name one of the three global airline alliances', 'Business', 3, 'IATA', null, null, false, 'Only 3 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('bus-airline-alliances', 'Name one of the three global airline alliances', 'Business', 3, 'IATA', null, null, false, 'Only 3 possible answers — needs 12 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('bus-airline-alliances', 'star-alliance', 'Star Alliance', 60),
   ('bus-airline-alliances', 'oneworld', 'Oneworld', 50),
   ('bus-airline-alliances', 'skyteam', 'SkyTeam', 40)
@@ -5019,8 +4653,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('bus-airline-alliances', 'oneworld', 'Oneworld', rw_normalise('Oneworld')),
   ('bus-airline-alliances', 'skyteam', 'SkyTeam', rw_normalise('SkyTeam'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('gen-chess', 'Name a chess piece', 'General Culture', 1, 'FIDE Laws of Chess', null, null, false, 'Only 6 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('gen-chess', 'Name a chess piece', 'General Culture', 1, 'FIDE Laws of Chess', null, null, false, 'Too simple for daily play', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('gen-chess', 'queen', 'Queen', 70),
   ('gen-chess', 'king', 'King', 60),
   ('gen-chess', 'pawn', 'Pawn', 55),
@@ -5037,8 +4671,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('gen-chess', 'rook', 'Rook', rw_normalise('Rook')),
   ('gen-chess', 'rook', 'Castle', rw_normalise('Castle'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('gen-zodiac', 'Name a sign of the Western zodiac', 'General Culture', 1, 'Western tropical zodiac', null, null, false, 'Only 12 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('gen-zodiac', 'Name a sign of the Western zodiac', 'General Culture', 1, 'Western tropical zodiac', null, null, false, 'Too simple for daily play', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('gen-zodiac', 'leo', 'Leo', 40),
   ('gen-zodiac', 'aries', 'Aries', 30),
   ('gen-zodiac', 'gemini', 'Gemini', 30),
@@ -5066,8 +4700,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('gen-zodiac', 'sagittarius', 'Sagittarius', rw_normalise('Sagittarius'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('gen-zodiac', rw_normalise('Ophiuchus')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('gen-olympic-rings', 'Name a colour of the five Olympic rings', 'General Culture', 1, 'Olympic Charter', null, null, false, 'Only 5 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('gen-olympic-rings', 'Name a colour of the five Olympic rings', 'General Culture', 1, 'Olympic Charter', null, null, false, 'Too simple for daily play', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('gen-olympic-rings', 'blue', 'Blue', 60),
   ('gen-olympic-rings', 'red', 'Red', 60),
   ('gen-olympic-rings', 'yellow', 'Yellow', 50),
@@ -5081,8 +4715,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('gen-olympic-rings', 'black', 'Black', rw_normalise('Black'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('gen-olympic-rings', rw_normalise('White')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('gen-31-days', 'Name a month with 31 days', 'General Culture', 1, 'Gregorian calendar', null, null, false, 'Only 7 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('gen-31-days', 'Name a month with 31 days', 'General Culture', 1, 'Gregorian calendar', null, null, false, 'Too simple for daily play', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('gen-31-days', 'january', 'January', 60),
   ('gen-31-days', 'december', 'December', 50),
   ('gen-31-days', 'march', 'March', 25),
@@ -5099,8 +4733,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('gen-31-days', 'august', 'August', rw_normalise('August')),
   ('gen-31-days', 'october', 'October', rw_normalise('October'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('gen-sins', 'Name one of the seven deadly sins', 'General Culture', 2, 'Catechism of the Catholic Church', null, null, false, 'Only 7 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('gen-sins', 'Name one of the seven deadly sins', 'General Culture', 2, 'Catechism of the Catholic Church', null, null, false, 'Only 7 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('gen-sins', 'greed', 'Greed', 60),
   ('gen-sins', 'pride', 'Pride', 50),
   ('gen-sins', 'lust', 'Lust', 55),
@@ -5121,8 +4755,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('gen-sins', 'gluttony', 'Gluttony', rw_normalise('Gluttony')),
   ('gen-sins', 'sloth', 'Sloth', rw_normalise('Sloth'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('gen-roman-numerals', 'Name a letter used as a standard Roman numeral', 'General Culture', 2, 'Standard Roman numerals', null, null, false, 'Only 7 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('gen-roman-numerals', 'Name a letter used as a standard Roman numeral', 'General Culture', 2, 'Standard Roman numerals', null, null, false, 'Too simple for daily play', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('gen-roman-numerals', 'i', 'I', 50),
   ('gen-roman-numerals', 'v', 'V', 40),
   ('gen-roman-numerals', 'x', 'X', 50),
@@ -5139,8 +4773,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('gen-roman-numerals', 'd', 'D', rw_normalise('D')),
   ('gen-roman-numerals', 'm', 'M', rw_normalise('M'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('gen-cluedo-characters', 'Name a suspect in the classic UK Cluedo board game', 'General Culture', 2, 'Hasbro / Waddingtons (Dr Orchid from 2016)', null, null, false, 'Only 7 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('gen-cluedo-characters', 'Name a suspect in the classic UK Cluedo board game', 'General Culture', 2, 'Hasbro / Waddingtons (Dr Orchid from 2016)', null, null, false, 'Only 7 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('gen-cluedo-characters', 'colonel-mustard', 'Colonel Mustard', 70),
   ('gen-cluedo-characters', 'miss-scarlett', 'Miss Scarlett', 60),
   ('gen-cluedo-characters', 'professor-plum', 'Professor Plum', 50),
@@ -5171,8 +4805,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('gen-cluedo-characters', 'dr-orchid', 'Doctor Orchid', rw_normalise('Doctor Orchid')),
   ('gen-cluedo-characters', 'dr-orchid', 'Orchid', rw_normalise('Orchid'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('gen-cluedo-weapons', 'Name a weapon in the classic UK Cluedo board game', 'General Culture', 2, 'Hasbro / Waddingtons', null, null, false, 'Only 6 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('gen-cluedo-weapons', 'Name a weapon in the classic UK Cluedo board game', 'General Culture', 2, 'Hasbro / Waddingtons', null, null, false, 'Only 6 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('gen-cluedo-weapons', 'candlestick', 'Candlestick', 70),
   ('gen-cluedo-weapons', 'lead-piping', 'Lead piping', 50),
   ('gen-cluedo-weapons', 'rope', 'Rope', 50),
@@ -5192,8 +4826,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('gen-cluedo-weapons', 'spanner', 'Spanner', rw_normalise('Spanner')),
   ('gen-cluedo-weapons', 'spanner', 'Wrench', rw_normalise('Wrench'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('gen-monopoly', 'Name a street or square on the original UK Monopoly board', 'General Culture', 2, 'Waddingtons UK edition (1936)', null, null, false, 'Only 22 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('gen-monopoly', 'Name a street or square on the original UK Monopoly board', 'General Culture', 2, 'Waddingtons UK edition (1936)', null, null, true, null, null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('gen-monopoly', 'mayfair', 'Mayfair', 80),
   ('gen-monopoly', 'park-lane', 'Park Lane', 60),
   ('gen-monopoly', 'old-kent-road', 'Old Kent Road', 55),
@@ -5243,8 +4877,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('gen-monopoly', 'the-angel-islington', 'The Angel', rw_normalise('The Angel'))
   on conflict do nothing;
 insert into rejected_answers (question_id, reject_norm) values ('gen-monopoly', rw_normalise('Kings Cross')), ('gen-monopoly', rw_normalise('Liverpool Street')), ('gen-monopoly', rw_normalise('Marylebone')), ('gen-monopoly', rw_normalise('Fenchurch Street')) on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('gen-reindeer', 'Name one of Santa’s reindeer', 'General Culture', 2, 'A Visit from St. Nicholas (1823) + Rudolph (1939)', null, null, false, 'Only 9 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('gen-reindeer', 'Name one of Santa’s reindeer', 'General Culture', 2, 'A Visit from St. Nicholas (1823) + Rudolph (1939)', null, null, false, 'Only 9 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('gen-reindeer', 'rudolph', 'Rudolph', 80),
   ('gen-reindeer', 'dasher', 'Dasher', 40),
   ('gen-reindeer', 'dancer', 'Dancer', 35),
@@ -5266,8 +4900,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('gen-reindeer', 'donner', 'Donder', rw_normalise('Donder')),
   ('gen-reindeer', 'blitzen', 'Blitzen', rw_normalise('Blitzen'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('gen-twelve-days', 'Name a gift from “The Twelve Days of Christmas”', 'General Culture', 2, 'Traditional English carol (first published 1780)', null, null, false, 'Only 12 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('gen-twelve-days', 'Name a gift from “The Twelve Days of Christmas”', 'General Culture', 2, 'Traditional English carol (first published 1780)', null, null, false, 'Only 12 possible answers — needs 20 at this difficulty', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('gen-twelve-days', 'a-partridge-in-a-pear-tree', 'A partridge in a pear tree', 70),
   ('gen-twelve-days', 'turtle-doves', 'Turtle doves', 50),
   ('gen-twelve-days', 'french-hens', 'French hens', 40),
@@ -5315,8 +4949,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('gen-twelve-days', 'drummers-drumming', 'Twelve drummers drumming', rw_normalise('Twelve drummers drumming')),
   ('gen-twelve-days', 'drummers-drumming', 'Drummers', rw_normalise('Drummers'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('gen-tarot', 'Name a card of the tarot’s Major Arcana', 'General Culture', 3, 'Rider–Waite–Smith deck (1909)', null, null, false, 'Only 22 possible answers — not open-ended enough for daily play')
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('gen-tarot', 'Name a card of the tarot’s Major Arcana', 'General Culture', 3, 'Rider–Waite–Smith deck (1909)', null, null, true, null, null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('gen-tarot', 'death', 'Death', 60),
   ('gen-tarot', 'the-fool', 'The Fool', 40),
   ('gen-tarot', 'the-lovers', 'The Lovers', 30),
@@ -5364,8 +4998,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('gen-tarot', 'judgement', 'Judgment', rw_normalise('Judgment')),
   ('gen-tarot', 'the-hierophant', 'The Hierophant', rw_normalise('The Hierophant'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-pantry', 'Name something you might find in a kitchen pantry or food cupboard', 'Food & Drink', 1, 'Rareway open lexicon (broad, not exhaustive — challenges add answers)', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-pantry', 'Name something you might find in a kitchen pantry or food cupboard', 'Food & Drink', 1, 'Rareway open lexicon (broad, not exhaustive — challenges add answers)', null, null, false, 'Too broad: practice only (revision 4)', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-pantry', 'rice', 'Rice', 60),
   ('open-pantry', 'pasta', 'Pasta', 60),
   ('open-pantry', 'spaghetti', 'Spaghetti', 25),
@@ -6092,8 +5726,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-pantry', 'recipe-book', 'Recipe book', rw_normalise('Recipe book')),
   ('open-pantry', 'recipe-book', 'Cookbook', rw_normalise('Cookbook'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-pantry-p', 'Name something in a pantry or food cupboard beginning with the letter P', 'Food & Drink', 2, 'Rareway open lexicon', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-pantry-p', 'Name something in a pantry or food cupboard beginning with the letter P', 'Food & Drink', 1, 'Rareway open lexicon', null, null, true, null, 'letter')
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-pantry-p', 'pasta', 'Pasta', 60),
   ('open-pantry-p', 'pepper', 'Pepper', 20),
   ('open-pantry-p', 'peanut-butter', 'Peanut butter', 20),
@@ -6157,8 +5791,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-pantry-p', 'potatoes', 'Potato', rw_normalise('Potato')),
   ('open-pantry-p', 'pet-food', 'Pet food', rw_normalise('Pet food'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-pantry-s', 'Name something in a pantry or food cupboard beginning with the letter S', 'Food & Drink', 2, 'Rareway open lexicon', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-pantry-s', 'Name something in a pantry or food cupboard beginning with the letter S', 'Food & Drink', 1, 'Rareway open lexicon', null, null, true, null, 'letter')
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-pantry-s', 'spaghetti', 'Spaghetti', 25),
   ('open-pantry-s', 'sugar', 'Sugar', 45),
   ('open-pantry-s', 'salt', 'Salt', 35),
@@ -6228,8 +5862,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-pantry-s', 'shelves', 'Shelves', rw_normalise('Shelves')),
   ('open-pantry-s', 'shelves', 'Shelf', rw_normalise('Shelf'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-pantry-b', 'Name something in a pantry or food cupboard beginning with the letter B', 'Food & Drink', 2, 'Rareway open lexicon', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-pantry-b', 'Name something in a pantry or food cupboard beginning with the letter B', 'Food & Drink', 1, 'Rareway open lexicon', null, null, true, null, 'letter')
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-pantry-b', 'baked-beans', 'Baked beans', 30),
   ('open-pantry-b', 'bread', 'Bread', 25),
   ('open-pantry-b', 'biscuits', 'Biscuits', 20),
@@ -6293,8 +5927,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-pantry-b', 'bananas', 'Bananas', rw_normalise('Bananas')),
   ('open-pantry-b', 'bread-bin', 'Bread bin', rw_normalise('Bread bin'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-pantry-t', 'Name something in a pantry or food cupboard beginning with the letter T', 'Food & Drink', 3, 'Rareway open lexicon', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-pantry-t', 'Name something in a pantry or food cupboard beginning with the letter T', 'Food & Drink', 1, 'Rareway open lexicon', null, null, true, null, 'letter')
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-pantry-t', 'tinned-tomatoes', 'Tinned tomatoes', 30),
   ('open-pantry-t', 'tea', 'Tea', 25),
   ('open-pantry-t', 'tins', 'Tins', 12),
@@ -6350,8 +5984,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-pantry-t', 'tin-foil', 'Tin foil', rw_normalise('Tin foil')),
   ('open-pantry-t', 'tupperware', 'Tupperware', rw_normalise('Tupperware'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-pantry-c', 'Name something in a pantry or food cupboard beginning with the letter C', 'Food & Drink', 2, 'Rareway open lexicon', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-pantry-c', 'Name something in a pantry or food cupboard beginning with the letter C', 'Food & Drink', 1, 'Rareway open lexicon', null, null, true, null, 'letter')
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-pantry-c', 'cereal', 'Cereal', 30),
   ('open-pantry-c', 'cooking-oil', 'Cooking oil', 12),
   ('open-pantry-c', 'coffee', 'Coffee', 25),
@@ -6444,8 +6078,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-pantry-c', 'cling-film', 'Cling film', rw_normalise('Cling film')),
   ('open-pantry-c', 'candles', 'Candles', rw_normalise('Candles'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-pantry-m', 'Name something in a pantry or food cupboard beginning with the letter M', 'Food & Drink', 3, 'Rareway open lexicon', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-pantry-m', 'Name something in a pantry or food cupboard beginning with the letter M', 'Food & Drink', 1, 'Rareway open lexicon', null, null, true, null, 'letter')
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-pantry-m', 'marrowfat-peas', 'Marrowfat peas', 1),
   ('open-pantry-m', 'mayonnaise', 'Mayonnaise', 10),
   ('open-pantry-m', 'mustard', 'Mustard', 10),
@@ -6498,8 +6132,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-pantry-m', 'mouse', 'Mouse', rw_normalise('Mouse')),
   ('open-pantry-m', 'mouse', 'Mice', rw_normalise('Mice'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-animals', 'Name an animal', 'Nature', 1, 'Rareway open lexicon (broad, not exhaustive — challenges add answers)', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-animals', 'Name an animal', 'Nature', 1, 'Rareway open lexicon (broad, not exhaustive — challenges add answers)', null, null, false, 'Too broad: practice only (revision 4)', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-animals', 'dog', 'Dog', 60),
   ('open-animals', 'cat', 'Cat', 60),
   ('open-animals', 'lion', 'Lion', 55),
@@ -7295,8 +6929,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-animals', 'frigatebird', 'Frigatebird', rw_normalise('Frigatebird')),
   ('open-animals', 'booby', 'Booby', rw_normalise('Booby'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-animals-c', 'Name an animal beginning with the letter C', 'Nature', 2, 'Rareway open lexicon', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-animals-c', 'Name an animal beginning with the letter C', 'Nature', 1, 'Rareway open lexicon', null, null, true, null, 'letter')
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-animals-c', 'cat', 'Cat', 60),
   ('open-animals-c', 'cow', 'Cow', 25),
   ('open-animals-c', 'crocodile', 'Crocodile', 10),
@@ -7382,8 +7016,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-animals-c', 'cassowary', 'Cassowary', rw_normalise('Cassowary')),
   ('open-animals-c', 'cormorant', 'Cormorant', rw_normalise('Cormorant'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-animals-t', 'Name an animal beginning with the letter T', 'Nature', 3, 'Rareway open lexicon', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-animals-t', 'Name an animal beginning with the letter T', 'Nature', 1, 'Rareway open lexicon', null, null, true, null, 'letter')
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-animals-t', 'tiger', 'Tiger', 45),
   ('open-animals-t', 'tortoise', 'Tortoise', 5),
   ('open-animals-t', 'turtle', 'Turtle', 6),
@@ -7434,8 +7068,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-animals-t', 'triceratops', 'Triceratops', rw_normalise('Triceratops')),
   ('open-animals-t', 'thrush', 'Thrush', rw_normalise('Thrush'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-animals-m', 'Name an animal beginning with the letter M', 'Nature', 2, 'Rareway open lexicon', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-animals-m', 'Name an animal beginning with the letter M', 'Nature', 1, 'Rareway open lexicon', null, null, true, null, 'letter')
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-animals-m', 'monkey', 'Monkey', 30),
   ('open-animals-m', 'mouse', 'Mouse', 15),
   ('open-animals-m', 'mule', 'Mule', 1),
@@ -7493,8 +7127,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-animals-m', 'muntjac', 'Muntjac', rw_normalise('Muntjac')),
   ('open-animals-m', 'macaw', 'Macaw', rw_normalise('Macaw'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-animals-p', 'Name an animal beginning with the letter P', 'Nature', 2, 'Rareway open lexicon', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-animals-p', 'Name an animal beginning with the letter P', 'Nature', 1, 'Rareway open lexicon', null, null, true, null, 'letter')
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-animals-p', 'pig', 'Pig', 20),
   ('open-animals-p', 'panda', 'Panda', 15),
   ('open-animals-p', 'penguin', 'Penguin', 15),
@@ -7557,8 +7191,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-animals-p', 'partridge', 'Partridge', rw_normalise('Partridge')),
   ('open-animals-p', 'ptarmigan', 'Ptarmigan', rw_normalise('Ptarmigan'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-animals-s', 'Name an animal beginning with the letter S', 'Nature', 2, 'Rareway open lexicon', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-animals-s', 'Name an animal beginning with the letter S', 'Nature', 1, 'Rareway open lexicon', null, null, true, null, 'letter')
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-animals-s', 'sheep', 'Sheep', 18),
   ('open-animals-s', 'snake', 'Snake', 15),
   ('open-animals-s', 'shark', 'Shark', 12),
@@ -7650,8 +7284,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-animals-s', 'swift', 'Swift', rw_normalise('Swift')),
   ('open-animals-s', 'spoonbill', 'Spoonbill', rw_normalise('Spoonbill'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-animals-b', 'Name an animal beginning with the letter B', 'Nature', 2, 'Rareway open lexicon', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-animals-b', 'Name an animal beginning with the letter B', 'Nature', 1, 'Rareway open lexicon', null, null, true, null, 'letter')
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-animals-b', 'bear', 'Bear', 20),
   ('open-animals-b', 'bird', 'Bird', 5),
   ('open-animals-b', 'badger', 'Badger', 5),
@@ -7719,8 +7353,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-animals-b', 'bluetit', 'Bluetit', rw_normalise('Bluetit')),
   ('open-animals-b', 'booby', 'Booby', rw_normalise('Booby'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-jobs', 'Name a job or occupation', 'General Culture', 1, 'Rareway open lexicon (broad, not exhaustive — challenges add answers)', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-jobs', 'Name a job or occupation', 'General Culture', 1, 'Rareway open lexicon (broad, not exhaustive — challenges add answers)', null, null, false, 'Too broad: practice only (revision 4)', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-jobs', 'doctor', 'Doctor', 60),
   ('open-jobs', 'teacher', 'Teacher', 60),
   ('open-jobs', 'nurse', 'Nurse', 50),
@@ -8346,8 +7980,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-jobs', 'greenkeeper', 'Greenkeeper', rw_normalise('Greenkeeper')),
   ('open-jobs', 'greenkeeper', 'Groundsman', rw_normalise('Groundsman'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-jobs-p', 'Name a job beginning with the letter P', 'General Culture', 2, 'Rareway open lexicon', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-jobs-p', 'Name a job beginning with the letter P', 'General Culture', 1, 'Rareway open lexicon', null, null, true, null, 'letter')
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-jobs-p', 'police-officer', 'Police officer', 40),
   ('open-jobs-p', 'plumber', 'Plumber', 20),
   ('open-jobs-p', 'pilot', 'Pilot', 15),
@@ -8427,8 +8061,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-jobs-p', 'paperboy', 'Paperboy', rw_normalise('Paperboy')),
   ('open-jobs-p', 'piano-tuner', 'Piano tuner', rw_normalise('Piano tuner'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-jobs-c', 'Name a job beginning with the letter C', 'General Culture', 2, 'Rareway open lexicon', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-jobs-c', 'Name a job beginning with the letter C', 'General Culture', 1, 'Rareway open lexicon', null, null, true, null, 'letter')
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-jobs-c', 'chef', 'Chef', 30),
   ('open-jobs-c', 'carpenter', 'Carpenter', 10),
   ('open-jobs-c', 'cleaner', 'Cleaner', 5),
@@ -8496,8 +8130,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-jobs-c', 'cyber-security-analyst', 'Cyber security analyst', rw_normalise('Cyber security analyst')),
   ('open-jobs-c', 'caddie', 'Caddie', rw_normalise('Caddie'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-jobs-s', 'Name a job beginning with the letter S', 'General Culture', 2, 'Rareway open lexicon', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-jobs-s', 'Name a job beginning with the letter S', 'General Culture', 1, 'Rareway open lexicon', null, null, true, null, 'letter')
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-jobs-s', 'shop-assistant', 'Shop assistant', 8),
   ('open-jobs-s', 'scientist', 'Scientist', 10),
   ('open-jobs-s', 'singer', 'Singer', 6),
@@ -8555,8 +8189,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-jobs-s', 'stonemason', 'Stonemason', rw_normalise('Stonemason')),
   ('open-jobs-s', 'ski-instructor', 'Ski instructor', rw_normalise('Ski instructor'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-sports', 'Name a sport', 'Sport', 1, 'Rareway open lexicon (broad, not exhaustive — challenges add answers)', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-sports', 'Name a sport', 'Sport', 1, 'Rareway open lexicon (broad, not exhaustive — challenges add answers)', null, null, false, 'Too broad: practice only (revision 4)', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-sports', 'football', 'Football', 60),
   ('open-sports', 'tennis', 'Tennis', 40),
   ('open-sports', 'rugby', 'Rugby', 30),
@@ -8943,8 +8577,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-sports', 'toe-wrestling', 'Toe wrestling', rw_normalise('Toe wrestling')),
   ('open-sports', 'arm-wrestling', 'Arm wrestling', rw_normalise('Arm wrestling'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-sports-s', 'Name a sport beginning with the letter S', 'Sport', 2, 'Rareway open lexicon', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-sports-s', 'Name a sport beginning with the letter S', 'Sport', 1, 'Rareway open lexicon', null, null, true, null, 'letter')
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-sports-s', 'swimming', 'Swimming', 20),
   ('open-sports-s', 'snooker', 'Snooker', 8),
   ('open-sports-s', 'squash', 'Squash', 5),
@@ -8998,8 +8632,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-sports-s', 'snowshoeing', 'Snowshoeing', rw_normalise('Snowshoeing')),
   ('open-sports-s', 'sandboarding', 'Sandboarding', rw_normalise('Sandboarding'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-clothing', 'Name an item of clothing or footwear', 'General Culture', 1, 'Rareway open lexicon (broad, not exhaustive — challenges add answers)', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-clothing', 'Name an item of clothing or footwear', 'General Culture', 1, 'Rareway open lexicon (broad, not exhaustive — challenges add answers)', null, null, false, 'Too broad: practice only (revision 4)', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-clothing', 't-shirt', 'T-shirt', 45),
   ('open-clothing', 'jeans', 'Jeans', 40),
   ('open-clothing', 'shirt', 'Shirt', 35),
@@ -9441,8 +9075,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-clothing', 'nappy', 'Nappy', rw_normalise('Nappy')),
   ('open-clothing', 'nappy', 'Diaper', rw_normalise('Diaper'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-clothing-s', 'Name an item of clothing beginning with the letter S', 'General Culture', 2, 'Rareway open lexicon', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-clothing-s', 'Name an item of clothing beginning with the letter S', 'General Culture', 1, 'Rareway open lexicon', null, null, true, null, 'letter')
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-clothing-s', 'shirt', 'Shirt', 35),
   ('open-clothing-s', 'skirt', 'Skirt', 25),
   ('open-clothing-s', 'socks', 'Socks', 25),
@@ -9504,8 +9138,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-clothing-s', 'spats', 'Spats', rw_normalise('Spats')),
   ('open-clothing-s', 'smoking-jacket', 'Smoking jacket', rw_normalise('Smoking jacket'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-clothing-c', 'Name an item of clothing beginning with the letter C', 'General Culture', 3, 'Rareway open lexicon', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-clothing-c', 'Name an item of clothing beginning with the letter C', 'General Culture', 1, 'Rareway open lexicon', null, null, true, null, 'letter')
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-clothing-c', 'coat', 'Coat', 25),
   ('open-clothing-c', 'cardigan', 'Cardigan', 8),
   ('open-clothing-c', 'cap', 'Cap', 6),
@@ -9552,8 +9186,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-clothing-c', 'cummerbund', 'Cummerbund', rw_normalise('Cummerbund')),
   ('open-clothing-c', 'cufflinks', 'Cufflinks', rw_normalise('Cufflinks'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-clothing-b', 'Name an item of clothing beginning with the letter B', 'General Culture', 2, 'Rareway open lexicon', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-clothing-b', 'Name an item of clothing beginning with the letter B', 'General Culture', 1, 'Rareway open lexicon', null, null, true, null, 'letter')
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-clothing-b', 'bra', 'Bra', 8),
   ('open-clothing-b', 'boots', 'Boots', 10),
   ('open-clothing-b', 'blouse', 'Blouse', 8),
@@ -9607,8 +9241,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-clothing-b', 'baby-grow', 'Baby grow', rw_normalise('Baby grow')),
   ('open-clothing-b', 'bib', 'Bib', rw_normalise('Bib'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-kitchen', 'Name something you’d find in a kitchen (not food)', 'General Culture', 1, 'Rareway open lexicon (broad, not exhaustive — challenges add answers)', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-kitchen', 'Name something you’d find in a kitchen (not food)', 'General Culture', 1, 'Rareway open lexicon (broad, not exhaustive — challenges add answers)', null, null, false, 'Too broad: practice only (revision 4)', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-kitchen', 'fridge', 'Fridge', 50),
   ('open-kitchen', 'oven', 'Oven', 45),
   ('open-kitchen', 'kettle', 'Kettle', 40),
@@ -9997,8 +9631,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-kitchen', 'aga', 'Aga', rw_normalise('Aga')),
   ('open-kitchen', 'aga', 'Range cooker', rw_normalise('Range cooker'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-kitchen-s', 'Name something in a kitchen beginning with the letter S', 'General Culture', 3, 'Rareway open lexicon', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-kitchen-s', 'Name something in a kitchen beginning with the letter S', 'General Culture', 1, 'Rareway open lexicon', null, null, true, null, 'letter')
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-kitchen-s', 'sink', 'Sink', 30),
   ('open-kitchen-s', 'spoon', 'Spoon', 15),
   ('open-kitchen-s', 'saucepan', 'Saucepan', 15),
@@ -10044,8 +9678,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-kitchen-s', 'sugar-bowl', 'Sugar bowl', rw_normalise('Sugar bowl')),
   ('open-kitchen-s', 'soda-stream', 'Soda stream', rw_normalise('Soda stream'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-kitchen-c', 'Name something in a kitchen beginning with the letter C', 'General Culture', 3, 'Rareway open lexicon', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-kitchen-c', 'Name something in a kitchen beginning with the letter C', 'General Culture', 1, 'Rareway open lexicon', null, null, true, null, 'letter')
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-kitchen-c', 'cup', 'Cup', 12),
   ('open-kitchen-c', 'chairs', 'Chairs', 3),
   ('open-kitchen-c', 'cupboard', 'Cupboard', 8),
@@ -10095,8 +9729,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-kitchen-c', 'cookie-jar', 'Cookie jar', rw_normalise('Cookie jar')),
   ('open-kitchen-c', 'cake-stand', 'Cake stand', rw_normalise('Cake stand'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-body', 'Name a part of the human body', 'Science', 1, 'Rareway open lexicon (broad, not exhaustive — challenges add answers)', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-body', 'Name a part of the human body', 'Science', 1, 'Rareway open lexicon (broad, not exhaustive — challenges add answers)', null, null, false, 'Too broad: practice only (revision 4)', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-body', 'head', 'Head', 30),
   ('open-body', 'arm', 'Arm', 30),
   ('open-body', 'leg', 'Leg', 30),
@@ -10434,8 +10068,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-body', 'placenta', 'Placenta', rw_normalise('Placenta')),
   ('open-body', 'fingerprint', 'Fingerprint', rw_normalise('Fingerprint'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-fruitveg', 'Name a fruit or vegetable', 'Food & Drink', 1, 'Rareway open lexicon (broad, not exhaustive — challenges add answers)', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-fruitveg', 'Name a fruit or vegetable', 'Food & Drink', 1, 'Rareway open lexicon (broad, not exhaustive — challenges add answers)', null, null, false, 'Too broad: practice only (revision 4)', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-fruitveg', 'apple', 'Apple', 55),
   ('open-fruitveg', 'banana', 'Banana', 50),
   ('open-fruitveg', 'orange', 'Orange', 40),
@@ -10772,54 +10406,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-fruitveg', 'purple-sprouting-broccoli', 'Purple sprouting broccoli', rw_normalise('Purple sprouting broccoli')),
   ('open-fruitveg', 'purple-sprouting-broccoli', 'Tenderstem', rw_normalise('Tenderstem'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-fruitveg-c', 'Name a fruit or vegetable beginning with the letter C', 'Food & Drink', 3, 'Rareway open lexicon', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
-insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-fruitveg-c', 'carrot', 'Carrot', 30),
-  ('open-fruitveg-c', 'cherry', 'Cherry', 10),
-  ('open-fruitveg-c', 'cucumber', 'Cucumber', 10),
-  ('open-fruitveg-c', 'cabbage', 'Cabbage', 6),
-  ('open-fruitveg-c', 'cauliflower', 'Cauliflower', 6),
-  ('open-fruitveg-c', 'courgette', 'Courgette', 5),
-  ('open-fruitveg-c', 'celery', 'Celery', 5),
-  ('open-fruitveg-c', 'coconut', 'Coconut', 4),
-  ('open-fruitveg-c', 'cranberry', 'Cranberry', 1),
-  ('open-fruitveg-c', 'clementine', 'Clementine', 2),
-  ('open-fruitveg-c', 'chilli', 'Chilli', 2),
-  ('open-fruitveg-c', 'chicory', 'Chicory', 0.3),
-  ('open-fruitveg-c', 'chard', 'Chard', 0.3),
-  ('open-fruitveg-c', 'celeriac', 'Celeriac', 0.3),
-  ('open-fruitveg-c', 'cassava', 'Cassava', 0.3),
-  ('open-fruitveg-c', 'chives', 'Chives', 0.3),
-  ('open-fruitveg-c', 'cantaloupe', 'Cantaloupe', 0.5),
-  ('open-fruitveg-c', 'cherimoya', 'Cherimoya', 0.05),
-  ('open-fruitveg-c', 'cress', 'Cress', 0.2),
-  ('open-fruitveg-c', 'cavolo-nero', 'Cavolo nero', 0.1)
-  on conflict (question_id, key) do update set canonical = excluded.canonical, seed_weight = excluded.seed_weight, active = true;
-insert into answer_aliases (question_id, answer_key, alias, alias_norm) values ('open-fruitveg-c', 'carrot', 'Carrot', rw_normalise('Carrot')),
-  ('open-fruitveg-c', 'cherry', 'Cherry', rw_normalise('Cherry')),
-  ('open-fruitveg-c', 'cucumber', 'Cucumber', rw_normalise('Cucumber')),
-  ('open-fruitveg-c', 'cabbage', 'Cabbage', rw_normalise('Cabbage')),
-  ('open-fruitveg-c', 'cauliflower', 'Cauliflower', rw_normalise('Cauliflower')),
-  ('open-fruitveg-c', 'courgette', 'Courgette', rw_normalise('Courgette')),
-  ('open-fruitveg-c', 'celery', 'Celery', rw_normalise('Celery')),
-  ('open-fruitveg-c', 'coconut', 'Coconut', rw_normalise('Coconut')),
-  ('open-fruitveg-c', 'cranberry', 'Cranberry', rw_normalise('Cranberry')),
-  ('open-fruitveg-c', 'clementine', 'Clementine', rw_normalise('Clementine')),
-  ('open-fruitveg-c', 'chilli', 'Chilli', rw_normalise('Chilli')),
-  ('open-fruitveg-c', 'chilli', 'Chili pepper', rw_normalise('Chili pepper')),
-  ('open-fruitveg-c', 'chicory', 'Chicory', rw_normalise('Chicory')),
-  ('open-fruitveg-c', 'chard', 'Chard', rw_normalise('Chard')),
-  ('open-fruitveg-c', 'celeriac', 'Celeriac', rw_normalise('Celeriac')),
-  ('open-fruitveg-c', 'cassava', 'Cassava', rw_normalise('Cassava')),
-  ('open-fruitveg-c', 'chives', 'Chives', rw_normalise('Chives')),
-  ('open-fruitveg-c', 'cantaloupe', 'Cantaloupe', rw_normalise('Cantaloupe')),
-  ('open-fruitveg-c', 'cherimoya', 'Cherimoya', rw_normalise('Cherimoya')),
-  ('open-fruitveg-c', 'cherimoya', 'Custard apple', rw_normalise('Custard apple')),
-  ('open-fruitveg-c', 'cress', 'Cress', rw_normalise('Cress')),
-  ('open-fruitveg-c', 'cavolo-nero', 'Cavolo nero', rw_normalise('Cavolo nero'))
-  on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-countries', 'Name a country', 'Geography', 1, 'Rareway open lexicon (broad, not exhaustive — challenges add answers)', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-countries', 'Name a country', 'Geography', 1, 'Rareway open lexicon (broad, not exhaustive — challenges add answers)', null, null, false, 'Too broad: practice only (revision 4)', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-countries', 'united-kingdom', 'United Kingdom', 40),
   ('open-countries', 'france', 'France', 45),
   ('open-countries', 'spain', 'Spain', 40),
@@ -11248,8 +10836,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-countries', 'saint-kitts-and-nevis', 'St Kitts and Nevis', rw_normalise('St Kitts and Nevis')),
   ('open-countries', 'palestine', 'Palestine', rw_normalise('Palestine'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-countries-s', 'Name a country beginning with the letter S', 'Geography', 2, 'Rareway open lexicon', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-countries-s', 'Name a country beginning with the letter S', 'Geography', 1, 'Rareway open lexicon', null, null, true, null, 'letter')
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-countries-s', 'spain', 'Spain', 40),
   ('open-countries-s', 'south-africa', 'South Africa', 12),
   ('open-countries-s', 'switzerland', 'Switzerland', 8),
@@ -11308,8 +10896,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-countries-s', 'saint-kitts-and-nevis', 'Saint Kitts and Nevis', rw_normalise('Saint Kitts and Nevis')),
   ('open-countries-s', 'saint-kitts-and-nevis', 'St Kitts and Nevis', rw_normalise('St Kitts and Nevis'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-instruments', 'Name a musical instrument', 'Music', 2, 'Rareway open lexicon (broad, not exhaustive — challenges add answers)', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-instruments', 'Name a musical instrument', 'Music', 1, 'Rareway open lexicon (broad, not exhaustive — challenges add answers)', null, null, false, 'Too broad: practice only (revision 4)', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-instruments', 'piano', 'Piano', 60),
   ('open-instruments', 'guitar', 'Guitar', 60),
   ('open-instruments', 'drums', 'Drums', 45),
@@ -11618,8 +11206,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-instruments', 'hang-drum', 'Hang drum', rw_normalise('Hang drum')),
   ('open-instruments', 'hang-drum', 'Handpan', rw_normalise('Handpan'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-cities', 'Name a city anywhere in the world', 'Geography', 2, 'Rareway open lexicon (broad, not exhaustive — challenges add answers)', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-cities', 'Name a city anywhere in the world', 'Geography', 1, 'Rareway open lexicon (broad, not exhaustive — challenges add answers)', null, null, false, 'Too broad: practice only (revision 4)', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-cities', 'london', 'London', 60),
   ('open-cities', 'paris', 'Paris', 55),
   ('open-cities', 'new-york', 'New York', 50),
@@ -12240,8 +11828,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-cities', 'tampere', 'Tampere', rw_normalise('Tampere')),
   ('open-cities', 'turku', 'Turku', rw_normalise('Turku'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-cities-l', 'Name a city beginning with the letter L', 'Geography', 3, 'Rareway open lexicon', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-cities-l', 'Name a city beginning with the letter L', 'Geography', 1, 'Rareway open lexicon', null, null, true, null, 'letter')
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-cities-l', 'london', 'London', 60),
   ('open-cities-l', 'los-angeles', 'Los Angeles', 15),
   ('open-cities-l', 'las-vegas', 'Las Vegas', 8),
@@ -12287,8 +11875,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-cities-l', 'lausanne', 'Lausanne', rw_normalise('Lausanne')),
   ('open-cities-l', 'lucerne', 'Lucerne', rw_normalise('Lucerne'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-cities-m', 'Name a city beginning with the letter M', 'Geography', 3, 'Rareway open lexicon', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-cities-m', 'Name a city beginning with the letter M', 'Geography', 1, 'Rareway open lexicon', null, null, true, null, 'letter')
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-cities-m', 'madrid', 'Madrid', 20),
   ('open-cities-m', 'moscow', 'Moscow', 10),
   ('open-cities-m', 'miami', 'Miami', 6),
@@ -12340,8 +11928,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-cities-m', 'mykonos', 'Mykonos', rw_normalise('Mykonos')),
   ('open-cities-m', 'malmo', 'Malmö', rw_normalise('Malmö'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-cities-b', 'Name a city beginning with the letter B', 'Geography', 2, 'Rareway open lexicon', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-cities-b', 'Name a city beginning with the letter B', 'Geography', 1, 'Rareway open lexicon', null, null, true, null, 'letter')
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-cities-b', 'berlin', 'Berlin', 20),
   ('open-cities-b', 'barcelona', 'Barcelona', 20),
   ('open-cities-b', 'beijing', 'Beijing', 10),
@@ -12411,8 +11999,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-cities-b', 'brno', 'Brno', rw_normalise('Brno')),
   ('open-cities-b', 'bergen', 'Bergen', rw_normalise('Bergen'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-cities-s', 'Name a city beginning with the letter S', 'Geography', 2, 'Rareway open lexicon', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-cities-s', 'Name a city beginning with the letter S', 'Geography', 1, 'Rareway open lexicon', null, null, true, null, 'letter')
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-cities-s', 'sydney', 'Sydney', 15),
   ('open-cities-s', 'singapore', 'Singapore', 6),
   ('open-cities-s', 'san-francisco', 'San Francisco', 6),
@@ -12470,8 +12058,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-cities-s', 'santorini', 'Santorini', rw_normalise('Santorini')),
   ('open-cities-s', 'sochi', 'Sochi', rw_normalise('Sochi'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-cities-a', 'Name a city beginning with the letter A', 'Geography', 3, 'Rareway open lexicon', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-cities-a', 'Name a city beginning with the letter A', 'Geography', 1, 'Rareway open lexicon', null, null, true, null, 'letter')
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-cities-a', 'amsterdam', 'Amsterdam', 12),
   ('open-cities-a', 'athens', 'Athens', 8),
   ('open-cities-a', 'auckland', 'Auckland', 3),
@@ -12518,8 +12106,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-cities-a', 'ankara', 'Ankara', rw_normalise('Ankara')),
   ('open-cities-a', 'aarhus', 'Aarhus', rw_normalise('Aarhus'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-birds', 'Name a type of bird', 'Nature', 2, 'Rareway open lexicon (broad, not exhaustive — challenges add answers)', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-birds', 'Name a type of bird', 'Nature', 1, 'Rareway open lexicon (broad, not exhaustive — challenges add answers)', null, null, false, 'Too broad: practice only (revision 4)', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-birds', 'robin', 'Robin', 40),
   ('open-birds', 'eagle', 'Eagle', 40),
   ('open-birds', 'owl', 'Owl', 35),
@@ -12969,8 +12557,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-birds', 'short-eared-owl', 'Short-eared owl', rw_normalise('Short-eared owl')),
   ('open-birds', 'bald-ibis', 'Bald ibis', rw_normalise('Bald ibis'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-birds-s', 'Name a bird beginning with the letter S', 'Nature', 2, 'Rareway open lexicon', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-birds-s', 'Name a bird beginning with the letter S', 'Nature', 1, 'Rareway open lexicon', null, null, true, null, 'letter')
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-birds-s', 'sparrow', 'Sparrow', 20),
   ('open-birds-s', 'swan', 'Swan', 15),
   ('open-birds-s', 'seagull', 'Seagull', 12),
@@ -13023,8 +12611,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-birds-s', 'snowy-owl', 'Snowy owl', rw_normalise('Snowy owl')),
   ('open-birds-s', 'short-eared-owl', 'Short-eared owl', rw_normalise('Short-eared owl'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-birds-c', 'Name a bird beginning with the letter C', 'Nature', 3, 'Rareway open lexicon', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-birds-c', 'Name a bird beginning with the letter C', 'Nature', 1, 'Rareway open lexicon', null, null, true, null, 'letter')
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-birds-c', 'crow', 'Crow', 18),
   ('open-birds-c', 'chaffinch', 'Chaffinch', 3),
   ('open-birds-c', 'cuckoo', 'Cuckoo', 4),
@@ -13067,8 +12655,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-birds-c', 'corncrake', 'Corncrake', rw_normalise('Corncrake')),
   ('open-birds-c', 'chickadee', 'Chickadee', rw_normalise('Chickadee'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-colours', 'Name a colour or shade', 'General Culture', 1, 'Rareway open lexicon (broad, not exhaustive — challenges add answers)', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-colours', 'Name a colour or shade', 'General Culture', 1, 'Rareway open lexicon (broad, not exhaustive — challenges add answers)', null, null, false, 'Too broad: practice only (revision 4)', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-colours', 'red', 'Red', 50),
   ('open-colours', 'blue', 'Blue', 50),
   ('open-colours', 'green', 'Green', 40),
@@ -13364,52 +12952,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-colours', 'cornflower-blue', 'Cornflower blue', rw_normalise('Cornflower blue')),
   ('open-colours', 'bubblegum-pink', 'Bubblegum pink', rw_normalise('Bubblegum pink'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-colours-c', 'Name a colour beginning with the letter C', 'General Culture', 3, 'Rareway open lexicon', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
-insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-colours-c', 'cyan', 'Cyan', 3),
-  ('open-colours-c', 'cream', 'Cream', 4),
-  ('open-colours-c', 'crimson', 'Crimson', 3),
-  ('open-colours-c', 'cerise', 'Cerise', 1),
-  ('open-colours-c', 'coral', 'Coral', 2),
-  ('open-colours-c', 'copper', 'Copper', 1),
-  ('open-colours-c', 'cobalt', 'Cobalt', 1),
-  ('open-colours-c', 'cerulean', 'Cerulean', 1),
-  ('open-colours-c', 'cherry', 'Cherry', 0.5),
-  ('open-colours-c', 'chocolate', 'Chocolate', 0.5),
-  ('open-colours-c', 'coffee', 'Coffee', 0.3),
-  ('open-colours-c', 'caramel', 'Caramel', 0.3),
-  ('open-colours-c', 'carmine', 'Carmine', 0.2),
-  ('open-colours-c', 'claret', 'Claret', 0.2),
-  ('open-colours-c', 'charcoal', 'Charcoal', 1),
-  ('open-colours-c', 'champagne', 'Champagne', 0.2),
-  ('open-colours-c', 'canary-yellow', 'Canary yellow', 0.2),
-  ('open-colours-c', 'chartreuse', 'Chartreuse', 0.5),
-  ('open-colours-c', 'celadon', 'Celadon', 0.05),
-  ('open-colours-c', 'cornflower-blue', 'Cornflower blue', 0.1)
-  on conflict (question_id, key) do update set canonical = excluded.canonical, seed_weight = excluded.seed_weight, active = true;
-insert into answer_aliases (question_id, answer_key, alias, alias_norm) values ('open-colours-c', 'cyan', 'Cyan', rw_normalise('Cyan')),
-  ('open-colours-c', 'cream', 'Cream', rw_normalise('Cream')),
-  ('open-colours-c', 'crimson', 'Crimson', rw_normalise('Crimson')),
-  ('open-colours-c', 'cerise', 'Cerise', rw_normalise('Cerise')),
-  ('open-colours-c', 'coral', 'Coral', rw_normalise('Coral')),
-  ('open-colours-c', 'copper', 'Copper', rw_normalise('Copper')),
-  ('open-colours-c', 'cobalt', 'Cobalt', rw_normalise('Cobalt')),
-  ('open-colours-c', 'cerulean', 'Cerulean', rw_normalise('Cerulean')),
-  ('open-colours-c', 'cherry', 'Cherry', rw_normalise('Cherry')),
-  ('open-colours-c', 'chocolate', 'Chocolate', rw_normalise('Chocolate')),
-  ('open-colours-c', 'coffee', 'Coffee', rw_normalise('Coffee')),
-  ('open-colours-c', 'caramel', 'Caramel', rw_normalise('Caramel')),
-  ('open-colours-c', 'carmine', 'Carmine', rw_normalise('Carmine')),
-  ('open-colours-c', 'claret', 'Claret', rw_normalise('Claret')),
-  ('open-colours-c', 'charcoal', 'Charcoal', rw_normalise('Charcoal')),
-  ('open-colours-c', 'champagne', 'Champagne', rw_normalise('Champagne')),
-  ('open-colours-c', 'canary-yellow', 'Canary yellow', rw_normalise('Canary yellow')),
-  ('open-colours-c', 'chartreuse', 'Chartreuse', rw_normalise('Chartreuse')),
-  ('open-colours-c', 'celadon', 'Celadon', rw_normalise('Celadon')),
-  ('open-colours-c', 'cornflower-blue', 'Cornflower blue', rw_normalise('Cornflower blue'))
-  on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-hobbies', 'Name a hobby or pastime', 'General Culture', 2, 'Rareway open lexicon (broad, not exhaustive — challenges add answers)', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-hobbies', 'Name a hobby or pastime', 'General Culture', 1, 'Rareway open lexicon (broad, not exhaustive — challenges add answers)', null, null, false, 'Too broad: practice only (revision 4)', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-hobbies', 'reading', 'Reading', 40),
   ('open-hobbies', 'gardening', 'Gardening', 35),
   ('open-hobbies', 'cooking', 'Cooking', 30),
@@ -13797,8 +13341,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-hobbies', 'fan-fiction', 'Fan fiction', rw_normalise('Fan fiction')),
   ('open-hobbies', 'debating', 'Debating', rw_normalise('Debating'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-hobbies-c', 'Name a hobby beginning with the letter C', 'General Culture', 3, 'Rareway open lexicon', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-hobbies-c', 'Name a hobby beginning with the letter C', 'General Culture', 1, 'Rareway open lexicon', null, null, true, null, 'letter')
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-hobbies-c', 'cooking', 'Cooking', 30),
   ('open-hobbies-c', 'cycling', 'Cycling', 12),
   ('open-hobbies-c', 'crochet', 'Crochet', 6),
@@ -13844,8 +13388,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-hobbies-c', 'car-restoration', 'Car restoration', rw_normalise('Car restoration')),
   ('open-hobbies-c', 'composting', 'Composting', rw_normalise('Composting'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-hobbies-s', 'Name a hobby beginning with the letter S', 'General Culture', 3, 'Rareway open lexicon', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-hobbies-s', 'Name a hobby beginning with the letter S', 'General Culture', 1, 'Rareway open lexicon', null, null, true, null, 'letter')
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-hobbies-s', 'swimming', 'Swimming', 12),
   ('open-hobbies-s', 'singing', 'Singing', 10),
   ('open-hobbies-s', 'sewing', 'Sewing', 8),
@@ -13892,8 +13436,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-hobbies-s', 'socialising', 'Socialising', rw_normalise('Socialising')),
   ('open-hobbies-s', 'storm-chasing', 'Storm chasing', rw_normalise('Storm chasing'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-transport', 'Name a form of transport', 'Technology', 1, 'Rareway open lexicon (broad, not exhaustive — challenges add answers)', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-transport', 'Name a form of transport', 'Technology', 1, 'Rareway open lexicon (broad, not exhaustive — challenges add answers)', null, null, false, 'Too broad: practice only (revision 4)', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-transport', 'car', 'Car', 55),
   ('open-transport', 'bus', 'Bus', 45),
   ('open-transport', 'train', 'Train', 45),
@@ -14207,8 +13751,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-transport', 'autogyro', 'Autogyro', rw_normalise('Autogyro')),
   ('open-transport', 'tiltrotor', 'Tiltrotor', rw_normalise('Tiltrotor'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-transport-s', 'Name a form of transport beginning with the letter S', 'Technology', 3, 'Rareway open lexicon', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-transport-s', 'Name a form of transport beginning with the letter S', 'Technology', 1, 'Rareway open lexicon', null, null, true, null, 'letter')
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-transport-s', 'ship', 'Ship', 20),
   ('open-transport-s', 'scooter', 'Scooter', 8),
   ('open-transport-s', 'skateboard', 'Skateboard', 5),
@@ -14253,8 +13797,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-transport-s', 'stagecoach', 'Stagecoach', rw_normalise('Stagecoach')),
   ('open-transport-s', 'sedan-chair', 'Sedan chair', rw_normalise('Sedan chair'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-sea', 'Name something that lives in the sea', 'Nature', 1, 'Rareway open lexicon (broad, not exhaustive — challenges add answers)', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-sea', 'Name something that lives in the sea', 'Nature', 1, 'Rareway open lexicon (broad, not exhaustive — challenges add answers)', null, null, false, 'Too broad: practice only (revision 4)', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-sea', 'fish', 'Fish', 20),
   ('open-sea', 'shark', 'Shark', 45),
   ('open-sea', 'whale', 'Whale', 40),
@@ -14602,8 +14146,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-sea', 'bowhead-whale', 'Bowhead whale', rw_normalise('Bowhead whale')),
   ('open-sea', 'beaked-whale', 'Beaked whale', rw_normalise('Beaked whale'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-sea-s', 'Name something that lives in the sea beginning with the letter S', 'Nature', 2, 'Rareway open lexicon', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-sea-s', 'Name something that lives in the sea beginning with the letter S', 'Nature', 1, 'Rareway open lexicon', null, null, true, null, 'letter')
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-sea-s', 'shark', 'Shark', 45),
   ('open-sea-s', 'starfish', 'Starfish', 20),
   ('open-sea-s', 'seahorse', 'Seahorse', 15),
@@ -14681,8 +14225,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-sea-s', 'sea-snake', 'Sea snake', rw_normalise('Sea snake')),
   ('open-sea-s', 'saltwater-crocodile', 'Saltwater crocodile', rw_normalise('Saltwater crocodile'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-ukplaces', 'Name a town or city in the UK', 'Geography', 2, 'Rareway open lexicon (broad, not exhaustive — challenges add answers)', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-ukplaces', 'Name a town or city in the UK', 'Geography', 1, 'Rareway open lexicon (broad, not exhaustive — challenges add answers)', null, null, false, 'Too broad: practice only (revision 4)', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-ukplaces', 'london', 'London', 40),
   ('open-ukplaces', 'manchester', 'Manchester', 30),
   ('open-ukplaces', 'birmingham', 'Birmingham', 25),
@@ -15181,8 +14725,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-ukplaces', 'blyth', 'Blyth', rw_normalise('Blyth')),
   ('open-ukplaces', 'ashington', 'Ashington', rw_normalise('Ashington'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-ukplaces-b', 'Name a UK town or city beginning with the letter B', 'Geography', 2, 'Rareway open lexicon', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-ukplaces-b', 'Name a UK town or city beginning with the letter B', 'Geography', 1, 'Rareway open lexicon', null, null, true, null, 'letter')
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-ukplaces-b', 'birmingham', 'Birmingham', 25),
   ('open-ukplaces-b', 'belfast', 'Belfast', 10),
   ('open-ukplaces-b', 'bristol', 'Bristol', 12),
@@ -15253,8 +14797,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-ukplaces-b', 'bishop-auckland', 'Bishop Auckland', rw_normalise('Bishop Auckland')),
   ('open-ukplaces-b', 'blyth', 'Blyth', rw_normalise('Blyth'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-ukplaces-c', 'Name a UK town or city beginning with the letter C', 'Geography', 3, 'Rareway open lexicon', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-ukplaces-c', 'Name a UK town or city beginning with the letter C', 'Geography', 1, 'Rareway open lexicon', null, null, true, null, 'letter')
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-ukplaces-c', 'cardiff', 'Cardiff', 12),
   ('open-ukplaces-c', 'cambridge', 'Cambridge', 8),
   ('open-ukplaces-c', 'coventry', 'Coventry', 4),
@@ -15301,8 +14845,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-ukplaces-c', 'cleethorpes', 'Cleethorpes', rw_normalise('Cleethorpes')),
   ('open-ukplaces-c', 'consett', 'Consett', rw_normalise('Consett'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-ukplaces-s', 'Name a UK town or city beginning with the letter S', 'Geography', 2, 'Rareway open lexicon', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-ukplaces-s', 'Name a UK town or city beginning with the letter S', 'Geography', 1, 'Rareway open lexicon', null, null, true, null, 'letter')
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-ukplaces-s', 'sheffield', 'Sheffield', 10),
   ('open-ukplaces-s', 'southampton', 'Southampton', 5),
   ('open-ukplaces-s', 'swansea', 'Swansea', 4),
@@ -15374,8 +14918,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-ukplaces-s', 'saltburn', 'Saltburn', rw_normalise('Saltburn')),
   ('open-ukplaces-s', 'south-shields', 'South Shields', rw_normalise('South Shields'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-shed', 'Name something you might find in a garden shed', 'General Culture', 2, 'Rareway open lexicon (broad, not exhaustive — challenges add answers)', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-shed', 'Name something you might find in a garden shed', 'General Culture', 1, 'Rareway open lexicon (broad, not exhaustive — challenges add answers)', null, null, false, 'Too broad: practice only (revision 4)', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-shed', 'lawnmower', 'Lawnmower', 45),
   ('open-shed', 'spade', 'Spade', 35),
   ('open-shed', 'rake', 'Rake', 30),
@@ -15767,8 +15311,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-shed', 'knee-pads', 'Knee pads', rw_normalise('Knee pads')),
   ('open-shed', 'knee-pads', 'Kneeler', rw_normalise('Kneeler'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-shed-s', 'Name something in a garden shed beginning with the letter S', 'General Culture', 2, 'Rareway open lexicon', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-shed-s', 'Name something in a garden shed beginning with the letter S', 'General Culture', 1, 'Rareway open lexicon', null, null, true, null, 'letter')
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-shed-s', 'spade', 'Spade', 35),
   ('open-shed-s', 'shovel', 'Shovel', 20),
   ('open-shed-s', 'secateurs', 'Secateurs', 8),
@@ -15836,8 +15380,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-shed-s', 'socket-set', 'Socket set', rw_normalise('Socket set')),
   ('open-shed-s', 'stanley-knife', 'Stanley knife', rw_normalise('Stanley knife'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-dogbreeds', 'Name a breed of dog', 'Nature', 3, 'Rareway open lexicon (broad, not exhaustive — challenges add answers)', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-dogbreeds', 'Name a breed of dog', 'Nature', 1, 'Rareway open lexicon (broad, not exhaustive — challenges add answers)', null, null, false, 'Too broad: practice only (revision 4)', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-dogbreeds', 'labrador', 'Labrador', 50),
   ('open-dogbreeds', 'golden-retriever', 'Golden Retriever', 35),
   ('open-dogbreeds', 'german-shepherd', 'German Shepherd', 30),
@@ -16194,8 +15738,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-dogbreeds', 'mongrel', 'Mutt', rw_normalise('Mutt')),
   ('open-dogbreeds', 'mongrel', 'Crossbreed', rw_normalise('Crossbreed'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-dogbreeds-b', 'Name a dog breed beginning with the letter B', 'Nature', 3, 'Rareway open lexicon', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-dogbreeds-b', 'Name a dog breed beginning with the letter B', 'Nature', 1, 'Rareway open lexicon', null, null, true, null, 'letter')
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-dogbreeds-b', 'bulldog', 'Bulldog', 20),
   ('open-dogbreeds-b', 'beagle', 'Beagle', 15),
   ('open-dogbreeds-b', 'border-collie', 'Border Collie', 12),
@@ -16242,8 +15786,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-dogbreeds-b', 'brittany', 'Brittany Spaniel', rw_normalise('Brittany Spaniel')),
   ('open-dogbreeds-b', 'brussels-griffon', 'Brussels Griffon', rw_normalise('Brussels Griffon'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-dogbreeds-s', 'Name a dog breed beginning with the letter S', 'Nature', 3, 'Rareway open lexicon', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-dogbreeds-s', 'Name a dog breed beginning with the letter S', 'Nature', 1, 'Rareway open lexicon', null, null, true, null, 'letter')
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-dogbreeds-s', 'springer-spaniel', 'Springer Spaniel', 6),
   ('open-dogbreeds-s', 'staffordshire-bull-terrier', 'Staffordshire Bull Terrier', 8),
   ('open-dogbreeds-s', 'shih-tzu', 'Shih Tzu', 6),
@@ -16292,8 +15836,8 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-dogbreeds-s', 'sprocker', 'Sprocker', rw_normalise('Sprocker')),
   ('open-dogbreeds-s', 'sheepdog', 'Sheepdog', rw_normalise('Sheepdog'))
   on conflict do nothing;
-insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason) values ('open-flowers', 'Name a flower', 'Nature', 3, 'Rareway open lexicon (broad, not exhaustive — challenges add answers)', null, null, true, null)
-  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, updated_at = now();
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('open-flowers', 'Name a flower', 'Nature', 1, 'Rareway open lexicon (broad, not exhaustive — challenges add answers)', null, null, false, 'Too broad: practice only (revision 4)', null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
 insert into valid_answers (question_id, key, canonical, seed_weight) values ('open-flowers', 'rose', 'Rose', 60),
   ('open-flowers', 'tulip', 'Tulip', 40),
   ('open-flowers', 'daisy', 'Daisy', 35),
@@ -16591,6 +16135,2453 @@ insert into answer_aliases (question_id, answer_key, alias, alias_norm) values (
   ('open-flowers', 'rafflesia', 'Corpse flower', rw_normalise('Corpse flower')),
   ('open-flowers', 'titan-arum', 'Titan arum', rw_normalise('Titan arum'))
   on conflict do nothing;
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('geo-capital-b', 'Name a country whose capital city begins with the letter B', 'Geography', 2, 'CIA World Factbook capitals', null, null, true, null, 'capital-letter')
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
+insert into valid_answers (question_id, key, canonical, seed_weight) values ('geo-capital-b', 'germany', 'Germany', 80),
+  ('geo-capital-b', 'belgium', 'Belgium', 45),
+  ('geo-capital-b', 'hungary', 'Hungary', 35),
+  ('geo-capital-b', 'china', 'China', 40),
+  ('geo-capital-b', 'thailand', 'Thailand', 35),
+  ('geo-capital-b', 'argentina', 'Argentina', 35),
+  ('geo-capital-b', 'brazil', 'Brazil', 25),
+  ('geo-capital-b', 'colombia', 'Colombia', 20),
+  ('geo-capital-b', 'romania', 'Romania', 15),
+  ('geo-capital-b', 'serbia', 'Serbia', 15),
+  ('geo-capital-b', 'switzerland', 'Switzerland', 15),
+  ('geo-capital-b', 'lebanon', 'Lebanon', 12),
+  ('geo-capital-b', 'iraq', 'Iraq', 12),
+  ('geo-capital-b', 'slovakia', 'Slovakia', 8),
+  ('geo-capital-b', 'azerbaijan', 'Azerbaijan', 6),
+  ('geo-capital-b', 'barbados', 'Barbados', 6),
+  ('geo-capital-b', 'belize', 'Belize', 4),
+  ('geo-capital-b', 'mali', 'Mali', 3),
+  ('geo-capital-b', 'kyrgyzstan', 'Kyrgyzstan', 2),
+  ('geo-capital-b', 'brunei', 'Brunei', 3),
+  ('geo-capital-b', 'gambia', 'Gambia', 2),
+  ('geo-capital-b', 'republic-of-the-congo', 'Republic of the Congo', 1.5),
+  ('geo-capital-b', 'central-african-republic', 'Central African Republic', 1),
+  ('geo-capital-b', 'guinea-bissau', 'Guinea-Bissau', 1),
+  ('geo-capital-b', 'saint-kitts-and-nevis', 'Saint Kitts and Nevis', 0.8)
+  on conflict (question_id, key) do update set canonical = excluded.canonical, seed_weight = excluded.seed_weight, active = true;
+insert into answer_aliases (question_id, answer_key, alias, alias_norm) values ('geo-capital-b', 'germany', 'Germany', rw_normalise('Germany')),
+  ('geo-capital-b', 'belgium', 'Belgium', rw_normalise('Belgium')),
+  ('geo-capital-b', 'hungary', 'Hungary', rw_normalise('Hungary')),
+  ('geo-capital-b', 'china', 'China', rw_normalise('China')),
+  ('geo-capital-b', 'china', 'Peoples Republic of China', rw_normalise('Peoples Republic of China')),
+  ('geo-capital-b', 'thailand', 'Thailand', rw_normalise('Thailand')),
+  ('geo-capital-b', 'argentina', 'Argentina', rw_normalise('Argentina')),
+  ('geo-capital-b', 'brazil', 'Brazil', rw_normalise('Brazil')),
+  ('geo-capital-b', 'colombia', 'Colombia', rw_normalise('Colombia')),
+  ('geo-capital-b', 'romania', 'Romania', rw_normalise('Romania')),
+  ('geo-capital-b', 'serbia', 'Serbia', rw_normalise('Serbia')),
+  ('geo-capital-b', 'switzerland', 'Switzerland', rw_normalise('Switzerland')),
+  ('geo-capital-b', 'lebanon', 'Lebanon', rw_normalise('Lebanon')),
+  ('geo-capital-b', 'iraq', 'Iraq', rw_normalise('Iraq')),
+  ('geo-capital-b', 'slovakia', 'Slovakia', rw_normalise('Slovakia')),
+  ('geo-capital-b', 'azerbaijan', 'Azerbaijan', rw_normalise('Azerbaijan')),
+  ('geo-capital-b', 'barbados', 'Barbados', rw_normalise('Barbados')),
+  ('geo-capital-b', 'belize', 'Belize', rw_normalise('Belize')),
+  ('geo-capital-b', 'mali', 'Mali', rw_normalise('Mali')),
+  ('geo-capital-b', 'kyrgyzstan', 'Kyrgyzstan', rw_normalise('Kyrgyzstan')),
+  ('geo-capital-b', 'kyrgyzstan', 'Kyrgyz Republic', rw_normalise('Kyrgyz Republic')),
+  ('geo-capital-b', 'brunei', 'Brunei', rw_normalise('Brunei')),
+  ('geo-capital-b', 'gambia', 'Gambia', rw_normalise('Gambia')),
+  ('geo-capital-b', 'republic-of-the-congo', 'Republic of the Congo', rw_normalise('Republic of the Congo')),
+  ('geo-capital-b', 'republic-of-the-congo', 'Congo', rw_normalise('Congo')),
+  ('geo-capital-b', 'republic-of-the-congo', 'Congo-Brazzaville', rw_normalise('Congo-Brazzaville')),
+  ('geo-capital-b', 'central-african-republic', 'Central African Republic', rw_normalise('Central African Republic')),
+  ('geo-capital-b', 'central-african-republic', 'CAR', rw_normalise('CAR')),
+  ('geo-capital-b', 'guinea-bissau', 'Guinea-Bissau', rw_normalise('Guinea-Bissau')),
+  ('geo-capital-b', 'saint-kitts-and-nevis', 'Saint Kitts and Nevis', rw_normalise('Saint Kitts and Nevis')),
+  ('geo-capital-b', 'saint-kitts-and-nevis', 'St Kitts and Nevis', rw_normalise('St Kitts and Nevis')),
+  ('geo-capital-b', 'saint-kitts-and-nevis', 'St Kitts', rw_normalise('St Kitts'))
+  on conflict do nothing;
+insert into rejected_answers (question_id, reject_norm) values ('geo-capital-b', rw_normalise('Burundi')), ('geo-capital-b', rw_normalise('Bolivia')), ('geo-capital-b', rw_normalise('Bangladesh')), ('geo-capital-b', rw_normalise('Belarus')), ('geo-capital-b', rw_normalise('Bosnia and Herzegovina')), ('geo-capital-b', rw_normalise('Botswana')), ('geo-capital-b', rw_normalise('Bulgaria')), ('geo-capital-b', rw_normalise('Bhutan')), ('geo-capital-b', rw_normalise('Bahrain')), ('geo-capital-b', rw_normalise('Bahamas')) on conflict do nothing;
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('geo-mediterranean', 'Name a country with a coastline on the Mediterranean Sea', 'Geography', 2, 'IHO Limits of Oceans and Seas', null, null, true, null, null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
+insert into valid_answers (question_id, key, canonical, seed_weight) values ('geo-mediterranean', 'italy', 'Italy', 85),
+  ('geo-mediterranean', 'spain', 'Spain', 80),
+  ('geo-mediterranean', 'greece', 'Greece', 70),
+  ('geo-mediterranean', 'france', 'France', 65),
+  ('geo-mediterranean', 'turkey', 'Turkey', 45),
+  ('geo-mediterranean', 'egypt', 'Egypt', 40),
+  ('geo-mediterranean', 'croatia', 'Croatia', 30),
+  ('geo-mediterranean', 'malta', 'Malta', 25),
+  ('geo-mediterranean', 'cyprus', 'Cyprus', 25),
+  ('geo-mediterranean', 'morocco', 'Morocco', 20),
+  ('geo-mediterranean', 'tunisia', 'Tunisia', 15),
+  ('geo-mediterranean', 'israel', 'Israel', 15),
+  ('geo-mediterranean', 'lebanon', 'Lebanon', 10),
+  ('geo-mediterranean', 'libya', 'Libya', 10),
+  ('geo-mediterranean', 'algeria', 'Algeria', 10),
+  ('geo-mediterranean', 'monaco', 'Monaco', 10),
+  ('geo-mediterranean', 'albania', 'Albania', 8),
+  ('geo-mediterranean', 'syria', 'Syria', 6),
+  ('geo-mediterranean', 'montenegro', 'Montenegro', 6),
+  ('geo-mediterranean', 'slovenia', 'Slovenia', 3),
+  ('geo-mediterranean', 'bosnia-and-herzegovina', 'Bosnia and Herzegovina', 1),
+  ('geo-mediterranean', 'palestine', 'Palestine', 1)
+  on conflict (question_id, key) do update set canonical = excluded.canonical, seed_weight = excluded.seed_weight, active = true;
+insert into answer_aliases (question_id, answer_key, alias, alias_norm) values ('geo-mediterranean', 'italy', 'Italy', rw_normalise('Italy')),
+  ('geo-mediterranean', 'spain', 'Spain', rw_normalise('Spain')),
+  ('geo-mediterranean', 'greece', 'Greece', rw_normalise('Greece')),
+  ('geo-mediterranean', 'france', 'France', rw_normalise('France')),
+  ('geo-mediterranean', 'turkey', 'Turkey', rw_normalise('Turkey')),
+  ('geo-mediterranean', 'turkey', 'Turkiye', rw_normalise('Turkiye')),
+  ('geo-mediterranean', 'egypt', 'Egypt', rw_normalise('Egypt')),
+  ('geo-mediterranean', 'croatia', 'Croatia', rw_normalise('Croatia')),
+  ('geo-mediterranean', 'malta', 'Malta', rw_normalise('Malta')),
+  ('geo-mediterranean', 'cyprus', 'Cyprus', rw_normalise('Cyprus')),
+  ('geo-mediterranean', 'morocco', 'Morocco', rw_normalise('Morocco')),
+  ('geo-mediterranean', 'tunisia', 'Tunisia', rw_normalise('Tunisia')),
+  ('geo-mediterranean', 'israel', 'Israel', rw_normalise('Israel')),
+  ('geo-mediterranean', 'lebanon', 'Lebanon', rw_normalise('Lebanon')),
+  ('geo-mediterranean', 'libya', 'Libya', rw_normalise('Libya')),
+  ('geo-mediterranean', 'algeria', 'Algeria', rw_normalise('Algeria')),
+  ('geo-mediterranean', 'monaco', 'Monaco', rw_normalise('Monaco')),
+  ('geo-mediterranean', 'albania', 'Albania', rw_normalise('Albania')),
+  ('geo-mediterranean', 'syria', 'Syria', rw_normalise('Syria')),
+  ('geo-mediterranean', 'montenegro', 'Montenegro', rw_normalise('Montenegro')),
+  ('geo-mediterranean', 'slovenia', 'Slovenia', rw_normalise('Slovenia')),
+  ('geo-mediterranean', 'bosnia-and-herzegovina', 'Bosnia and Herzegovina', rw_normalise('Bosnia and Herzegovina')),
+  ('geo-mediterranean', 'bosnia-and-herzegovina', 'Bosnia', rw_normalise('Bosnia')),
+  ('geo-mediterranean', 'palestine', 'Palestine', rw_normalise('Palestine')),
+  ('geo-mediterranean', 'palestine', 'Gaza', rw_normalise('Gaza')),
+  ('geo-mediterranean', 'palestine', 'State of Palestine', rw_normalise('State of Palestine'))
+  on conflict do nothing;
+insert into rejected_answers (question_id, reject_norm) values ('geo-mediterranean', rw_normalise('Portugal')), ('geo-mediterranean', rw_normalise('Gibraltar')), ('geo-mediterranean', rw_normalise('Jordan')), ('geo-mediterranean', rw_normalise('Northern Cyprus')), ('geo-mediterranean', rw_normalise('Slovakia')), ('geo-mediterranean', rw_normalise('Serbia')), ('geo-mediterranean', rw_normalise('Macedonia')) on conflict do nothing;
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('geo-landlocked', 'Name a landlocked country', 'Geography', 2, 'CIA World Factbook (Kosovo accepted)', null, null, true, null, null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
+insert into valid_answers (question_id, key, canonical, seed_weight) values ('geo-landlocked', 'switzerland', 'Switzerland', 70),
+  ('geo-landlocked', 'austria', 'Austria', 55),
+  ('geo-landlocked', 'hungary', 'Hungary', 35),
+  ('geo-landlocked', 'czech-republic', 'Czech Republic', 30),
+  ('geo-landlocked', 'luxembourg', 'Luxembourg', 25),
+  ('geo-landlocked', 'afghanistan', 'Afghanistan', 25),
+  ('geo-landlocked', 'nepal', 'Nepal', 25),
+  ('geo-landlocked', 'mongolia', 'Mongolia', 25),
+  ('geo-landlocked', 'bolivia', 'Bolivia', 25),
+  ('geo-landlocked', 'paraguay', 'Paraguay', 20),
+  ('geo-landlocked', 'liechtenstein', 'Liechtenstein', 15),
+  ('geo-landlocked', 'andorra', 'Andorra', 15),
+  ('geo-landlocked', 'san-marino', 'San Marino', 12),
+  ('geo-landlocked', 'vatican-city', 'Vatican City', 12),
+  ('geo-landlocked', 'kazakhstan', 'Kazakhstan', 12),
+  ('geo-landlocked', 'ethiopia', 'Ethiopia', 10),
+  ('geo-landlocked', 'slovakia', 'Slovakia', 12),
+  ('geo-landlocked', 'serbia', 'Serbia', 10),
+  ('geo-landlocked', 'belarus', 'Belarus', 10),
+  ('geo-landlocked', 'uganda', 'Uganda', 8),
+  ('geo-landlocked', 'zimbabwe', 'Zimbabwe', 8),
+  ('geo-landlocked', 'zambia', 'Zambia', 8),
+  ('geo-landlocked', 'botswana', 'Botswana', 8),
+  ('geo-landlocked', 'rwanda', 'Rwanda', 6),
+  ('geo-landlocked', 'malawi', 'Malawi', 6),
+  ('geo-landlocked', 'mali', 'Mali', 6),
+  ('geo-landlocked', 'niger', 'Niger', 5),
+  ('geo-landlocked', 'chad', 'Chad', 5),
+  ('geo-landlocked', 'lesotho', 'Lesotho', 5),
+  ('geo-landlocked', 'laos', 'Laos', 5),
+  ('geo-landlocked', 'bhutan', 'Bhutan', 5),
+  ('geo-landlocked', 'armenia', 'Armenia', 5),
+  ('geo-landlocked', 'moldova', 'Moldova', 5),
+  ('geo-landlocked', 'north-macedonia', 'North Macedonia', 5),
+  ('geo-landlocked', 'uzbekistan', 'Uzbekistan', 4),
+  ('geo-landlocked', 'azerbaijan', 'Azerbaijan', 3),
+  ('geo-landlocked', 'kyrgyzstan', 'Kyrgyzstan', 2),
+  ('geo-landlocked', 'tajikistan', 'Tajikistan', 2),
+  ('geo-landlocked', 'turkmenistan', 'Turkmenistan', 2),
+  ('geo-landlocked', 'burkina-faso', 'Burkina Faso', 3),
+  ('geo-landlocked', 'burundi', 'Burundi', 2),
+  ('geo-landlocked', 'eswatini', 'Eswatini', 2),
+  ('geo-landlocked', 'south-sudan', 'South Sudan', 2),
+  ('geo-landlocked', 'central-african-republic', 'Central African Republic', 1.5),
+  ('geo-landlocked', 'kosovo', 'Kosovo', 1)
+  on conflict (question_id, key) do update set canonical = excluded.canonical, seed_weight = excluded.seed_weight, active = true;
+insert into answer_aliases (question_id, answer_key, alias, alias_norm) values ('geo-landlocked', 'switzerland', 'Switzerland', rw_normalise('Switzerland')),
+  ('geo-landlocked', 'austria', 'Austria', rw_normalise('Austria')),
+  ('geo-landlocked', 'hungary', 'Hungary', rw_normalise('Hungary')),
+  ('geo-landlocked', 'czech-republic', 'Czech Republic', rw_normalise('Czech Republic')),
+  ('geo-landlocked', 'czech-republic', 'Czechia', rw_normalise('Czechia')),
+  ('geo-landlocked', 'luxembourg', 'Luxembourg', rw_normalise('Luxembourg')),
+  ('geo-landlocked', 'afghanistan', 'Afghanistan', rw_normalise('Afghanistan')),
+  ('geo-landlocked', 'nepal', 'Nepal', rw_normalise('Nepal')),
+  ('geo-landlocked', 'mongolia', 'Mongolia', rw_normalise('Mongolia')),
+  ('geo-landlocked', 'bolivia', 'Bolivia', rw_normalise('Bolivia')),
+  ('geo-landlocked', 'paraguay', 'Paraguay', rw_normalise('Paraguay')),
+  ('geo-landlocked', 'liechtenstein', 'Liechtenstein', rw_normalise('Liechtenstein')),
+  ('geo-landlocked', 'andorra', 'Andorra', rw_normalise('Andorra')),
+  ('geo-landlocked', 'san-marino', 'San Marino', rw_normalise('San Marino')),
+  ('geo-landlocked', 'vatican-city', 'Vatican City', rw_normalise('Vatican City')),
+  ('geo-landlocked', 'vatican-city', 'Vatican', rw_normalise('Vatican')),
+  ('geo-landlocked', 'vatican-city', 'Holy See', rw_normalise('Holy See')),
+  ('geo-landlocked', 'kazakhstan', 'Kazakhstan', rw_normalise('Kazakhstan')),
+  ('geo-landlocked', 'ethiopia', 'Ethiopia', rw_normalise('Ethiopia')),
+  ('geo-landlocked', 'slovakia', 'Slovakia', rw_normalise('Slovakia')),
+  ('geo-landlocked', 'serbia', 'Serbia', rw_normalise('Serbia')),
+  ('geo-landlocked', 'belarus', 'Belarus', rw_normalise('Belarus')),
+  ('geo-landlocked', 'uganda', 'Uganda', rw_normalise('Uganda')),
+  ('geo-landlocked', 'zimbabwe', 'Zimbabwe', rw_normalise('Zimbabwe')),
+  ('geo-landlocked', 'zambia', 'Zambia', rw_normalise('Zambia')),
+  ('geo-landlocked', 'botswana', 'Botswana', rw_normalise('Botswana')),
+  ('geo-landlocked', 'rwanda', 'Rwanda', rw_normalise('Rwanda')),
+  ('geo-landlocked', 'malawi', 'Malawi', rw_normalise('Malawi')),
+  ('geo-landlocked', 'mali', 'Mali', rw_normalise('Mali')),
+  ('geo-landlocked', 'niger', 'Niger', rw_normalise('Niger')),
+  ('geo-landlocked', 'chad', 'Chad', rw_normalise('Chad')),
+  ('geo-landlocked', 'lesotho', 'Lesotho', rw_normalise('Lesotho')),
+  ('geo-landlocked', 'laos', 'Laos', rw_normalise('Laos')),
+  ('geo-landlocked', 'bhutan', 'Bhutan', rw_normalise('Bhutan')),
+  ('geo-landlocked', 'armenia', 'Armenia', rw_normalise('Armenia')),
+  ('geo-landlocked', 'moldova', 'Moldova', rw_normalise('Moldova')),
+  ('geo-landlocked', 'north-macedonia', 'North Macedonia', rw_normalise('North Macedonia')),
+  ('geo-landlocked', 'north-macedonia', 'Macedonia', rw_normalise('Macedonia')),
+  ('geo-landlocked', 'uzbekistan', 'Uzbekistan', rw_normalise('Uzbekistan')),
+  ('geo-landlocked', 'azerbaijan', 'Azerbaijan', rw_normalise('Azerbaijan')),
+  ('geo-landlocked', 'kyrgyzstan', 'Kyrgyzstan', rw_normalise('Kyrgyzstan')),
+  ('geo-landlocked', 'tajikistan', 'Tajikistan', rw_normalise('Tajikistan')),
+  ('geo-landlocked', 'turkmenistan', 'Turkmenistan', rw_normalise('Turkmenistan')),
+  ('geo-landlocked', 'burkina-faso', 'Burkina Faso', rw_normalise('Burkina Faso')),
+  ('geo-landlocked', 'burundi', 'Burundi', rw_normalise('Burundi')),
+  ('geo-landlocked', 'eswatini', 'Eswatini', rw_normalise('Eswatini')),
+  ('geo-landlocked', 'eswatini', 'Swaziland', rw_normalise('Swaziland')),
+  ('geo-landlocked', 'south-sudan', 'South Sudan', rw_normalise('South Sudan')),
+  ('geo-landlocked', 'central-african-republic', 'Central African Republic', rw_normalise('Central African Republic')),
+  ('geo-landlocked', 'central-african-republic', 'CAR', rw_normalise('CAR')),
+  ('geo-landlocked', 'kosovo', 'Kosovo', rw_normalise('Kosovo'))
+  on conflict do nothing;
+insert into rejected_answers (question_id, reject_norm) values ('geo-landlocked', rw_normalise('Bosnia and Herzegovina')), ('geo-landlocked', rw_normalise('Congo')), ('geo-landlocked', rw_normalise('Iraq')) on conflict do nothing;
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('spo-top-flight', 'Name a club that has been champions of the English top flight (First Division or Premier League)', 'Sport', 2, 'Premier League / English Football League records', null, null, true, null, null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
+insert into valid_answers (question_id, key, canonical, seed_weight) values ('spo-top-flight', 'manchester-united', 'Manchester United', 80),
+  ('spo-top-flight', 'liverpool', 'Liverpool', 75),
+  ('spo-top-flight', 'arsenal', 'Arsenal', 60),
+  ('spo-top-flight', 'chelsea', 'Chelsea', 50),
+  ('spo-top-flight', 'manchester-city', 'Manchester City', 55),
+  ('spo-top-flight', 'leicester-city', 'Leicester City', 30),
+  ('spo-top-flight', 'blackburn-rovers', 'Blackburn Rovers', 15),
+  ('spo-top-flight', 'everton', 'Everton', 15),
+  ('spo-top-flight', 'aston-villa', 'Aston Villa', 15),
+  ('spo-top-flight', 'tottenham-hotspur', 'Tottenham Hotspur', 12),
+  ('spo-top-flight', 'leeds-united', 'Leeds United', 12),
+  ('spo-top-flight', 'nottingham-forest', 'Nottingham Forest', 12),
+  ('spo-top-flight', 'newcastle-united', 'Newcastle United', 8),
+  ('spo-top-flight', 'derby-county', 'Derby County', 6),
+  ('spo-top-flight', 'sunderland', 'Sunderland', 5),
+  ('spo-top-flight', 'wolverhampton-wanderers', 'Wolverhampton Wanderers', 5),
+  ('spo-top-flight', 'ipswich-town', 'Ipswich Town', 4),
+  ('spo-top-flight', 'burnley', 'Burnley', 3),
+  ('spo-top-flight', 'sheffield-wednesday', 'Sheffield Wednesday', 3),
+  ('spo-top-flight', 'portsmouth', 'Portsmouth', 3),
+  ('spo-top-flight', 'preston-north-end', 'Preston North End', 3),
+  ('spo-top-flight', 'huddersfield-town', 'Huddersfield Town', 2),
+  ('spo-top-flight', 'sheffield-united', 'Sheffield United', 1.5),
+  ('spo-top-flight', 'west-bromwich-albion', 'West Bromwich Albion', 1.5)
+  on conflict (question_id, key) do update set canonical = excluded.canonical, seed_weight = excluded.seed_weight, active = true;
+insert into answer_aliases (question_id, answer_key, alias, alias_norm) values ('spo-top-flight', 'manchester-united', 'Manchester United', rw_normalise('Manchester United')),
+  ('spo-top-flight', 'manchester-united', 'Man United', rw_normalise('Man United')),
+  ('spo-top-flight', 'manchester-united', 'Man Utd', rw_normalise('Man Utd')),
+  ('spo-top-flight', 'liverpool', 'Liverpool', rw_normalise('Liverpool')),
+  ('spo-top-flight', 'arsenal', 'Arsenal', rw_normalise('Arsenal')),
+  ('spo-top-flight', 'chelsea', 'Chelsea', rw_normalise('Chelsea')),
+  ('spo-top-flight', 'manchester-city', 'Manchester City', rw_normalise('Manchester City')),
+  ('spo-top-flight', 'manchester-city', 'Man City', rw_normalise('Man City')),
+  ('spo-top-flight', 'leicester-city', 'Leicester City', rw_normalise('Leicester City')),
+  ('spo-top-flight', 'leicester-city', 'Leicester', rw_normalise('Leicester')),
+  ('spo-top-flight', 'blackburn-rovers', 'Blackburn Rovers', rw_normalise('Blackburn Rovers')),
+  ('spo-top-flight', 'blackburn-rovers', 'Blackburn', rw_normalise('Blackburn')),
+  ('spo-top-flight', 'everton', 'Everton', rw_normalise('Everton')),
+  ('spo-top-flight', 'aston-villa', 'Aston Villa', rw_normalise('Aston Villa')),
+  ('spo-top-flight', 'aston-villa', 'Villa', rw_normalise('Villa')),
+  ('spo-top-flight', 'tottenham-hotspur', 'Tottenham Hotspur', rw_normalise('Tottenham Hotspur')),
+  ('spo-top-flight', 'tottenham-hotspur', 'Tottenham', rw_normalise('Tottenham')),
+  ('spo-top-flight', 'tottenham-hotspur', 'Spurs', rw_normalise('Spurs')),
+  ('spo-top-flight', 'leeds-united', 'Leeds United', rw_normalise('Leeds United')),
+  ('spo-top-flight', 'leeds-united', 'Leeds', rw_normalise('Leeds')),
+  ('spo-top-flight', 'nottingham-forest', 'Nottingham Forest', rw_normalise('Nottingham Forest')),
+  ('spo-top-flight', 'nottingham-forest', 'Forest', rw_normalise('Forest')),
+  ('spo-top-flight', 'newcastle-united', 'Newcastle United', rw_normalise('Newcastle United')),
+  ('spo-top-flight', 'newcastle-united', 'Newcastle', rw_normalise('Newcastle')),
+  ('spo-top-flight', 'derby-county', 'Derby County', rw_normalise('Derby County')),
+  ('spo-top-flight', 'derby-county', 'Derby', rw_normalise('Derby')),
+  ('spo-top-flight', 'sunderland', 'Sunderland', rw_normalise('Sunderland')),
+  ('spo-top-flight', 'wolverhampton-wanderers', 'Wolverhampton Wanderers', rw_normalise('Wolverhampton Wanderers')),
+  ('spo-top-flight', 'wolverhampton-wanderers', 'Wolves', rw_normalise('Wolves')),
+  ('spo-top-flight', 'wolverhampton-wanderers', 'Wolverhampton', rw_normalise('Wolverhampton')),
+  ('spo-top-flight', 'ipswich-town', 'Ipswich Town', rw_normalise('Ipswich Town')),
+  ('spo-top-flight', 'ipswich-town', 'Ipswich', rw_normalise('Ipswich')),
+  ('spo-top-flight', 'burnley', 'Burnley', rw_normalise('Burnley')),
+  ('spo-top-flight', 'sheffield-wednesday', 'Sheffield Wednesday', rw_normalise('Sheffield Wednesday')),
+  ('spo-top-flight', 'portsmouth', 'Portsmouth', rw_normalise('Portsmouth')),
+  ('spo-top-flight', 'preston-north-end', 'Preston North End', rw_normalise('Preston North End')),
+  ('spo-top-flight', 'preston-north-end', 'Preston', rw_normalise('Preston')),
+  ('spo-top-flight', 'huddersfield-town', 'Huddersfield Town', rw_normalise('Huddersfield Town')),
+  ('spo-top-flight', 'huddersfield-town', 'Huddersfield', rw_normalise('Huddersfield')),
+  ('spo-top-flight', 'sheffield-united', 'Sheffield United', rw_normalise('Sheffield United')),
+  ('spo-top-flight', 'west-bromwich-albion', 'West Bromwich Albion', rw_normalise('West Bromwich Albion')),
+  ('spo-top-flight', 'west-bromwich-albion', 'West Brom', rw_normalise('West Brom')),
+  ('spo-top-flight', 'west-bromwich-albion', 'WBA', rw_normalise('WBA'))
+  on conflict do nothing;
+insert into rejected_answers (question_id, reject_norm) values ('spo-top-flight', rw_normalise('West Ham United')), ('spo-top-flight', rw_normalise('Southampton')), ('spo-top-flight', rw_normalise('Middlesbrough')) on conflict do nothing;
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('his-uk-pms-20c', 'Name a UK Prime Minister who held office at some point in the 20th century (1901–2000)', 'History', 2, 'gov.uk Past Prime Ministers', null, null, true, null, null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
+insert into valid_answers (question_id, key, canonical, seed_weight) values ('his-uk-pms-20c', 'winston-churchill', 'Winston Churchill', 80),
+  ('his-uk-pms-20c', 'margaret-thatcher', 'Margaret Thatcher', 70),
+  ('his-uk-pms-20c', 'tony-blair', 'Tony Blair', 55),
+  ('his-uk-pms-20c', 'john-major', 'John Major', 35),
+  ('his-uk-pms-20c', 'harold-wilson', 'Harold Wilson', 25),
+  ('his-uk-pms-20c', 'clement-attlee', 'Clement Attlee', 20),
+  ('his-uk-pms-20c', 'neville-chamberlain', 'Neville Chamberlain', 18),
+  ('his-uk-pms-20c', 'edward-heath', 'Edward Heath', 12),
+  ('his-uk-pms-20c', 'david-lloyd-george', 'David Lloyd George', 12),
+  ('his-uk-pms-20c', 'harold-macmillan', 'Harold Macmillan', 10),
+  ('his-uk-pms-20c', 'james-callaghan', 'James Callaghan', 8),
+  ('his-uk-pms-20c', 'anthony-eden', 'Anthony Eden', 8),
+  ('his-uk-pms-20c', 'stanley-baldwin', 'Stanley Baldwin', 5),
+  ('his-uk-pms-20c', 'ramsay-macdonald', 'Ramsay MacDonald', 5),
+  ('his-uk-pms-20c', 'herbert-asquith', 'Herbert Asquith', 4),
+  ('his-uk-pms-20c', 'alec-douglas-home', 'Alec Douglas-Home', 4),
+  ('his-uk-pms-20c', 'arthur-balfour', 'Arthur Balfour', 3),
+  ('his-uk-pms-20c', 'bonar-law', 'Bonar Law', 1.5),
+  ('his-uk-pms-20c', 'henry-campbell-bannerman', 'Henry Campbell-Bannerman', 1),
+  ('his-uk-pms-20c', 'lord-salisbury', 'Lord Salisbury', 1)
+  on conflict (question_id, key) do update set canonical = excluded.canonical, seed_weight = excluded.seed_weight, active = true;
+insert into answer_aliases (question_id, answer_key, alias, alias_norm) values ('his-uk-pms-20c', 'winston-churchill', 'Winston Churchill', rw_normalise('Winston Churchill')),
+  ('his-uk-pms-20c', 'winston-churchill', 'Churchill', rw_normalise('Churchill')),
+  ('his-uk-pms-20c', 'margaret-thatcher', 'Margaret Thatcher', rw_normalise('Margaret Thatcher')),
+  ('his-uk-pms-20c', 'margaret-thatcher', 'Thatcher', rw_normalise('Thatcher')),
+  ('his-uk-pms-20c', 'tony-blair', 'Tony Blair', rw_normalise('Tony Blair')),
+  ('his-uk-pms-20c', 'tony-blair', 'Blair', rw_normalise('Blair')),
+  ('his-uk-pms-20c', 'john-major', 'John Major', rw_normalise('John Major')),
+  ('his-uk-pms-20c', 'john-major', 'Major', rw_normalise('Major')),
+  ('his-uk-pms-20c', 'harold-wilson', 'Harold Wilson', rw_normalise('Harold Wilson')),
+  ('his-uk-pms-20c', 'harold-wilson', 'Wilson', rw_normalise('Wilson')),
+  ('his-uk-pms-20c', 'clement-attlee', 'Clement Attlee', rw_normalise('Clement Attlee')),
+  ('his-uk-pms-20c', 'clement-attlee', 'Attlee', rw_normalise('Attlee')),
+  ('his-uk-pms-20c', 'neville-chamberlain', 'Neville Chamberlain', rw_normalise('Neville Chamberlain')),
+  ('his-uk-pms-20c', 'neville-chamberlain', 'Chamberlain', rw_normalise('Chamberlain')),
+  ('his-uk-pms-20c', 'edward-heath', 'Edward Heath', rw_normalise('Edward Heath')),
+  ('his-uk-pms-20c', 'edward-heath', 'Ted Heath', rw_normalise('Ted Heath')),
+  ('his-uk-pms-20c', 'edward-heath', 'Heath', rw_normalise('Heath')),
+  ('his-uk-pms-20c', 'david-lloyd-george', 'David Lloyd George', rw_normalise('David Lloyd George')),
+  ('his-uk-pms-20c', 'david-lloyd-george', 'Lloyd George', rw_normalise('Lloyd George')),
+  ('his-uk-pms-20c', 'harold-macmillan', 'Harold Macmillan', rw_normalise('Harold Macmillan')),
+  ('his-uk-pms-20c', 'harold-macmillan', 'Macmillan', rw_normalise('Macmillan')),
+  ('his-uk-pms-20c', 'james-callaghan', 'James Callaghan', rw_normalise('James Callaghan')),
+  ('his-uk-pms-20c', 'james-callaghan', 'Jim Callaghan', rw_normalise('Jim Callaghan')),
+  ('his-uk-pms-20c', 'james-callaghan', 'Callaghan', rw_normalise('Callaghan')),
+  ('his-uk-pms-20c', 'anthony-eden', 'Anthony Eden', rw_normalise('Anthony Eden')),
+  ('his-uk-pms-20c', 'anthony-eden', 'Eden', rw_normalise('Eden')),
+  ('his-uk-pms-20c', 'stanley-baldwin', 'Stanley Baldwin', rw_normalise('Stanley Baldwin')),
+  ('his-uk-pms-20c', 'stanley-baldwin', 'Baldwin', rw_normalise('Baldwin')),
+  ('his-uk-pms-20c', 'ramsay-macdonald', 'Ramsay MacDonald', rw_normalise('Ramsay MacDonald')),
+  ('his-uk-pms-20c', 'ramsay-macdonald', 'MacDonald', rw_normalise('MacDonald')),
+  ('his-uk-pms-20c', 'herbert-asquith', 'Herbert Asquith', rw_normalise('Herbert Asquith')),
+  ('his-uk-pms-20c', 'herbert-asquith', 'H. H. Asquith', rw_normalise('H. H. Asquith')),
+  ('his-uk-pms-20c', 'herbert-asquith', 'Asquith', rw_normalise('Asquith')),
+  ('his-uk-pms-20c', 'alec-douglas-home', 'Alec Douglas-Home', rw_normalise('Alec Douglas-Home')),
+  ('his-uk-pms-20c', 'alec-douglas-home', 'Douglas-Home', rw_normalise('Douglas-Home')),
+  ('his-uk-pms-20c', 'arthur-balfour', 'Arthur Balfour', rw_normalise('Arthur Balfour')),
+  ('his-uk-pms-20c', 'arthur-balfour', 'Balfour', rw_normalise('Balfour')),
+  ('his-uk-pms-20c', 'bonar-law', 'Bonar Law', rw_normalise('Bonar Law')),
+  ('his-uk-pms-20c', 'bonar-law', 'Andrew Bonar Law', rw_normalise('Andrew Bonar Law')),
+  ('his-uk-pms-20c', 'henry-campbell-bannerman', 'Henry Campbell-Bannerman', rw_normalise('Henry Campbell-Bannerman')),
+  ('his-uk-pms-20c', 'henry-campbell-bannerman', 'Campbell-Bannerman', rw_normalise('Campbell-Bannerman')),
+  ('his-uk-pms-20c', 'lord-salisbury', 'Lord Salisbury', rw_normalise('Lord Salisbury')),
+  ('his-uk-pms-20c', 'lord-salisbury', 'Salisbury', rw_normalise('Salisbury')),
+  ('his-uk-pms-20c', 'lord-salisbury', 'Robert Gascoyne-Cecil', rw_normalise('Robert Gascoyne-Cecil'))
+  on conflict do nothing;
+insert into rejected_answers (question_id, reject_norm) values ('his-uk-pms-20c', rw_normalise('Gordon Brown')), ('his-uk-pms-20c', rw_normalise('David Cameron')), ('his-uk-pms-20c', rw_normalise('Theresa May')), ('his-uk-pms-20c', rw_normalise('Boris Johnson')), ('his-uk-pms-20c', rw_normalise('Gladstone')), ('his-uk-pms-20c', rw_normalise('Disraeli')) on conflict do nothing;
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('lit-shakespeare', 'Name a play by William Shakespeare', 'Literature', 2, 'Folger Shakespeare Library (incl. The Two Noble Kinsmen)', null, null, true, null, null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
+insert into valid_answers (question_id, key, canonical, seed_weight) values ('lit-shakespeare', 'hamlet', 'Hamlet', 70),
+  ('lit-shakespeare', 'romeo-and-juliet', 'Romeo and Juliet', 65),
+  ('lit-shakespeare', 'macbeth', 'Macbeth', 60),
+  ('lit-shakespeare', 'othello', 'Othello', 30),
+  ('lit-shakespeare', 'a-midsummer-nights-dream', 'A Midsummer Night’s Dream', 30),
+  ('lit-shakespeare', 'king-lear', 'King Lear', 25),
+  ('lit-shakespeare', 'the-tempest', 'The Tempest', 20),
+  ('lit-shakespeare', 'twelfth-night', 'Twelfth Night', 15),
+  ('lit-shakespeare', 'julius-caesar', 'Julius Caesar', 15),
+  ('lit-shakespeare', 'much-ado-about-nothing', 'Much Ado About Nothing', 12),
+  ('lit-shakespeare', 'the-merchant-of-venice', 'The Merchant of Venice', 12),
+  ('lit-shakespeare', 'the-taming-of-the-shrew', 'The Taming of the Shrew', 10),
+  ('lit-shakespeare', 'as-you-like-it', 'As You Like It', 8),
+  ('lit-shakespeare', 'richard-iii', 'Richard III', 8),
+  ('lit-shakespeare', 'henry-v', 'Henry V', 7),
+  ('lit-shakespeare', 'antony-and-cleopatra', 'Antony and Cleopatra', 6),
+  ('lit-shakespeare', 'the-winters-tale', 'The Winter’s Tale', 3),
+  ('lit-shakespeare', 'the-comedy-of-errors', 'The Comedy of Errors', 3),
+  ('lit-shakespeare', 'titus-andronicus', 'Titus Andronicus', 3),
+  ('lit-shakespeare', 'coriolanus', 'Coriolanus', 2),
+  ('lit-shakespeare', 'the-merry-wives-of-windsor', 'The Merry Wives of Windsor', 2),
+  ('lit-shakespeare', 'measure-for-measure', 'Measure for Measure', 2),
+  ('lit-shakespeare', 'richard-ii', 'Richard II', 2),
+  ('lit-shakespeare', 'henry-iv', 'Henry IV', 2),
+  ('lit-shakespeare', 'henry-viii', 'Henry VIII', 1.5),
+  ('lit-shakespeare', 'henry-vi', 'Henry VI', 1),
+  ('lit-shakespeare', 'the-two-gentlemen-of-verona', 'The Two Gentlemen of Verona', 1.5),
+  ('lit-shakespeare', 'loves-labours-lost', 'Love’s Labour’s Lost', 1.5),
+  ('lit-shakespeare', 'alls-well-that-ends-well', 'All’s Well That Ends Well', 1.5),
+  ('lit-shakespeare', 'troilus-and-cressida', 'Troilus and Cressida', 1),
+  ('lit-shakespeare', 'cymbeline', 'Cymbeline', 0.8),
+  ('lit-shakespeare', 'pericles', 'Pericles', 0.8),
+  ('lit-shakespeare', 'timon-of-athens', 'Timon of Athens', 0.6),
+  ('lit-shakespeare', 'king-john', 'King John', 0.6),
+  ('lit-shakespeare', 'the-two-noble-kinsmen', 'The Two Noble Kinsmen', 0.3)
+  on conflict (question_id, key) do update set canonical = excluded.canonical, seed_weight = excluded.seed_weight, active = true;
+insert into answer_aliases (question_id, answer_key, alias, alias_norm) values ('lit-shakespeare', 'hamlet', 'Hamlet', rw_normalise('Hamlet')),
+  ('lit-shakespeare', 'romeo-and-juliet', 'Romeo and Juliet', rw_normalise('Romeo and Juliet')),
+  ('lit-shakespeare', 'macbeth', 'Macbeth', rw_normalise('Macbeth')),
+  ('lit-shakespeare', 'othello', 'Othello', rw_normalise('Othello')),
+  ('lit-shakespeare', 'a-midsummer-nights-dream', 'A Midsummer Night’s Dream', rw_normalise('A Midsummer Night’s Dream')),
+  ('lit-shakespeare', 'king-lear', 'King Lear', rw_normalise('King Lear')),
+  ('lit-shakespeare', 'king-lear', 'Lear', rw_normalise('Lear')),
+  ('lit-shakespeare', 'the-tempest', 'The Tempest', rw_normalise('The Tempest')),
+  ('lit-shakespeare', 'twelfth-night', 'Twelfth Night', rw_normalise('Twelfth Night')),
+  ('lit-shakespeare', 'julius-caesar', 'Julius Caesar', rw_normalise('Julius Caesar')),
+  ('lit-shakespeare', 'much-ado-about-nothing', 'Much Ado About Nothing', rw_normalise('Much Ado About Nothing')),
+  ('lit-shakespeare', 'much-ado-about-nothing', 'Much Ado', rw_normalise('Much Ado')),
+  ('lit-shakespeare', 'the-merchant-of-venice', 'The Merchant of Venice', rw_normalise('The Merchant of Venice')),
+  ('lit-shakespeare', 'the-taming-of-the-shrew', 'The Taming of the Shrew', rw_normalise('The Taming of the Shrew')),
+  ('lit-shakespeare', 'as-you-like-it', 'As You Like It', rw_normalise('As You Like It')),
+  ('lit-shakespeare', 'richard-iii', 'Richard III', rw_normalise('Richard III')),
+  ('lit-shakespeare', 'richard-iii', 'Richard 3', rw_normalise('Richard 3')),
+  ('lit-shakespeare', 'richard-iii', 'Richard the Third', rw_normalise('Richard the Third')),
+  ('lit-shakespeare', 'henry-v', 'Henry V', rw_normalise('Henry V')),
+  ('lit-shakespeare', 'henry-v', 'Henry 5', rw_normalise('Henry 5')),
+  ('lit-shakespeare', 'henry-v', 'Henry the Fifth', rw_normalise('Henry the Fifth')),
+  ('lit-shakespeare', 'antony-and-cleopatra', 'Antony and Cleopatra', rw_normalise('Antony and Cleopatra')),
+  ('lit-shakespeare', 'the-winters-tale', 'The Winter’s Tale', rw_normalise('The Winter’s Tale')),
+  ('lit-shakespeare', 'the-comedy-of-errors', 'The Comedy of Errors', rw_normalise('The Comedy of Errors')),
+  ('lit-shakespeare', 'titus-andronicus', 'Titus Andronicus', rw_normalise('Titus Andronicus')),
+  ('lit-shakespeare', 'coriolanus', 'Coriolanus', rw_normalise('Coriolanus')),
+  ('lit-shakespeare', 'the-merry-wives-of-windsor', 'The Merry Wives of Windsor', rw_normalise('The Merry Wives of Windsor')),
+  ('lit-shakespeare', 'measure-for-measure', 'Measure for Measure', rw_normalise('Measure for Measure')),
+  ('lit-shakespeare', 'richard-ii', 'Richard II', rw_normalise('Richard II')),
+  ('lit-shakespeare', 'richard-ii', 'Richard 2', rw_normalise('Richard 2')),
+  ('lit-shakespeare', 'richard-ii', 'Richard the Second', rw_normalise('Richard the Second')),
+  ('lit-shakespeare', 'henry-iv', 'Henry IV', rw_normalise('Henry IV')),
+  ('lit-shakespeare', 'henry-iv', 'Henry 4', rw_normalise('Henry 4')),
+  ('lit-shakespeare', 'henry-iv', 'Henry the Fourth', rw_normalise('Henry the Fourth')),
+  ('lit-shakespeare', 'henry-iv', 'Henry IV Part 1', rw_normalise('Henry IV Part 1')),
+  ('lit-shakespeare', 'henry-iv', 'Henry IV Part 2', rw_normalise('Henry IV Part 2')),
+  ('lit-shakespeare', 'henry-viii', 'Henry VIII', rw_normalise('Henry VIII')),
+  ('lit-shakespeare', 'henry-viii', 'Henry 8', rw_normalise('Henry 8')),
+  ('lit-shakespeare', 'henry-viii', 'Henry the Eighth', rw_normalise('Henry the Eighth')),
+  ('lit-shakespeare', 'henry-vi', 'Henry VI', rw_normalise('Henry VI')),
+  ('lit-shakespeare', 'henry-vi', 'Henry 6', rw_normalise('Henry 6')),
+  ('lit-shakespeare', 'henry-vi', 'Henry the Sixth', rw_normalise('Henry the Sixth')),
+  ('lit-shakespeare', 'henry-vi', 'Henry VI Part 1', rw_normalise('Henry VI Part 1')),
+  ('lit-shakespeare', 'henry-vi', 'Henry VI Part 2', rw_normalise('Henry VI Part 2')),
+  ('lit-shakespeare', 'henry-vi', 'Henry VI Part 3', rw_normalise('Henry VI Part 3')),
+  ('lit-shakespeare', 'the-two-gentlemen-of-verona', 'The Two Gentlemen of Verona', rw_normalise('The Two Gentlemen of Verona')),
+  ('lit-shakespeare', 'loves-labours-lost', 'Love’s Labour’s Lost', rw_normalise('Love’s Labour’s Lost')),
+  ('lit-shakespeare', 'alls-well-that-ends-well', 'All’s Well That Ends Well', rw_normalise('All’s Well That Ends Well')),
+  ('lit-shakespeare', 'troilus-and-cressida', 'Troilus and Cressida', rw_normalise('Troilus and Cressida')),
+  ('lit-shakespeare', 'cymbeline', 'Cymbeline', rw_normalise('Cymbeline')),
+  ('lit-shakespeare', 'pericles', 'Pericles', rw_normalise('Pericles')),
+  ('lit-shakespeare', 'pericles', 'Pericles Prince of Tyre', rw_normalise('Pericles Prince of Tyre')),
+  ('lit-shakespeare', 'timon-of-athens', 'Timon of Athens', rw_normalise('Timon of Athens')),
+  ('lit-shakespeare', 'king-john', 'King John', rw_normalise('King John')),
+  ('lit-shakespeare', 'the-two-noble-kinsmen', 'The Two Noble Kinsmen', rw_normalise('The Two Noble Kinsmen'))
+  on conflict do nothing;
+insert into rejected_answers (question_id, reject_norm) values ('lit-shakespeare', rw_normalise('Edward III')), ('lit-shakespeare', rw_normalise('Cardenio')), ('lit-shakespeare', rw_normalise('The Canterbury Tales')) on conflict do nothing;
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('sci-bones', 'Name a bone in the adult human body (specific bone or standard bone group)', 'Science', 2, 'Gray’s Anatomy', null, null, true, null, null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
+insert into valid_answers (question_id, key, canonical, seed_weight) values ('sci-bones', 'femur', 'Femur', 70),
+  ('sci-bones', 'skull', 'Skull', 40),
+  ('sci-bones', 'tibia', 'Tibia', 35),
+  ('sci-bones', 'humerus', 'Humerus', 30),
+  ('sci-bones', 'rib', 'Rib', 30),
+  ('sci-bones', 'fibula', 'Fibula', 25),
+  ('sci-bones', 'radius', 'Radius', 22),
+  ('sci-bones', 'ulna', 'Ulna', 22),
+  ('sci-bones', 'patella', 'Patella', 20),
+  ('sci-bones', 'clavicle', 'Clavicle', 20),
+  ('sci-bones', 'scapula', 'Scapula', 18),
+  ('sci-bones', 'sternum', 'Sternum', 15),
+  ('sci-bones', 'pelvis', 'Pelvis', 15),
+  ('sci-bones', 'vertebra', 'Vertebra', 15),
+  ('sci-bones', 'mandible', 'Mandible', 12),
+  ('sci-bones', 'coccyx', 'Coccyx', 10),
+  ('sci-bones', 'stapes', 'Stapes', 6),
+  ('sci-bones', 'sacrum', 'Sacrum', 6),
+  ('sci-bones', 'phalanges', 'Phalanges', 6),
+  ('sci-bones', 'metatarsals', 'Metatarsals', 5),
+  ('sci-bones', 'metacarpals', 'Metacarpals', 5),
+  ('sci-bones', 'maxilla', 'Maxilla', 4),
+  ('sci-bones', 'incus', 'Incus', 3),
+  ('sci-bones', 'malleus', 'Malleus', 3),
+  ('sci-bones', 'hyoid', 'Hyoid', 3),
+  ('sci-bones', 'carpals', 'Carpals', 3),
+  ('sci-bones', 'tarsals', 'Tarsals', 3),
+  ('sci-bones', 'ilium', 'Ilium', 2),
+  ('sci-bones', 'ischium', 'Ischium', 2),
+  ('sci-bones', 'pubis', 'Pubis', 2),
+  ('sci-bones', 'scaphoid', 'Scaphoid', 2),
+  ('sci-bones', 'calcaneus', 'Calcaneus', 2),
+  ('sci-bones', 'talus', 'Talus', 2),
+  ('sci-bones', 'frontal-bone', 'Frontal bone', 2),
+  ('sci-bones', 'parietal-bone', 'Parietal bone', 1.5),
+  ('sci-bones', 'temporal-bone', 'Temporal bone', 1.5),
+  ('sci-bones', 'occipital-bone', 'Occipital bone', 1.5),
+  ('sci-bones', 'zygomatic', 'Zygomatic', 1.5),
+  ('sci-bones', 'nasal-bone', 'Nasal bone', 1),
+  ('sci-bones', 'sphenoid', 'Sphenoid', 0.6),
+  ('sci-bones', 'ethmoid', 'Ethmoid', 0.6),
+  ('sci-bones', 'lacrimal', 'Lacrimal', 0.5),
+  ('sci-bones', 'vomer', 'Vomer', 0.5),
+  ('sci-bones', 'palatine', 'Palatine', 0.5),
+  ('sci-bones', 'atlas', 'Atlas', 1),
+  ('sci-bones', 'axis', 'Axis', 0.8),
+  ('sci-bones', 'lunate', 'Lunate', 0.5),
+  ('sci-bones', 'triquetrum', 'Triquetrum', 0.3),
+  ('sci-bones', 'pisiform', 'Pisiform', 0.4),
+  ('sci-bones', 'trapezium', 'Trapezium', 0.4),
+  ('sci-bones', 'trapezoid', 'Trapezoid', 0.3),
+  ('sci-bones', 'capitate', 'Capitate', 0.3),
+  ('sci-bones', 'hamate', 'Hamate', 0.4),
+  ('sci-bones', 'navicular', 'Navicular', 0.5),
+  ('sci-bones', 'cuboid', 'Cuboid', 0.5),
+  ('sci-bones', 'cuneiform', 'Cuneiform', 0.4)
+  on conflict (question_id, key) do update set canonical = excluded.canonical, seed_weight = excluded.seed_weight, active = true;
+insert into answer_aliases (question_id, answer_key, alias, alias_norm) values ('sci-bones', 'femur', 'Femur', rw_normalise('Femur')),
+  ('sci-bones', 'femur', 'Thigh bone', rw_normalise('Thigh bone')),
+  ('sci-bones', 'skull', 'Skull', rw_normalise('Skull')),
+  ('sci-bones', 'skull', 'Cranium', rw_normalise('Cranium')),
+  ('sci-bones', 'tibia', 'Tibia', rw_normalise('Tibia')),
+  ('sci-bones', 'tibia', 'Shin bone', rw_normalise('Shin bone')),
+  ('sci-bones', 'humerus', 'Humerus', rw_normalise('Humerus')),
+  ('sci-bones', 'rib', 'Rib', rw_normalise('Rib')),
+  ('sci-bones', 'fibula', 'Fibula', rw_normalise('Fibula')),
+  ('sci-bones', 'radius', 'Radius', rw_normalise('Radius')),
+  ('sci-bones', 'ulna', 'Ulna', rw_normalise('Ulna')),
+  ('sci-bones', 'patella', 'Patella', rw_normalise('Patella')),
+  ('sci-bones', 'patella', 'Kneecap', rw_normalise('Kneecap')),
+  ('sci-bones', 'clavicle', 'Clavicle', rw_normalise('Clavicle')),
+  ('sci-bones', 'clavicle', 'Collarbone', rw_normalise('Collarbone')),
+  ('sci-bones', 'clavicle', 'Collar bone', rw_normalise('Collar bone')),
+  ('sci-bones', 'scapula', 'Scapula', rw_normalise('Scapula')),
+  ('sci-bones', 'scapula', 'Shoulder blade', rw_normalise('Shoulder blade')),
+  ('sci-bones', 'sternum', 'Sternum', rw_normalise('Sternum')),
+  ('sci-bones', 'sternum', 'Breastbone', rw_normalise('Breastbone')),
+  ('sci-bones', 'pelvis', 'Pelvis', rw_normalise('Pelvis')),
+  ('sci-bones', 'pelvis', 'Hip bone', rw_normalise('Hip bone')),
+  ('sci-bones', 'vertebra', 'Vertebra', rw_normalise('Vertebra')),
+  ('sci-bones', 'vertebra', 'Vertebrae', rw_normalise('Vertebrae')),
+  ('sci-bones', 'vertebra', 'Spine', rw_normalise('Spine')),
+  ('sci-bones', 'mandible', 'Mandible', rw_normalise('Mandible')),
+  ('sci-bones', 'mandible', 'Jawbone', rw_normalise('Jawbone')),
+  ('sci-bones', 'mandible', 'Jaw', rw_normalise('Jaw')),
+  ('sci-bones', 'coccyx', 'Coccyx', rw_normalise('Coccyx')),
+  ('sci-bones', 'coccyx', 'Tailbone', rw_normalise('Tailbone')),
+  ('sci-bones', 'stapes', 'Stapes', rw_normalise('Stapes')),
+  ('sci-bones', 'stapes', 'Stirrup', rw_normalise('Stirrup')),
+  ('sci-bones', 'sacrum', 'Sacrum', rw_normalise('Sacrum')),
+  ('sci-bones', 'phalanges', 'Phalanges', rw_normalise('Phalanges')),
+  ('sci-bones', 'phalanges', 'Phalanx', rw_normalise('Phalanx')),
+  ('sci-bones', 'metatarsals', 'Metatarsals', rw_normalise('Metatarsals')),
+  ('sci-bones', 'metacarpals', 'Metacarpals', rw_normalise('Metacarpals')),
+  ('sci-bones', 'maxilla', 'Maxilla', rw_normalise('Maxilla')),
+  ('sci-bones', 'incus', 'Incus', rw_normalise('Incus')),
+  ('sci-bones', 'incus', 'Anvil', rw_normalise('Anvil')),
+  ('sci-bones', 'malleus', 'Malleus', rw_normalise('Malleus')),
+  ('sci-bones', 'malleus', 'Hammer', rw_normalise('Hammer')),
+  ('sci-bones', 'hyoid', 'Hyoid', rw_normalise('Hyoid')),
+  ('sci-bones', 'carpals', 'Carpals', rw_normalise('Carpals')),
+  ('sci-bones', 'tarsals', 'Tarsals', rw_normalise('Tarsals')),
+  ('sci-bones', 'ilium', 'Ilium', rw_normalise('Ilium')),
+  ('sci-bones', 'ischium', 'Ischium', rw_normalise('Ischium')),
+  ('sci-bones', 'pubis', 'Pubis', rw_normalise('Pubis')),
+  ('sci-bones', 'pubis', 'Pubic bone', rw_normalise('Pubic bone')),
+  ('sci-bones', 'scaphoid', 'Scaphoid', rw_normalise('Scaphoid')),
+  ('sci-bones', 'calcaneus', 'Calcaneus', rw_normalise('Calcaneus')),
+  ('sci-bones', 'calcaneus', 'Heel bone', rw_normalise('Heel bone')),
+  ('sci-bones', 'talus', 'Talus', rw_normalise('Talus')),
+  ('sci-bones', 'talus', 'Ankle bone', rw_normalise('Ankle bone')),
+  ('sci-bones', 'frontal-bone', 'Frontal bone', rw_normalise('Frontal bone')),
+  ('sci-bones', 'frontal-bone', 'Frontal', rw_normalise('Frontal')),
+  ('sci-bones', 'parietal-bone', 'Parietal bone', rw_normalise('Parietal bone')),
+  ('sci-bones', 'parietal-bone', 'Parietal', rw_normalise('Parietal')),
+  ('sci-bones', 'temporal-bone', 'Temporal bone', rw_normalise('Temporal bone')),
+  ('sci-bones', 'temporal-bone', 'Temporal', rw_normalise('Temporal')),
+  ('sci-bones', 'occipital-bone', 'Occipital bone', rw_normalise('Occipital bone')),
+  ('sci-bones', 'occipital-bone', 'Occipital', rw_normalise('Occipital')),
+  ('sci-bones', 'zygomatic', 'Zygomatic', rw_normalise('Zygomatic')),
+  ('sci-bones', 'zygomatic', 'Cheekbone', rw_normalise('Cheekbone')),
+  ('sci-bones', 'nasal-bone', 'Nasal bone', rw_normalise('Nasal bone')),
+  ('sci-bones', 'nasal-bone', 'Nasal', rw_normalise('Nasal')),
+  ('sci-bones', 'sphenoid', 'Sphenoid', rw_normalise('Sphenoid')),
+  ('sci-bones', 'ethmoid', 'Ethmoid', rw_normalise('Ethmoid')),
+  ('sci-bones', 'lacrimal', 'Lacrimal', rw_normalise('Lacrimal')),
+  ('sci-bones', 'vomer', 'Vomer', rw_normalise('Vomer')),
+  ('sci-bones', 'palatine', 'Palatine', rw_normalise('Palatine')),
+  ('sci-bones', 'atlas', 'Atlas', rw_normalise('Atlas')),
+  ('sci-bones', 'axis', 'Axis', rw_normalise('Axis')),
+  ('sci-bones', 'lunate', 'Lunate', rw_normalise('Lunate')),
+  ('sci-bones', 'triquetrum', 'Triquetrum', rw_normalise('Triquetrum')),
+  ('sci-bones', 'pisiform', 'Pisiform', rw_normalise('Pisiform')),
+  ('sci-bones', 'trapezium', 'Trapezium', rw_normalise('Trapezium')),
+  ('sci-bones', 'trapezoid', 'Trapezoid', rw_normalise('Trapezoid')),
+  ('sci-bones', 'capitate', 'Capitate', rw_normalise('Capitate')),
+  ('sci-bones', 'hamate', 'Hamate', rw_normalise('Hamate')),
+  ('sci-bones', 'navicular', 'Navicular', rw_normalise('Navicular')),
+  ('sci-bones', 'cuboid', 'Cuboid', rw_normalise('Cuboid')),
+  ('sci-bones', 'cuneiform', 'Cuneiform', rw_normalise('Cuneiform'))
+  on conflict do nothing;
+insert into rejected_answers (question_id, reject_norm) values ('sci-bones', rw_normalise('Funny bone')), ('sci-bones', rw_normalise('Cartilage')) on conflict do nothing;
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('geo-rivers-england', 'Name a river that flows through England', 'Geography', 2, 'Environment Agency river basin districts', null, null, true, null, null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
+insert into valid_answers (question_id, key, canonical, seed_weight) values ('geo-rivers-england', 'thames', 'Thames', 80),
+  ('geo-rivers-england', 'severn', 'Severn', 40),
+  ('geo-rivers-england', 'trent', 'Trent', 25),
+  ('geo-rivers-england', 'mersey', 'Mersey', 25),
+  ('geo-rivers-england', 'tyne', 'Tyne', 25),
+  ('geo-rivers-england', 'avon', 'Avon', 20),
+  ('geo-rivers-england', 'ouse', 'Ouse', 12),
+  ('geo-rivers-england', 'tees', 'Tees', 12),
+  ('geo-rivers-england', 'wear', 'Wear', 8),
+  ('geo-rivers-england', 'cam', 'Cam', 10),
+  ('geo-rivers-england', 'wye', 'Wye', 6),
+  ('geo-rivers-england', 'exe', 'Exe', 6),
+  ('geo-rivers-england', 'dart', 'Dart', 5),
+  ('geo-rivers-england', 'tamar', 'Tamar', 5),
+  ('geo-rivers-england', 'medway', 'Medway', 6),
+  ('geo-rivers-england', 'humber', 'Humber', 6),
+  ('geo-rivers-england', 'dee', 'Dee', 5),
+  ('geo-rivers-england', 'aire', 'Aire', 4),
+  ('geo-rivers-england', 'don', 'Don', 4),
+  ('geo-rivers-england', 'derwent', 'Derwent', 4),
+  ('geo-rivers-england', 'eden', 'Eden', 3),
+  ('geo-rivers-england', 'ribble', 'Ribble', 3),
+  ('geo-rivers-england', 'lune', 'Lune', 2),
+  ('geo-rivers-england', 'swale', 'Swale', 2),
+  ('geo-rivers-england', 'ure', 'Ure', 2),
+  ('geo-rivers-england', 'nidd', 'Nidd', 1.5),
+  ('geo-rivers-england', 'wharfe', 'Wharfe', 2),
+  ('geo-rivers-england', 'calder', 'Calder', 2),
+  ('geo-rivers-england', 'irwell', 'Irwell', 2),
+  ('geo-rivers-england', 'kennet', 'Kennet', 2),
+  ('geo-rivers-england', 'test', 'Test', 1.5),
+  ('geo-rivers-england', 'itchen', 'Itchen', 1.5),
+  ('geo-rivers-england', 'stour', 'Stour', 2),
+  ('geo-rivers-england', 'nene', 'Nene', 2),
+  ('geo-rivers-england', 'welland', 'Welland', 1),
+  ('geo-rivers-england', 'witham', 'Witham', 1),
+  ('geo-rivers-england', 'wey', 'Wey', 1.5),
+  ('geo-rivers-england', 'mole', 'Mole', 1),
+  ('geo-rivers-england', 'lea', 'Lea', 2),
+  ('geo-rivers-england', 'fal', 'Fal', 1),
+  ('geo-rivers-england', 'fowey', 'Fowey', 1),
+  ('geo-rivers-england', 'camel', 'Camel', 1),
+  ('geo-rivers-england', 'taw', 'Taw', 0.8),
+  ('geo-rivers-england', 'torridge', 'Torridge', 0.6),
+  ('geo-rivers-england', 'parrett', 'Parrett', 0.6),
+  ('geo-rivers-england', 'frome', 'Frome', 1),
+  ('geo-rivers-england', 'arun', 'Arun', 1),
+  ('geo-rivers-england', 'adur', 'Adur', 0.6),
+  ('geo-rivers-england', 'rother', 'Rother', 0.6),
+  ('geo-rivers-england', 'colne', 'Colne', 1),
+  ('geo-rivers-england', 'chelmer', 'Chelmer', 0.6),
+  ('geo-rivers-england', 'blackwater', 'Blackwater', 0.6),
+  ('geo-rivers-england', 'orwell', 'Orwell', 0.6),
+  ('geo-rivers-england', 'deben', 'Deben', 0.4),
+  ('geo-rivers-england', 'yare', 'Yare', 0.6),
+  ('geo-rivers-england', 'wensum', 'Wensum', 0.5),
+  ('geo-rivers-england', 'bure', 'Bure', 0.5),
+  ('geo-rivers-england', 'waveney', 'Waveney', 0.5),
+  ('geo-rivers-england', 'soar', 'Soar', 0.6),
+  ('geo-rivers-england', 'dove', 'Dove', 0.8),
+  ('geo-rivers-england', 'tame', 'Tame', 0.8),
+  ('geo-rivers-england', 'weaver', 'Weaver', 0.5),
+  ('geo-rivers-england', 'hull', 'Hull', 0.8),
+  ('geo-rivers-england', 'plym', 'Plym', 0.5),
+  ('geo-rivers-england', 'tavy', 'Tavy', 0.4),
+  ('geo-rivers-england', 'axe', 'Axe', 0.4),
+  ('geo-rivers-england', 'teme', 'Teme', 0.5),
+  ('geo-rivers-england', 'coquet', 'Coquet', 0.4),
+  ('geo-rivers-england', 'tweed', 'Tweed', 1.5),
+  ('geo-rivers-england', 'wansbeck', 'Wansbeck', 0.3),
+  ('geo-rivers-england', 'fleet', 'Fleet', 0.6),
+  ('geo-rivers-england', 'wandle', 'Wandle', 0.5),
+  ('geo-rivers-england', 'brent', 'Brent', 0.5),
+  ('geo-rivers-england', 'cherwell', 'Cherwell', 0.6),
+  ('geo-rivers-england', 'windrush', 'Windrush', 0.4),
+  ('geo-rivers-england', 'evenlode', 'Evenlode', 0.2)
+  on conflict (question_id, key) do update set canonical = excluded.canonical, seed_weight = excluded.seed_weight, active = true;
+insert into answer_aliases (question_id, answer_key, alias, alias_norm) values ('geo-rivers-england', 'thames', 'Thames', rw_normalise('Thames')),
+  ('geo-rivers-england', 'thames', 'River Thames', rw_normalise('River Thames')),
+  ('geo-rivers-england', 'thames', 'Isis', rw_normalise('Isis')),
+  ('geo-rivers-england', 'severn', 'Severn', rw_normalise('Severn')),
+  ('geo-rivers-england', 'trent', 'Trent', rw_normalise('Trent')),
+  ('geo-rivers-england', 'mersey', 'Mersey', rw_normalise('Mersey')),
+  ('geo-rivers-england', 'tyne', 'Tyne', rw_normalise('Tyne')),
+  ('geo-rivers-england', 'avon', 'Avon', rw_normalise('Avon')),
+  ('geo-rivers-england', 'ouse', 'Ouse', rw_normalise('Ouse')),
+  ('geo-rivers-england', 'ouse', 'Great Ouse', rw_normalise('Great Ouse')),
+  ('geo-rivers-england', 'ouse', 'Yorkshire Ouse', rw_normalise('Yorkshire Ouse')),
+  ('geo-rivers-england', 'tees', 'Tees', rw_normalise('Tees')),
+  ('geo-rivers-england', 'wear', 'Wear', rw_normalise('Wear')),
+  ('geo-rivers-england', 'cam', 'Cam', rw_normalise('Cam')),
+  ('geo-rivers-england', 'wye', 'Wye', rw_normalise('Wye')),
+  ('geo-rivers-england', 'exe', 'Exe', rw_normalise('Exe')),
+  ('geo-rivers-england', 'dart', 'Dart', rw_normalise('Dart')),
+  ('geo-rivers-england', 'tamar', 'Tamar', rw_normalise('Tamar')),
+  ('geo-rivers-england', 'medway', 'Medway', rw_normalise('Medway')),
+  ('geo-rivers-england', 'humber', 'Humber', rw_normalise('Humber')),
+  ('geo-rivers-england', 'dee', 'Dee', rw_normalise('Dee')),
+  ('geo-rivers-england', 'aire', 'Aire', rw_normalise('Aire')),
+  ('geo-rivers-england', 'don', 'Don', rw_normalise('Don')),
+  ('geo-rivers-england', 'derwent', 'Derwent', rw_normalise('Derwent')),
+  ('geo-rivers-england', 'eden', 'Eden', rw_normalise('Eden')),
+  ('geo-rivers-england', 'ribble', 'Ribble', rw_normalise('Ribble')),
+  ('geo-rivers-england', 'lune', 'Lune', rw_normalise('Lune')),
+  ('geo-rivers-england', 'swale', 'Swale', rw_normalise('Swale')),
+  ('geo-rivers-england', 'ure', 'Ure', rw_normalise('Ure')),
+  ('geo-rivers-england', 'nidd', 'Nidd', rw_normalise('Nidd')),
+  ('geo-rivers-england', 'wharfe', 'Wharfe', rw_normalise('Wharfe')),
+  ('geo-rivers-england', 'calder', 'Calder', rw_normalise('Calder')),
+  ('geo-rivers-england', 'irwell', 'Irwell', rw_normalise('Irwell')),
+  ('geo-rivers-england', 'kennet', 'Kennet', rw_normalise('Kennet')),
+  ('geo-rivers-england', 'test', 'Test', rw_normalise('Test')),
+  ('geo-rivers-england', 'itchen', 'Itchen', rw_normalise('Itchen')),
+  ('geo-rivers-england', 'stour', 'Stour', rw_normalise('Stour')),
+  ('geo-rivers-england', 'nene', 'Nene', rw_normalise('Nene')),
+  ('geo-rivers-england', 'welland', 'Welland', rw_normalise('Welland')),
+  ('geo-rivers-england', 'witham', 'Witham', rw_normalise('Witham')),
+  ('geo-rivers-england', 'wey', 'Wey', rw_normalise('Wey')),
+  ('geo-rivers-england', 'mole', 'Mole', rw_normalise('Mole')),
+  ('geo-rivers-england', 'lea', 'Lea', rw_normalise('Lea')),
+  ('geo-rivers-england', 'lea', 'Lee', rw_normalise('Lee')),
+  ('geo-rivers-england', 'lea', 'River Lea', rw_normalise('River Lea')),
+  ('geo-rivers-england', 'fal', 'Fal', rw_normalise('Fal')),
+  ('geo-rivers-england', 'fowey', 'Fowey', rw_normalise('Fowey')),
+  ('geo-rivers-england', 'camel', 'Camel', rw_normalise('Camel')),
+  ('geo-rivers-england', 'taw', 'Taw', rw_normalise('Taw')),
+  ('geo-rivers-england', 'torridge', 'Torridge', rw_normalise('Torridge')),
+  ('geo-rivers-england', 'parrett', 'Parrett', rw_normalise('Parrett')),
+  ('geo-rivers-england', 'frome', 'Frome', rw_normalise('Frome')),
+  ('geo-rivers-england', 'arun', 'Arun', rw_normalise('Arun')),
+  ('geo-rivers-england', 'adur', 'Adur', rw_normalise('Adur')),
+  ('geo-rivers-england', 'rother', 'Rother', rw_normalise('Rother')),
+  ('geo-rivers-england', 'colne', 'Colne', rw_normalise('Colne')),
+  ('geo-rivers-england', 'chelmer', 'Chelmer', rw_normalise('Chelmer')),
+  ('geo-rivers-england', 'blackwater', 'Blackwater', rw_normalise('Blackwater')),
+  ('geo-rivers-england', 'orwell', 'Orwell', rw_normalise('Orwell')),
+  ('geo-rivers-england', 'deben', 'Deben', rw_normalise('Deben')),
+  ('geo-rivers-england', 'yare', 'Yare', rw_normalise('Yare')),
+  ('geo-rivers-england', 'wensum', 'Wensum', rw_normalise('Wensum')),
+  ('geo-rivers-england', 'bure', 'Bure', rw_normalise('Bure')),
+  ('geo-rivers-england', 'waveney', 'Waveney', rw_normalise('Waveney')),
+  ('geo-rivers-england', 'soar', 'Soar', rw_normalise('Soar')),
+  ('geo-rivers-england', 'dove', 'Dove', rw_normalise('Dove')),
+  ('geo-rivers-england', 'tame', 'Tame', rw_normalise('Tame')),
+  ('geo-rivers-england', 'weaver', 'Weaver', rw_normalise('Weaver')),
+  ('geo-rivers-england', 'hull', 'Hull', rw_normalise('Hull')),
+  ('geo-rivers-england', 'plym', 'Plym', rw_normalise('Plym')),
+  ('geo-rivers-england', 'tavy', 'Tavy', rw_normalise('Tavy')),
+  ('geo-rivers-england', 'axe', 'Axe', rw_normalise('Axe')),
+  ('geo-rivers-england', 'teme', 'Teme', rw_normalise('Teme')),
+  ('geo-rivers-england', 'coquet', 'Coquet', rw_normalise('Coquet')),
+  ('geo-rivers-england', 'tweed', 'Tweed', rw_normalise('Tweed')),
+  ('geo-rivers-england', 'wansbeck', 'Wansbeck', rw_normalise('Wansbeck')),
+  ('geo-rivers-england', 'fleet', 'Fleet', rw_normalise('Fleet')),
+  ('geo-rivers-england', 'wandle', 'Wandle', rw_normalise('Wandle')),
+  ('geo-rivers-england', 'brent', 'Brent', rw_normalise('Brent')),
+  ('geo-rivers-england', 'cherwell', 'Cherwell', rw_normalise('Cherwell')),
+  ('geo-rivers-england', 'windrush', 'Windrush', rw_normalise('Windrush')),
+  ('geo-rivers-england', 'evenlode', 'Evenlode', rw_normalise('Evenlode'))
+  on conflict do nothing;
+insert into rejected_answers (question_id, reject_norm) values ('geo-rivers-england', rw_normalise('Clyde')), ('geo-rivers-england', rw_normalise('Forth')), ('geo-rivers-england', rw_normalise('Tay')), ('geo-rivers-england', rw_normalise('Spey')), ('geo-rivers-england', rw_normalise('Taff')), ('geo-rivers-england', rw_normalise('Usk')), ('geo-rivers-england', rw_normalise('Shannon')) on conflict do nothing;
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('fod-uk-cheese', 'Name a cheese that originated in the United Kingdom', 'Food & Drink', 2, 'British Cheese Board', null, null, true, null, null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
+insert into valid_answers (question_id, key, canonical, seed_weight) values ('fod-uk-cheese', 'cheddar', 'Cheddar', 85),
+  ('fod-uk-cheese', 'stilton', 'Stilton', 50),
+  ('fod-uk-cheese', 'wensleydale', 'Wensleydale', 35),
+  ('fod-uk-cheese', 'red-leicester', 'Red Leicester', 25),
+  ('fod-uk-cheese', 'double-gloucester', 'Double Gloucester', 20),
+  ('fod-uk-cheese', 'cheshire', 'Cheshire', 12),
+  ('fod-uk-cheese', 'lancashire', 'Lancashire', 10),
+  ('fod-uk-cheese', 'caerphilly', 'Caerphilly', 10),
+  ('fod-uk-cheese', 'stinking-bishop', 'Stinking Bishop', 8),
+  ('fod-uk-cheese', 'cornish-yarg', 'Cornish Yarg', 5),
+  ('fod-uk-cheese', 'shropshire-blue', 'Shropshire Blue', 4),
+  ('fod-uk-cheese', 'derby', 'Derby', 2),
+  ('fod-uk-cheese', 'single-gloucester', 'Single Gloucester', 2),
+  ('fod-uk-cheese', 'swaledale', 'Swaledale', 1.5),
+  ('fod-uk-cheese', 'lincolnshire-poacher', 'Lincolnshire Poacher', 1.5),
+  ('fod-uk-cheese', 'dorset-blue-vinny', 'Dorset Blue Vinny', 1.5),
+  ('fod-uk-cheese', 'stichelton', 'Stichelton', 0.5),
+  ('fod-uk-cheese', 'cornish-blue', 'Cornish Blue', 1),
+  ('fod-uk-cheese', 'oxford-blue', 'Oxford Blue', 0.6),
+  ('fod-uk-cheese', 'bath-soft', 'Bath Soft', 0.5),
+  ('fod-uk-cheese', 'beacon-fell', 'Beacon Fell', 0.4),
+  ('fod-uk-cheese', 'dunlop', 'Dunlop', 0.6),
+  ('fod-uk-cheese', 'bonchester', 'Bonchester', 0.3),
+  ('fod-uk-cheese', 'isle-of-mull', 'Isle of Mull', 0.5),
+  ('fod-uk-cheese', 'teifi', 'Teifi', 0.3),
+  ('fod-uk-cheese', 'perl-las', 'Perl Las', 0.3),
+  ('fod-uk-cheese', 'y-fenni', 'Y Fenni', 0.2),
+  ('fod-uk-cheese', 'tintern', 'Tintern', 0.2),
+  ('fod-uk-cheese', 'dunsyre-blue', 'Dunsyre Blue', 0.3),
+  ('fod-uk-cheese', 'lanark-blue', 'Lanark Blue', 0.3),
+  ('fod-uk-cheese', 'crowdie', 'Crowdie', 0.4),
+  ('fod-uk-cheese', 'caboc', 'Caboc', 0.2),
+  ('fod-uk-cheese', 'hereford-hop', 'Hereford Hop', 0.2),
+  ('fod-uk-cheese', 'lord-of-the-hundreds', 'Lord of the Hundreds', 0.1),
+  ('fod-uk-cheese', 'tunworth', 'Tunworth', 0.2),
+  ('fod-uk-cheese', 'baron-bigod', 'Baron Bigod', 0.2),
+  ('fod-uk-cheese', 'barkham-blue', 'Barkham Blue', 0.1),
+  ('fod-uk-cheese', 'dovedale', 'Dovedale', 0.2),
+  ('fod-uk-cheese', 'coquetdale', 'Coquetdale', 0.1),
+  ('fod-uk-cheese', 'kirkhams-lancashire', 'Kirkham’s Lancashire', 0.2),
+  ('fod-uk-cheese', 'applebys-cheshire', 'Appleby’s Cheshire', 0.1),
+  ('fod-uk-cheese', 'waterloo', 'Waterloo', 0.1),
+  ('fod-uk-cheese', 'ragstone', 'Ragstone', 0.1),
+  ('fod-uk-cheese', 'sussex-charmer', 'Sussex Charmer', 0.1),
+  ('fod-uk-cheese', 'montgomerys-cheddar', 'Montgomery’s Cheddar', 0.3)
+  on conflict (question_id, key) do update set canonical = excluded.canonical, seed_weight = excluded.seed_weight, active = true;
+insert into answer_aliases (question_id, answer_key, alias, alias_norm) values ('fod-uk-cheese', 'cheddar', 'Cheddar', rw_normalise('Cheddar')),
+  ('fod-uk-cheese', 'stilton', 'Stilton', rw_normalise('Stilton')),
+  ('fod-uk-cheese', 'stilton', 'Blue Stilton', rw_normalise('Blue Stilton')),
+  ('fod-uk-cheese', 'stilton', 'White Stilton', rw_normalise('White Stilton')),
+  ('fod-uk-cheese', 'wensleydale', 'Wensleydale', rw_normalise('Wensleydale')),
+  ('fod-uk-cheese', 'red-leicester', 'Red Leicester', rw_normalise('Red Leicester')),
+  ('fod-uk-cheese', 'red-leicester', 'Leicester', rw_normalise('Leicester')),
+  ('fod-uk-cheese', 'double-gloucester', 'Double Gloucester', rw_normalise('Double Gloucester')),
+  ('fod-uk-cheese', 'cheshire', 'Cheshire', rw_normalise('Cheshire')),
+  ('fod-uk-cheese', 'lancashire', 'Lancashire', rw_normalise('Lancashire')),
+  ('fod-uk-cheese', 'caerphilly', 'Caerphilly', rw_normalise('Caerphilly')),
+  ('fod-uk-cheese', 'stinking-bishop', 'Stinking Bishop', rw_normalise('Stinking Bishop')),
+  ('fod-uk-cheese', 'cornish-yarg', 'Cornish Yarg', rw_normalise('Cornish Yarg')),
+  ('fod-uk-cheese', 'cornish-yarg', 'Yarg', rw_normalise('Yarg')),
+  ('fod-uk-cheese', 'shropshire-blue', 'Shropshire Blue', rw_normalise('Shropshire Blue')),
+  ('fod-uk-cheese', 'derby', 'Derby', rw_normalise('Derby')),
+  ('fod-uk-cheese', 'derby', 'Sage Derby', rw_normalise('Sage Derby')),
+  ('fod-uk-cheese', 'single-gloucester', 'Single Gloucester', rw_normalise('Single Gloucester')),
+  ('fod-uk-cheese', 'swaledale', 'Swaledale', rw_normalise('Swaledale')),
+  ('fod-uk-cheese', 'lincolnshire-poacher', 'Lincolnshire Poacher', rw_normalise('Lincolnshire Poacher')),
+  ('fod-uk-cheese', 'dorset-blue-vinny', 'Dorset Blue Vinny', rw_normalise('Dorset Blue Vinny')),
+  ('fod-uk-cheese', 'dorset-blue-vinny', 'Blue Vinny', rw_normalise('Blue Vinny')),
+  ('fod-uk-cheese', 'stichelton', 'Stichelton', rw_normalise('Stichelton')),
+  ('fod-uk-cheese', 'cornish-blue', 'Cornish Blue', rw_normalise('Cornish Blue')),
+  ('fod-uk-cheese', 'oxford-blue', 'Oxford Blue', rw_normalise('Oxford Blue')),
+  ('fod-uk-cheese', 'bath-soft', 'Bath Soft', rw_normalise('Bath Soft')),
+  ('fod-uk-cheese', 'bath-soft', 'Bath Soft Cheese', rw_normalise('Bath Soft Cheese')),
+  ('fod-uk-cheese', 'beacon-fell', 'Beacon Fell', rw_normalise('Beacon Fell')),
+  ('fod-uk-cheese', 'beacon-fell', 'Beacon Fell Traditional Lancashire', rw_normalise('Beacon Fell Traditional Lancashire')),
+  ('fod-uk-cheese', 'dunlop', 'Dunlop', rw_normalise('Dunlop')),
+  ('fod-uk-cheese', 'bonchester', 'Bonchester', rw_normalise('Bonchester')),
+  ('fod-uk-cheese', 'isle-of-mull', 'Isle of Mull', rw_normalise('Isle of Mull')),
+  ('fod-uk-cheese', 'isle-of-mull', 'Isle of Mull Cheddar', rw_normalise('Isle of Mull Cheddar')),
+  ('fod-uk-cheese', 'teifi', 'Teifi', rw_normalise('Teifi')),
+  ('fod-uk-cheese', 'perl-las', 'Perl Las', rw_normalise('Perl Las')),
+  ('fod-uk-cheese', 'y-fenni', 'Y Fenni', rw_normalise('Y Fenni')),
+  ('fod-uk-cheese', 'tintern', 'Tintern', rw_normalise('Tintern')),
+  ('fod-uk-cheese', 'dunsyre-blue', 'Dunsyre Blue', rw_normalise('Dunsyre Blue')),
+  ('fod-uk-cheese', 'lanark-blue', 'Lanark Blue', rw_normalise('Lanark Blue')),
+  ('fod-uk-cheese', 'crowdie', 'Crowdie', rw_normalise('Crowdie')),
+  ('fod-uk-cheese', 'caboc', 'Caboc', rw_normalise('Caboc')),
+  ('fod-uk-cheese', 'hereford-hop', 'Hereford Hop', rw_normalise('Hereford Hop')),
+  ('fod-uk-cheese', 'lord-of-the-hundreds', 'Lord of the Hundreds', rw_normalise('Lord of the Hundreds')),
+  ('fod-uk-cheese', 'tunworth', 'Tunworth', rw_normalise('Tunworth')),
+  ('fod-uk-cheese', 'baron-bigod', 'Baron Bigod', rw_normalise('Baron Bigod')),
+  ('fod-uk-cheese', 'barkham-blue', 'Barkham Blue', rw_normalise('Barkham Blue')),
+  ('fod-uk-cheese', 'dovedale', 'Dovedale', rw_normalise('Dovedale')),
+  ('fod-uk-cheese', 'coquetdale', 'Coquetdale', rw_normalise('Coquetdale')),
+  ('fod-uk-cheese', 'kirkhams-lancashire', 'Kirkham’s Lancashire', rw_normalise('Kirkham’s Lancashire')),
+  ('fod-uk-cheese', 'applebys-cheshire', 'Appleby’s Cheshire', rw_normalise('Appleby’s Cheshire')),
+  ('fod-uk-cheese', 'waterloo', 'Waterloo', rw_normalise('Waterloo')),
+  ('fod-uk-cheese', 'ragstone', 'Ragstone', rw_normalise('Ragstone')),
+  ('fod-uk-cheese', 'sussex-charmer', 'Sussex Charmer', rw_normalise('Sussex Charmer')),
+  ('fod-uk-cheese', 'montgomerys-cheddar', 'Montgomery’s Cheddar', rw_normalise('Montgomery’s Cheddar'))
+  on conflict do nothing;
+insert into rejected_answers (question_id, reject_norm) values ('fod-uk-cheese', rw_normalise('Brie')), ('fod-uk-cheese', rw_normalise('Camembert')), ('fod-uk-cheese', rw_normalise('Edam')), ('fod-uk-cheese', rw_normalise('Gouda')), ('fod-uk-cheese', rw_normalise('Feta')), ('fod-uk-cheese', rw_normalise('Halloumi')), ('fod-uk-cheese', rw_normalise('Red Windsor')) on conflict do nothing;
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('sci-elements-pre1800', 'Name a chemical element that was discovered (or known) before the year 1800', 'Science', 3, 'Royal Society of Chemistry periodic table (discovery dates)', null, null, true, null, 'elements')
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
+insert into valid_answers (question_id, key, canonical, seed_weight) values ('sci-elements-pre1800', 'gold', 'Gold', 60),
+  ('sci-elements-pre1800', 'iron', 'Iron', 50),
+  ('sci-elements-pre1800', 'copper', 'Copper', 45),
+  ('sci-elements-pre1800', 'silver', 'Silver', 40),
+  ('sci-elements-pre1800', 'oxygen', 'Oxygen', 40),
+  ('sci-elements-pre1800', 'hydrogen', 'Hydrogen', 35),
+  ('sci-elements-pre1800', 'carbon', 'Carbon', 30),
+  ('sci-elements-pre1800', 'lead', 'Lead', 30),
+  ('sci-elements-pre1800', 'mercury', 'Mercury', 25),
+  ('sci-elements-pre1800', 'tin', 'Tin', 25),
+  ('sci-elements-pre1800', 'sulfur', 'Sulfur', 20),
+  ('sci-elements-pre1800', 'nitrogen', 'Nitrogen', 20),
+  ('sci-elements-pre1800', 'phosphorus', 'Phosphorus', 12),
+  ('sci-elements-pre1800', 'zinc', 'Zinc', 10),
+  ('sci-elements-pre1800', 'arsenic', 'Arsenic', 8),
+  ('sci-elements-pre1800', 'platinum', 'Platinum', 8),
+  ('sci-elements-pre1800', 'chlorine', 'Chlorine', 8),
+  ('sci-elements-pre1800', 'uranium', 'Uranium', 8),
+  ('sci-elements-pre1800', 'titanium', 'Titanium', 5),
+  ('sci-elements-pre1800', 'nickel', 'Nickel', 5),
+  ('sci-elements-pre1800', 'cobalt', 'Cobalt', 5),
+  ('sci-elements-pre1800', 'antimony', 'Antimony', 4),
+  ('sci-elements-pre1800', 'bismuth', 'Bismuth', 4),
+  ('sci-elements-pre1800', 'manganese', 'Manganese', 4),
+  ('sci-elements-pre1800', 'tungsten', 'Tungsten', 3),
+  ('sci-elements-pre1800', 'chromium', 'Chromium', 3),
+  ('sci-elements-pre1800', 'magnesium', 'Magnesium', 4),
+  ('sci-elements-pre1800', 'molybdenum', 'Molybdenum', 2),
+  ('sci-elements-pre1800', 'zirconium', 'Zirconium', 1.5),
+  ('sci-elements-pre1800', 'tellurium', 'Tellurium', 1.5),
+  ('sci-elements-pre1800', 'beryllium', 'Beryllium', 1.5),
+  ('sci-elements-pre1800', 'strontium', 'Strontium', 1.5),
+  ('sci-elements-pre1800', 'yttrium', 'Yttrium', 1),
+  ('sci-elements-pre1800', 'barium', 'Barium', 1)
+  on conflict (question_id, key) do update set canonical = excluded.canonical, seed_weight = excluded.seed_weight, active = true;
+insert into answer_aliases (question_id, answer_key, alias, alias_norm) values ('sci-elements-pre1800', 'gold', 'Gold', rw_normalise('Gold')),
+  ('sci-elements-pre1800', 'iron', 'Iron', rw_normalise('Iron')),
+  ('sci-elements-pre1800', 'copper', 'Copper', rw_normalise('Copper')),
+  ('sci-elements-pre1800', 'silver', 'Silver', rw_normalise('Silver')),
+  ('sci-elements-pre1800', 'oxygen', 'Oxygen', rw_normalise('Oxygen')),
+  ('sci-elements-pre1800', 'hydrogen', 'Hydrogen', rw_normalise('Hydrogen')),
+  ('sci-elements-pre1800', 'carbon', 'Carbon', rw_normalise('Carbon')),
+  ('sci-elements-pre1800', 'lead', 'Lead', rw_normalise('Lead')),
+  ('sci-elements-pre1800', 'mercury', 'Mercury', rw_normalise('Mercury')),
+  ('sci-elements-pre1800', 'tin', 'Tin', rw_normalise('Tin')),
+  ('sci-elements-pre1800', 'sulfur', 'Sulfur', rw_normalise('Sulfur')),
+  ('sci-elements-pre1800', 'sulfur', 'Sulphur', rw_normalise('Sulphur')),
+  ('sci-elements-pre1800', 'nitrogen', 'Nitrogen', rw_normalise('Nitrogen')),
+  ('sci-elements-pre1800', 'phosphorus', 'Phosphorus', rw_normalise('Phosphorus')),
+  ('sci-elements-pre1800', 'zinc', 'Zinc', rw_normalise('Zinc')),
+  ('sci-elements-pre1800', 'arsenic', 'Arsenic', rw_normalise('Arsenic')),
+  ('sci-elements-pre1800', 'platinum', 'Platinum', rw_normalise('Platinum')),
+  ('sci-elements-pre1800', 'chlorine', 'Chlorine', rw_normalise('Chlorine')),
+  ('sci-elements-pre1800', 'uranium', 'Uranium', rw_normalise('Uranium')),
+  ('sci-elements-pre1800', 'titanium', 'Titanium', rw_normalise('Titanium')),
+  ('sci-elements-pre1800', 'nickel', 'Nickel', rw_normalise('Nickel')),
+  ('sci-elements-pre1800', 'cobalt', 'Cobalt', rw_normalise('Cobalt')),
+  ('sci-elements-pre1800', 'antimony', 'Antimony', rw_normalise('Antimony')),
+  ('sci-elements-pre1800', 'bismuth', 'Bismuth', rw_normalise('Bismuth')),
+  ('sci-elements-pre1800', 'manganese', 'Manganese', rw_normalise('Manganese')),
+  ('sci-elements-pre1800', 'tungsten', 'Tungsten', rw_normalise('Tungsten')),
+  ('sci-elements-pre1800', 'tungsten', 'Wolfram', rw_normalise('Wolfram')),
+  ('sci-elements-pre1800', 'chromium', 'Chromium', rw_normalise('Chromium')),
+  ('sci-elements-pre1800', 'magnesium', 'Magnesium', rw_normalise('Magnesium')),
+  ('sci-elements-pre1800', 'molybdenum', 'Molybdenum', rw_normalise('Molybdenum')),
+  ('sci-elements-pre1800', 'zirconium', 'Zirconium', rw_normalise('Zirconium')),
+  ('sci-elements-pre1800', 'tellurium', 'Tellurium', rw_normalise('Tellurium')),
+  ('sci-elements-pre1800', 'beryllium', 'Beryllium', rw_normalise('Beryllium')),
+  ('sci-elements-pre1800', 'strontium', 'Strontium', rw_normalise('Strontium')),
+  ('sci-elements-pre1800', 'yttrium', 'Yttrium', rw_normalise('Yttrium')),
+  ('sci-elements-pre1800', 'barium', 'Barium', rw_normalise('Barium'))
+  on conflict do nothing;
+insert into rejected_answers (question_id, reject_norm) values ('sci-elements-pre1800', rw_normalise('Calcium')), ('sci-elements-pre1800', rw_normalise('Sodium')), ('sci-elements-pre1800', rw_normalise('Potassium')), ('sci-elements-pre1800', rw_normalise('Aluminium')), ('sci-elements-pre1800', rw_normalise('Aluminum')), ('sci-elements-pre1800', rw_normalise('Silicon')), ('sci-elements-pre1800', rw_normalise('Fluorine')), ('sci-elements-pre1800', rw_normalise('Helium')), ('sci-elements-pre1800', rw_normalise('Neon')), ('sci-elements-pre1800', rw_normalise('Iodine')), ('sci-elements-pre1800', rw_normalise('Boron')) on conflict do nothing;
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('ftv-nolan-actors', 'Name an actor who appeared in at least two Christopher Nolan feature films released 1998–2023', 'Film & TV', 3, 'Credits of Following, Memento, Insomnia, Batman Begins, The Prestige, The Dark Knight, Inception, The Dark Knight Rises, Interstellar, Dunkirk, Tenet, Oppenheimer', null, null, true, null, null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
+insert into valid_answers (question_id, key, canonical, seed_weight) values ('ftv-nolan-actors', 'michael-caine', 'Michael Caine', 70),
+  ('ftv-nolan-actors', 'christian-bale', 'Christian Bale', 55),
+  ('ftv-nolan-actors', 'cillian-murphy', 'Cillian Murphy', 50),
+  ('ftv-nolan-actors', 'tom-hardy', 'Tom Hardy', 35),
+  ('ftv-nolan-actors', 'gary-oldman', 'Gary Oldman', 30),
+  ('ftv-nolan-actors', 'morgan-freeman', 'Morgan Freeman', 25),
+  ('ftv-nolan-actors', 'anne-hathaway', 'Anne Hathaway', 20),
+  ('ftv-nolan-actors', 'matt-damon', 'Matt Damon', 15),
+  ('ftv-nolan-actors', 'joseph-gordon-levitt', 'Joseph Gordon-Levitt', 12),
+  ('ftv-nolan-actors', 'kenneth-branagh', 'Kenneth Branagh', 10),
+  ('ftv-nolan-actors', 'marion-cotillard', 'Marion Cotillard', 8),
+  ('ftv-nolan-actors', 'liam-neeson', 'Liam Neeson', 8),
+  ('ftv-nolan-actors', 'ken-watanabe', 'Ken Watanabe', 6),
+  ('ftv-nolan-actors', 'casey-affleck', 'Casey Affleck', 4),
+  ('ftv-nolan-actors', 'matthew-modine', 'Matthew Modine', 2),
+  ('ftv-nolan-actors', 'tom-conti', 'Tom Conti', 1.5),
+  ('ftv-nolan-actors', 'david-dastmalchian', 'David Dastmalchian', 1.5),
+  ('ftv-nolan-actors', 'nestor-carbonell', 'Nestor Carbonell', 1.5),
+  ('ftv-nolan-actors', 'josh-stewart', 'Josh Stewart', 0.6),
+  ('ftv-nolan-actors', 'colin-mcfarlane', 'Colin McFarlane', 0.6),
+  ('ftv-nolan-actors', 'larry-holden', 'Larry Holden', 0.5),
+  ('ftv-nolan-actors', 'mark-boone-junior', 'Mark Boone Junior', 0.5),
+  ('ftv-nolan-actors', 'john-nolan', 'John Nolan', 0.5)
+  on conflict (question_id, key) do update set canonical = excluded.canonical, seed_weight = excluded.seed_weight, active = true;
+insert into answer_aliases (question_id, answer_key, alias, alias_norm) values ('ftv-nolan-actors', 'michael-caine', 'Michael Caine', rw_normalise('Michael Caine')),
+  ('ftv-nolan-actors', 'michael-caine', 'Caine', rw_normalise('Caine')),
+  ('ftv-nolan-actors', 'christian-bale', 'Christian Bale', rw_normalise('Christian Bale')),
+  ('ftv-nolan-actors', 'christian-bale', 'Bale', rw_normalise('Bale')),
+  ('ftv-nolan-actors', 'cillian-murphy', 'Cillian Murphy', rw_normalise('Cillian Murphy')),
+  ('ftv-nolan-actors', 'cillian-murphy', 'Cillian', rw_normalise('Cillian')),
+  ('ftv-nolan-actors', 'tom-hardy', 'Tom Hardy', rw_normalise('Tom Hardy')),
+  ('ftv-nolan-actors', 'tom-hardy', 'Hardy', rw_normalise('Hardy')),
+  ('ftv-nolan-actors', 'gary-oldman', 'Gary Oldman', rw_normalise('Gary Oldman')),
+  ('ftv-nolan-actors', 'gary-oldman', 'Oldman', rw_normalise('Oldman')),
+  ('ftv-nolan-actors', 'morgan-freeman', 'Morgan Freeman', rw_normalise('Morgan Freeman')),
+  ('ftv-nolan-actors', 'morgan-freeman', 'Freeman', rw_normalise('Freeman')),
+  ('ftv-nolan-actors', 'anne-hathaway', 'Anne Hathaway', rw_normalise('Anne Hathaway')),
+  ('ftv-nolan-actors', 'anne-hathaway', 'Hathaway', rw_normalise('Hathaway')),
+  ('ftv-nolan-actors', 'matt-damon', 'Matt Damon', rw_normalise('Matt Damon')),
+  ('ftv-nolan-actors', 'matt-damon', 'Damon', rw_normalise('Damon')),
+  ('ftv-nolan-actors', 'joseph-gordon-levitt', 'Joseph Gordon-Levitt', rw_normalise('Joseph Gordon-Levitt')),
+  ('ftv-nolan-actors', 'joseph-gordon-levitt', 'Gordon-Levitt', rw_normalise('Gordon-Levitt')),
+  ('ftv-nolan-actors', 'joseph-gordon-levitt', 'JGL', rw_normalise('JGL')),
+  ('ftv-nolan-actors', 'kenneth-branagh', 'Kenneth Branagh', rw_normalise('Kenneth Branagh')),
+  ('ftv-nolan-actors', 'kenneth-branagh', 'Branagh', rw_normalise('Branagh')),
+  ('ftv-nolan-actors', 'marion-cotillard', 'Marion Cotillard', rw_normalise('Marion Cotillard')),
+  ('ftv-nolan-actors', 'marion-cotillard', 'Cotillard', rw_normalise('Cotillard')),
+  ('ftv-nolan-actors', 'liam-neeson', 'Liam Neeson', rw_normalise('Liam Neeson')),
+  ('ftv-nolan-actors', 'liam-neeson', 'Neeson', rw_normalise('Neeson')),
+  ('ftv-nolan-actors', 'ken-watanabe', 'Ken Watanabe', rw_normalise('Ken Watanabe')),
+  ('ftv-nolan-actors', 'ken-watanabe', 'Watanabe', rw_normalise('Watanabe')),
+  ('ftv-nolan-actors', 'casey-affleck', 'Casey Affleck', rw_normalise('Casey Affleck')),
+  ('ftv-nolan-actors', 'matthew-modine', 'Matthew Modine', rw_normalise('Matthew Modine')),
+  ('ftv-nolan-actors', 'matthew-modine', 'Modine', rw_normalise('Modine')),
+  ('ftv-nolan-actors', 'tom-conti', 'Tom Conti', rw_normalise('Tom Conti')),
+  ('ftv-nolan-actors', 'tom-conti', 'Conti', rw_normalise('Conti')),
+  ('ftv-nolan-actors', 'david-dastmalchian', 'David Dastmalchian', rw_normalise('David Dastmalchian')),
+  ('ftv-nolan-actors', 'david-dastmalchian', 'Dastmalchian', rw_normalise('Dastmalchian')),
+  ('ftv-nolan-actors', 'nestor-carbonell', 'Nestor Carbonell', rw_normalise('Nestor Carbonell')),
+  ('ftv-nolan-actors', 'nestor-carbonell', 'Carbonell', rw_normalise('Carbonell')),
+  ('ftv-nolan-actors', 'josh-stewart', 'Josh Stewart', rw_normalise('Josh Stewart')),
+  ('ftv-nolan-actors', 'colin-mcfarlane', 'Colin McFarlane', rw_normalise('Colin McFarlane')),
+  ('ftv-nolan-actors', 'colin-mcfarlane', 'McFarlane', rw_normalise('McFarlane')),
+  ('ftv-nolan-actors', 'larry-holden', 'Larry Holden', rw_normalise('Larry Holden')),
+  ('ftv-nolan-actors', 'mark-boone-junior', 'Mark Boone Junior', rw_normalise('Mark Boone Junior')),
+  ('ftv-nolan-actors', 'mark-boone-junior', 'Mark Boone Jr', rw_normalise('Mark Boone Jr')),
+  ('ftv-nolan-actors', 'john-nolan', 'John Nolan', rw_normalise('John Nolan'))
+  on conflict do nothing;
+insert into rejected_answers (question_id, reject_norm) values ('ftv-nolan-actors', rw_normalise('Heath Ledger')), ('ftv-nolan-actors', rw_normalise('Hugh Jackman')), ('ftv-nolan-actors', rw_normalise('Leonardo DiCaprio')), ('ftv-nolan-actors', rw_normalise('Robert Pattinson')), ('ftv-nolan-actors', rw_normalise('Emily Blunt')), ('ftv-nolan-actors', rw_normalise('Robert Downey Jr')), ('ftv-nolan-actors', rw_normalise('Elliot Page')), ('ftv-nolan-actors', rw_normalise('Jessica Chastain')), ('ftv-nolan-actors', rw_normalise('Scarlett Johansson')) on conflict do nothing;
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('mus-uk-no1-80s', 'Name a musical act that had a UK number-one single between 1980 and 1989', 'Music', 3, 'Official Charts Company number ones (1980–1989)', null, null, true, null, null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
+insert into valid_answers (question_id, key, canonical, seed_weight) values ('mus-uk-no1-80s', 'madonna', 'Madonna', 60),
+  ('mus-uk-no1-80s', 'michael-jackson', 'Michael Jackson', 45),
+  ('mus-uk-no1-80s', 'wham', 'Wham!', 40),
+  ('mus-uk-no1-80s', 'george-michael', 'George Michael', 35),
+  ('mus-uk-no1-80s', 'kylie-minogue', 'Kylie Minogue', 35),
+  ('mus-uk-no1-80s', 'rick-astley', 'Rick Astley', 25),
+  ('mus-uk-no1-80s', 'whitney-houston', 'Whitney Houston', 25),
+  ('mus-uk-no1-80s', 'duran-duran', 'Duran Duran', 20),
+  ('mus-uk-no1-80s', 'culture-club', 'Culture Club', 18),
+  ('mus-uk-no1-80s', 'frankie-goes-to-hollywood', 'Frankie Goes to Hollywood', 18),
+  ('mus-uk-no1-80s', 'queen', 'Queen', 15),
+  ('mus-uk-no1-80s', 'david-bowie', 'David Bowie', 15),
+  ('mus-uk-no1-80s', 'abba', 'Abba', 15),
+  ('mus-uk-no1-80s', 'blondie', 'Blondie', 12),
+  ('mus-uk-no1-80s', 'the-police', 'The Police', 12),
+  ('mus-uk-no1-80s', 'pet-shop-boys', 'Pet Shop Boys', 12),
+  ('mus-uk-no1-80s', 'band-aid', 'Band Aid', 12),
+  ('mus-uk-no1-80s', 'phil-collins', 'Phil Collins', 10),
+  ('mus-uk-no1-80s', 'the-human-league', 'The Human League', 10),
+  ('mus-uk-no1-80s', 'spandau-ballet', 'Spandau Ballet', 10),
+  ('mus-uk-no1-80s', 'adam-and-the-ants', 'Adam and the Ants', 8),
+  ('mus-uk-no1-80s', 'dexys-midnight-runners', 'Dexys Midnight Runners', 8),
+  ('mus-uk-no1-80s', 'madness', 'Madness', 8),
+  ('mus-uk-no1-80s', 'the-jam', 'The Jam', 8),
+  ('mus-uk-no1-80s', 'jason-donovan', 'Jason Donovan', 8),
+  ('mus-uk-no1-80s', 'lionel-richie', 'Lionel Richie', 8),
+  ('mus-uk-no1-80s', 'paul-mccartney', 'Paul McCartney', 8),
+  ('mus-uk-no1-80s', 'stevie-wonder', 'Stevie Wonder', 6),
+  ('mus-uk-no1-80s', 'shakin-stevens', 'Shakin’ Stevens', 6),
+  ('mus-uk-no1-80s', 'bucks-fizz', 'Bucks Fizz', 6),
+  ('mus-uk-no1-80s', 'bonnie-tyler', 'Bonnie Tyler', 6),
+  ('mus-uk-no1-80s', 'soft-cell', 'Soft Cell', 5),
+  ('mus-uk-no1-80s', 'eurythmics', 'Eurythmics', 5),
+  ('mus-uk-no1-80s', 'ub40', 'UB40', 5),
+  ('mus-uk-no1-80s', 'a-ha', 'A-ha', 5),
+  ('mus-uk-no1-80s', 'survivor', 'Survivor', 5),
+  ('mus-uk-no1-80s', 'europe', 'Europe', 5),
+  ('mus-uk-no1-80s', 'billy-joel', 'Billy Joel', 5),
+  ('mus-uk-no1-80s', 'cliff-richard', 'Cliff Richard', 5),
+  ('mus-uk-no1-80s', 'pink-floyd', 'Pink Floyd', 5),
+  ('mus-uk-no1-80s', 'john-lennon', 'John Lennon', 5),
+  ('mus-uk-no1-80s', 'diana-ross', 'Diana Ross', 4),
+  ('mus-uk-no1-80s', 'tiffany', 'Tiffany', 4),
+  ('mus-uk-no1-80s', 'belinda-carlisle', 'Belinda Carlisle', 4),
+  ('mus-uk-no1-80s', 'u2', 'U2', 4),
+  ('mus-uk-no1-80s', 'simple-minds', 'Simple Minds', 4),
+  ('mus-uk-no1-80s', 'wet-wet-wet', 'Wet Wet Wet', 4),
+  ('mus-uk-no1-80s', 'bros', 'Bros', 4),
+  ('mus-uk-no1-80s', 'bee-gees', 'Bee Gees', 4),
+  ('mus-uk-no1-80s', 'men-at-work', 'Men at Work', 4),
+  ('mus-uk-no1-80s', 'kajagoogoo', 'Kajagoogoo', 3),
+  ('mus-uk-no1-80s', 'nena', 'Nena', 3),
+  ('mus-uk-no1-80s', 'dead-or-alive', 'Dead or Alive', 3),
+  ('mus-uk-no1-80s', 'billy-ocean', 'Billy Ocean', 3),
+  ('mus-uk-no1-80s', 'chris-de-burgh', 'Chris de Burgh', 3),
+  ('mus-uk-no1-80s', 'paul-young', 'Paul Young', 3),
+  ('mus-uk-no1-80s', 'eddy-grant', 'Eddy Grant', 3),
+  ('mus-uk-no1-80s', 'enya', 'Enya', 3),
+  ('mus-uk-no1-80s', 'tpau', 'T’Pau', 3),
+  ('mus-uk-no1-80s', 'sister-sledge', 'Sister Sledge', 2),
+  ('mus-uk-no1-80s', 'foreigner', 'Foreigner', 2),
+  ('mus-uk-no1-80s', 'starship', 'Starship', 2),
+  ('mus-uk-no1-80s', 'the-specials', 'The Specials', 2),
+  ('mus-uk-no1-80s', 'the-pretenders', 'The Pretenders', 2),
+  ('mus-uk-no1-80s', 'roxy-music', 'Roxy Music', 2),
+  ('mus-uk-no1-80s', 'kraftwerk', 'Kraftwerk', 2),
+  ('mus-uk-no1-80s', 'barbra-streisand', 'Barbra Streisand', 2),
+  ('mus-uk-no1-80s', 'kenny-rogers', 'Kenny Rogers', 2),
+  ('mus-uk-no1-80s', 'olivia-newton-john', 'Olivia Newton-John', 2),
+  ('mus-uk-no1-80s', 'electric-light-orchestra', 'Electric Light Orchestra', 1.5),
+  ('mus-uk-no1-80s', 'falco', 'Falco', 2),
+  ('mus-uk-no1-80s', 'boy-george', 'Boy George', 2),
+  ('mus-uk-no1-80s', 'aretha-franklin', 'Aretha Franklin', 2),
+  ('mus-uk-no1-80s', 'ben-e-king', 'Ben E. King', 2),
+  ('mus-uk-no1-80s', 'mick-jagger', 'Mick Jagger', 2),
+  ('mus-uk-no1-80s', 'bangles', 'Bangles', 2),
+  ('mus-uk-no1-80s', 'lisa-stansfield', 'Lisa Stansfield', 2),
+  ('mus-uk-no1-80s', 'new-kids-on-the-block', 'New Kids on the Block', 2),
+  ('mus-uk-no1-80s', 'black-box', 'Black Box', 2),
+  ('mus-uk-no1-80s', 'soul-ii-soul', 'Soul II Soul', 2),
+  ('mus-uk-no1-80s', 'jive-bunny-and-the-mastermixers', 'Jive Bunny and the Mastermixers', 2),
+  ('mus-uk-no1-80s', 'sonia', 'Sonia', 1),
+  ('mus-uk-no1-80s', 'yazz', 'Yazz', 1),
+  ('mus-uk-no1-80s', 'aswad', 'Aswad', 1),
+  ('mus-uk-no1-80s', 's-express', 'S-Express', 1),
+  ('mus-uk-no1-80s', 'fairground-attraction', 'Fairground Attraction', 1),
+  ('mus-uk-no1-80s', 'glenn-medeiros', 'Glenn Medeiros', 1),
+  ('mus-uk-no1-80s', 'billy-bragg', 'Billy Bragg', 1),
+  ('mus-uk-no1-80s', 'the-hollies', 'The Hollies', 1),
+  ('mus-uk-no1-80s', 'robin-beck', 'Robin Beck', 1),
+  ('mus-uk-no1-80s', 'marc-almond', 'Marc Almond', 1),
+  ('mus-uk-no1-80s', 'gene-pitney', 'Gene Pitney', 1),
+  ('mus-uk-no1-80s', 'mel-and-kim', 'Mel and Kim', 1),
+  ('mus-uk-no1-80s', 'los-lobos', 'Los Lobos', 1),
+  ('mus-uk-no1-80s', 'm-a-r-r-s', 'M/A/R/R/S', 1),
+  ('mus-uk-no1-80s', 'the-firm', 'The Firm', 1),
+  ('mus-uk-no1-80s', 'communards', 'Communards', 1),
+  ('mus-uk-no1-80s', 'berlin', 'Berlin', 1),
+  ('mus-uk-no1-80s', 'nick-berry', 'Nick Berry', 1),
+  ('mus-uk-no1-80s', 'boris-gardiner', 'Boris Gardiner', 1),
+  ('mus-uk-no1-80s', 'jackie-wilson', 'Jackie Wilson', 1),
+  ('mus-uk-no1-80s', 'the-housemartins', 'The Housemartins', 1),
+  ('mus-uk-no1-80s', 'doctor-and-the-medics', 'Doctor and the Medics', 1),
+  ('mus-uk-no1-80s', 'spitting-image', 'Spitting Image', 1),
+  ('mus-uk-no1-80s', 'jennifer-rush', 'Jennifer Rush', 1),
+  ('mus-uk-no1-80s', 'feargal-sharkey', 'Feargal Sharkey', 1),
+  ('mus-uk-no1-80s', 'midge-ure', 'Midge Ure', 1),
+  ('mus-uk-no1-80s', 'paul-hardcastle', 'Paul Hardcastle', 1),
+  ('mus-uk-no1-80s', 'phyllis-nelson', 'Phyllis Nelson', 1),
+  ('mus-uk-no1-80s', 'elaine-paige', 'Elaine Paige', 1),
+  ('mus-uk-no1-80s', 'barbara-dickson', 'Barbara Dickson', 1),
+  ('mus-uk-no1-80s', 'philip-bailey', 'Philip Bailey', 1),
+  ('mus-uk-no1-80s', 'usa-for-africa', 'USA for Africa', 1),
+  ('mus-uk-no1-80s', 'jim-diamond', 'Jim Diamond', 1),
+  ('mus-uk-no1-80s', 'chaka-khan', 'Chaka Khan', 1),
+  ('mus-uk-no1-80s', 'the-flying-pickets', 'The Flying Pickets', 1),
+  ('mus-uk-no1-80s', 'kc-and-the-sunshine-band', 'KC and the Sunshine Band', 1),
+  ('mus-uk-no1-80s', 'new-edition', 'New Edition', 1),
+  ('mus-uk-no1-80s', 'irene-cara', 'Irene Cara', 1),
+  ('mus-uk-no1-80s', 'musical-youth', 'Musical Youth', 1),
+  ('mus-uk-no1-80s', 'captain-sensible', 'Captain Sensible', 1),
+  ('mus-uk-no1-80s', 'charlene', 'Charlene', 0.5),
+  ('mus-uk-no1-80s', 'nicole', 'Nicole', 0.5),
+  ('mus-uk-no1-80s', 'tight-fit', 'Tight Fit', 0.5),
+  ('mus-uk-no1-80s', 'goombay-dance-band', 'Goombay Dance Band', 0.3),
+  ('mus-uk-no1-80s', 'renee-and-renato', 'Renée and Renato', 0.3),
+  ('mus-uk-no1-80s', 'dave-stewart-and-barbara-gaskin', 'Dave Stewart and Barbara Gaskin', 0.3),
+  ('mus-uk-no1-80s', 'julio-iglesias', 'Julio Iglesias', 1),
+  ('mus-uk-no1-80s', 'aneka', 'Aneka', 0.3),
+  ('mus-uk-no1-80s', 'joe-dolce', 'Joe Dolce', 0.5),
+  ('mus-uk-no1-80s', 'smokey-robinson', 'Smokey Robinson', 0.5),
+  ('mus-uk-no1-80s', 'johnny-logan', 'Johnny Logan', 0.5),
+  ('mus-uk-no1-80s', 'odyssey', 'Odyssey', 0.3),
+  ('mus-uk-no1-80s', 'kelly-marie', 'Kelly Marie', 0.3),
+  ('mus-uk-no1-80s', 'fern-kinney', 'Fern Kinney', 0.2),
+  ('mus-uk-no1-80s', 'don-mclean', 'Don McLean', 0.5),
+  ('mus-uk-no1-80s', 'st-winifreds-school-choir', 'St Winifred’s School Choir', 0.3),
+  ('mus-uk-no1-80s', 'the-crowd', 'The Crowd', 0.2),
+  ('mus-uk-no1-80s', 'ferry-aid', 'Ferry Aid', 0.2),
+  ('mus-uk-no1-80s', 'steve-silk-hurley', 'Steve “Silk” Hurley', 0.2),
+  ('mus-uk-no1-80s', 'the-timelords', 'The Timelords', 0.3),
+  ('mus-uk-no1-80s', 'band-aid-ii', 'Band Aid II', 0.3),
+  ('mus-uk-no1-80s', 'the-young-ones', 'The Young Ones', 0.2),
+  ('mus-uk-no1-80s', 'mash', 'Mash', 0.2)
+  on conflict (question_id, key) do update set canonical = excluded.canonical, seed_weight = excluded.seed_weight, active = true;
+insert into answer_aliases (question_id, answer_key, alias, alias_norm) values ('mus-uk-no1-80s', 'madonna', 'Madonna', rw_normalise('Madonna')),
+  ('mus-uk-no1-80s', 'michael-jackson', 'Michael Jackson', rw_normalise('Michael Jackson')),
+  ('mus-uk-no1-80s', 'wham', 'Wham!', rw_normalise('Wham!')),
+  ('mus-uk-no1-80s', 'george-michael', 'George Michael', rw_normalise('George Michael')),
+  ('mus-uk-no1-80s', 'kylie-minogue', 'Kylie Minogue', rw_normalise('Kylie Minogue')),
+  ('mus-uk-no1-80s', 'kylie-minogue', 'Kylie', rw_normalise('Kylie')),
+  ('mus-uk-no1-80s', 'rick-astley', 'Rick Astley', rw_normalise('Rick Astley')),
+  ('mus-uk-no1-80s', 'whitney-houston', 'Whitney Houston', rw_normalise('Whitney Houston')),
+  ('mus-uk-no1-80s', 'duran-duran', 'Duran Duran', rw_normalise('Duran Duran')),
+  ('mus-uk-no1-80s', 'culture-club', 'Culture Club', rw_normalise('Culture Club')),
+  ('mus-uk-no1-80s', 'frankie-goes-to-hollywood', 'Frankie Goes to Hollywood', rw_normalise('Frankie Goes to Hollywood')),
+  ('mus-uk-no1-80s', 'frankie-goes-to-hollywood', 'Frankie', rw_normalise('Frankie')),
+  ('mus-uk-no1-80s', 'queen', 'Queen', rw_normalise('Queen')),
+  ('mus-uk-no1-80s', 'david-bowie', 'David Bowie', rw_normalise('David Bowie')),
+  ('mus-uk-no1-80s', 'david-bowie', 'Bowie', rw_normalise('Bowie')),
+  ('mus-uk-no1-80s', 'abba', 'Abba', rw_normalise('Abba')),
+  ('mus-uk-no1-80s', 'blondie', 'Blondie', rw_normalise('Blondie')),
+  ('mus-uk-no1-80s', 'the-police', 'The Police', rw_normalise('The Police')),
+  ('mus-uk-no1-80s', 'pet-shop-boys', 'Pet Shop Boys', rw_normalise('Pet Shop Boys')),
+  ('mus-uk-no1-80s', 'band-aid', 'Band Aid', rw_normalise('Band Aid')),
+  ('mus-uk-no1-80s', 'phil-collins', 'Phil Collins', rw_normalise('Phil Collins')),
+  ('mus-uk-no1-80s', 'the-human-league', 'The Human League', rw_normalise('The Human League')),
+  ('mus-uk-no1-80s', 'spandau-ballet', 'Spandau Ballet', rw_normalise('Spandau Ballet')),
+  ('mus-uk-no1-80s', 'adam-and-the-ants', 'Adam and the Ants', rw_normalise('Adam and the Ants')),
+  ('mus-uk-no1-80s', 'adam-and-the-ants', 'Adam Ant', rw_normalise('Adam Ant')),
+  ('mus-uk-no1-80s', 'dexys-midnight-runners', 'Dexys Midnight Runners', rw_normalise('Dexys Midnight Runners')),
+  ('mus-uk-no1-80s', 'dexys-midnight-runners', 'Dexys', rw_normalise('Dexys')),
+  ('mus-uk-no1-80s', 'madness', 'Madness', rw_normalise('Madness')),
+  ('mus-uk-no1-80s', 'the-jam', 'The Jam', rw_normalise('The Jam')),
+  ('mus-uk-no1-80s', 'jason-donovan', 'Jason Donovan', rw_normalise('Jason Donovan')),
+  ('mus-uk-no1-80s', 'lionel-richie', 'Lionel Richie', rw_normalise('Lionel Richie')),
+  ('mus-uk-no1-80s', 'paul-mccartney', 'Paul McCartney', rw_normalise('Paul McCartney')),
+  ('mus-uk-no1-80s', 'stevie-wonder', 'Stevie Wonder', rw_normalise('Stevie Wonder')),
+  ('mus-uk-no1-80s', 'shakin-stevens', 'Shakin’ Stevens', rw_normalise('Shakin’ Stevens')),
+  ('mus-uk-no1-80s', 'shakin-stevens', 'Shaky', rw_normalise('Shaky')),
+  ('mus-uk-no1-80s', 'bucks-fizz', 'Bucks Fizz', rw_normalise('Bucks Fizz')),
+  ('mus-uk-no1-80s', 'bonnie-tyler', 'Bonnie Tyler', rw_normalise('Bonnie Tyler')),
+  ('mus-uk-no1-80s', 'soft-cell', 'Soft Cell', rw_normalise('Soft Cell')),
+  ('mus-uk-no1-80s', 'eurythmics', 'Eurythmics', rw_normalise('Eurythmics')),
+  ('mus-uk-no1-80s', 'ub40', 'UB40', rw_normalise('UB40')),
+  ('mus-uk-no1-80s', 'a-ha', 'A-ha', rw_normalise('A-ha')),
+  ('mus-uk-no1-80s', 'a-ha', 'Aha', rw_normalise('Aha')),
+  ('mus-uk-no1-80s', 'survivor', 'Survivor', rw_normalise('Survivor')),
+  ('mus-uk-no1-80s', 'europe', 'Europe', rw_normalise('Europe')),
+  ('mus-uk-no1-80s', 'billy-joel', 'Billy Joel', rw_normalise('Billy Joel')),
+  ('mus-uk-no1-80s', 'cliff-richard', 'Cliff Richard', rw_normalise('Cliff Richard')),
+  ('mus-uk-no1-80s', 'pink-floyd', 'Pink Floyd', rw_normalise('Pink Floyd')),
+  ('mus-uk-no1-80s', 'john-lennon', 'John Lennon', rw_normalise('John Lennon')),
+  ('mus-uk-no1-80s', 'diana-ross', 'Diana Ross', rw_normalise('Diana Ross')),
+  ('mus-uk-no1-80s', 'tiffany', 'Tiffany', rw_normalise('Tiffany')),
+  ('mus-uk-no1-80s', 'belinda-carlisle', 'Belinda Carlisle', rw_normalise('Belinda Carlisle')),
+  ('mus-uk-no1-80s', 'u2', 'U2', rw_normalise('U2')),
+  ('mus-uk-no1-80s', 'simple-minds', 'Simple Minds', rw_normalise('Simple Minds')),
+  ('mus-uk-no1-80s', 'wet-wet-wet', 'Wet Wet Wet', rw_normalise('Wet Wet Wet')),
+  ('mus-uk-no1-80s', 'bros', 'Bros', rw_normalise('Bros')),
+  ('mus-uk-no1-80s', 'bee-gees', 'Bee Gees', rw_normalise('Bee Gees')),
+  ('mus-uk-no1-80s', 'men-at-work', 'Men at Work', rw_normalise('Men at Work')),
+  ('mus-uk-no1-80s', 'kajagoogoo', 'Kajagoogoo', rw_normalise('Kajagoogoo')),
+  ('mus-uk-no1-80s', 'nena', 'Nena', rw_normalise('Nena')),
+  ('mus-uk-no1-80s', 'dead-or-alive', 'Dead or Alive', rw_normalise('Dead or Alive')),
+  ('mus-uk-no1-80s', 'billy-ocean', 'Billy Ocean', rw_normalise('Billy Ocean')),
+  ('mus-uk-no1-80s', 'chris-de-burgh', 'Chris de Burgh', rw_normalise('Chris de Burgh')),
+  ('mus-uk-no1-80s', 'paul-young', 'Paul Young', rw_normalise('Paul Young')),
+  ('mus-uk-no1-80s', 'eddy-grant', 'Eddy Grant', rw_normalise('Eddy Grant')),
+  ('mus-uk-no1-80s', 'enya', 'Enya', rw_normalise('Enya')),
+  ('mus-uk-no1-80s', 'tpau', 'T’Pau', rw_normalise('T’Pau')),
+  ('mus-uk-no1-80s', 'sister-sledge', 'Sister Sledge', rw_normalise('Sister Sledge')),
+  ('mus-uk-no1-80s', 'foreigner', 'Foreigner', rw_normalise('Foreigner')),
+  ('mus-uk-no1-80s', 'starship', 'Starship', rw_normalise('Starship')),
+  ('mus-uk-no1-80s', 'the-specials', 'The Specials', rw_normalise('The Specials')),
+  ('mus-uk-no1-80s', 'the-pretenders', 'The Pretenders', rw_normalise('The Pretenders')),
+  ('mus-uk-no1-80s', 'roxy-music', 'Roxy Music', rw_normalise('Roxy Music')),
+  ('mus-uk-no1-80s', 'kraftwerk', 'Kraftwerk', rw_normalise('Kraftwerk')),
+  ('mus-uk-no1-80s', 'barbra-streisand', 'Barbra Streisand', rw_normalise('Barbra Streisand')),
+  ('mus-uk-no1-80s', 'kenny-rogers', 'Kenny Rogers', rw_normalise('Kenny Rogers')),
+  ('mus-uk-no1-80s', 'olivia-newton-john', 'Olivia Newton-John', rw_normalise('Olivia Newton-John')),
+  ('mus-uk-no1-80s', 'electric-light-orchestra', 'Electric Light Orchestra', rw_normalise('Electric Light Orchestra')),
+  ('mus-uk-no1-80s', 'electric-light-orchestra', 'ELO', rw_normalise('ELO')),
+  ('mus-uk-no1-80s', 'falco', 'Falco', rw_normalise('Falco')),
+  ('mus-uk-no1-80s', 'boy-george', 'Boy George', rw_normalise('Boy George')),
+  ('mus-uk-no1-80s', 'aretha-franklin', 'Aretha Franklin', rw_normalise('Aretha Franklin')),
+  ('mus-uk-no1-80s', 'ben-e-king', 'Ben E. King', rw_normalise('Ben E. King')),
+  ('mus-uk-no1-80s', 'mick-jagger', 'Mick Jagger', rw_normalise('Mick Jagger')),
+  ('mus-uk-no1-80s', 'bangles', 'Bangles', rw_normalise('Bangles')),
+  ('mus-uk-no1-80s', 'lisa-stansfield', 'Lisa Stansfield', rw_normalise('Lisa Stansfield')),
+  ('mus-uk-no1-80s', 'new-kids-on-the-block', 'New Kids on the Block', rw_normalise('New Kids on the Block')),
+  ('mus-uk-no1-80s', 'new-kids-on-the-block', 'NKOTB', rw_normalise('NKOTB')),
+  ('mus-uk-no1-80s', 'black-box', 'Black Box', rw_normalise('Black Box')),
+  ('mus-uk-no1-80s', 'soul-ii-soul', 'Soul II Soul', rw_normalise('Soul II Soul')),
+  ('mus-uk-no1-80s', 'soul-ii-soul', 'Soul 2 Soul', rw_normalise('Soul 2 Soul')),
+  ('mus-uk-no1-80s', 'jive-bunny-and-the-mastermixers', 'Jive Bunny and the Mastermixers', rw_normalise('Jive Bunny and the Mastermixers')),
+  ('mus-uk-no1-80s', 'jive-bunny-and-the-mastermixers', 'Jive Bunny', rw_normalise('Jive Bunny')),
+  ('mus-uk-no1-80s', 'sonia', 'Sonia', rw_normalise('Sonia')),
+  ('mus-uk-no1-80s', 'yazz', 'Yazz', rw_normalise('Yazz')),
+  ('mus-uk-no1-80s', 'yazz', 'Yazz and the Plastic Population', rw_normalise('Yazz and the Plastic Population')),
+  ('mus-uk-no1-80s', 'aswad', 'Aswad', rw_normalise('Aswad')),
+  ('mus-uk-no1-80s', 's-express', 'S-Express', rw_normalise('S-Express')),
+  ('mus-uk-no1-80s', 'fairground-attraction', 'Fairground Attraction', rw_normalise('Fairground Attraction')),
+  ('mus-uk-no1-80s', 'glenn-medeiros', 'Glenn Medeiros', rw_normalise('Glenn Medeiros')),
+  ('mus-uk-no1-80s', 'billy-bragg', 'Billy Bragg', rw_normalise('Billy Bragg')),
+  ('mus-uk-no1-80s', 'the-hollies', 'The Hollies', rw_normalise('The Hollies')),
+  ('mus-uk-no1-80s', 'robin-beck', 'Robin Beck', rw_normalise('Robin Beck')),
+  ('mus-uk-no1-80s', 'marc-almond', 'Marc Almond', rw_normalise('Marc Almond')),
+  ('mus-uk-no1-80s', 'gene-pitney', 'Gene Pitney', rw_normalise('Gene Pitney')),
+  ('mus-uk-no1-80s', 'mel-and-kim', 'Mel and Kim', rw_normalise('Mel and Kim')),
+  ('mus-uk-no1-80s', 'los-lobos', 'Los Lobos', rw_normalise('Los Lobos')),
+  ('mus-uk-no1-80s', 'm-a-r-r-s', 'M/A/R/R/S', rw_normalise('M/A/R/R/S')),
+  ('mus-uk-no1-80s', 'the-firm', 'The Firm', rw_normalise('The Firm')),
+  ('mus-uk-no1-80s', 'communards', 'Communards', rw_normalise('Communards')),
+  ('mus-uk-no1-80s', 'berlin', 'Berlin', rw_normalise('Berlin')),
+  ('mus-uk-no1-80s', 'nick-berry', 'Nick Berry', rw_normalise('Nick Berry')),
+  ('mus-uk-no1-80s', 'boris-gardiner', 'Boris Gardiner', rw_normalise('Boris Gardiner')),
+  ('mus-uk-no1-80s', 'jackie-wilson', 'Jackie Wilson', rw_normalise('Jackie Wilson')),
+  ('mus-uk-no1-80s', 'the-housemartins', 'The Housemartins', rw_normalise('The Housemartins')),
+  ('mus-uk-no1-80s', 'doctor-and-the-medics', 'Doctor and the Medics', rw_normalise('Doctor and the Medics')),
+  ('mus-uk-no1-80s', 'spitting-image', 'Spitting Image', rw_normalise('Spitting Image')),
+  ('mus-uk-no1-80s', 'jennifer-rush', 'Jennifer Rush', rw_normalise('Jennifer Rush')),
+  ('mus-uk-no1-80s', 'feargal-sharkey', 'Feargal Sharkey', rw_normalise('Feargal Sharkey')),
+  ('mus-uk-no1-80s', 'midge-ure', 'Midge Ure', rw_normalise('Midge Ure')),
+  ('mus-uk-no1-80s', 'paul-hardcastle', 'Paul Hardcastle', rw_normalise('Paul Hardcastle')),
+  ('mus-uk-no1-80s', 'phyllis-nelson', 'Phyllis Nelson', rw_normalise('Phyllis Nelson')),
+  ('mus-uk-no1-80s', 'elaine-paige', 'Elaine Paige', rw_normalise('Elaine Paige')),
+  ('mus-uk-no1-80s', 'barbara-dickson', 'Barbara Dickson', rw_normalise('Barbara Dickson')),
+  ('mus-uk-no1-80s', 'philip-bailey', 'Philip Bailey', rw_normalise('Philip Bailey')),
+  ('mus-uk-no1-80s', 'usa-for-africa', 'USA for Africa', rw_normalise('USA for Africa')),
+  ('mus-uk-no1-80s', 'jim-diamond', 'Jim Diamond', rw_normalise('Jim Diamond')),
+  ('mus-uk-no1-80s', 'chaka-khan', 'Chaka Khan', rw_normalise('Chaka Khan')),
+  ('mus-uk-no1-80s', 'the-flying-pickets', 'The Flying Pickets', rw_normalise('The Flying Pickets')),
+  ('mus-uk-no1-80s', 'kc-and-the-sunshine-band', 'KC and the Sunshine Band', rw_normalise('KC and the Sunshine Band')),
+  ('mus-uk-no1-80s', 'new-edition', 'New Edition', rw_normalise('New Edition')),
+  ('mus-uk-no1-80s', 'irene-cara', 'Irene Cara', rw_normalise('Irene Cara')),
+  ('mus-uk-no1-80s', 'musical-youth', 'Musical Youth', rw_normalise('Musical Youth')),
+  ('mus-uk-no1-80s', 'captain-sensible', 'Captain Sensible', rw_normalise('Captain Sensible')),
+  ('mus-uk-no1-80s', 'charlene', 'Charlene', rw_normalise('Charlene')),
+  ('mus-uk-no1-80s', 'nicole', 'Nicole', rw_normalise('Nicole')),
+  ('mus-uk-no1-80s', 'tight-fit', 'Tight Fit', rw_normalise('Tight Fit')),
+  ('mus-uk-no1-80s', 'goombay-dance-band', 'Goombay Dance Band', rw_normalise('Goombay Dance Band')),
+  ('mus-uk-no1-80s', 'renee-and-renato', 'Renée and Renato', rw_normalise('Renée and Renato')),
+  ('mus-uk-no1-80s', 'dave-stewart-and-barbara-gaskin', 'Dave Stewart and Barbara Gaskin', rw_normalise('Dave Stewart and Barbara Gaskin')),
+  ('mus-uk-no1-80s', 'dave-stewart-and-barbara-gaskin', 'Barbara Gaskin', rw_normalise('Barbara Gaskin')),
+  ('mus-uk-no1-80s', 'julio-iglesias', 'Julio Iglesias', rw_normalise('Julio Iglesias')),
+  ('mus-uk-no1-80s', 'aneka', 'Aneka', rw_normalise('Aneka')),
+  ('mus-uk-no1-80s', 'joe-dolce', 'Joe Dolce', rw_normalise('Joe Dolce')),
+  ('mus-uk-no1-80s', 'smokey-robinson', 'Smokey Robinson', rw_normalise('Smokey Robinson')),
+  ('mus-uk-no1-80s', 'johnny-logan', 'Johnny Logan', rw_normalise('Johnny Logan')),
+  ('mus-uk-no1-80s', 'odyssey', 'Odyssey', rw_normalise('Odyssey')),
+  ('mus-uk-no1-80s', 'kelly-marie', 'Kelly Marie', rw_normalise('Kelly Marie')),
+  ('mus-uk-no1-80s', 'fern-kinney', 'Fern Kinney', rw_normalise('Fern Kinney')),
+  ('mus-uk-no1-80s', 'don-mclean', 'Don McLean', rw_normalise('Don McLean')),
+  ('mus-uk-no1-80s', 'st-winifreds-school-choir', 'St Winifred’s School Choir', rw_normalise('St Winifred’s School Choir')),
+  ('mus-uk-no1-80s', 'the-crowd', 'The Crowd', rw_normalise('The Crowd')),
+  ('mus-uk-no1-80s', 'ferry-aid', 'Ferry Aid', rw_normalise('Ferry Aid')),
+  ('mus-uk-no1-80s', 'steve-silk-hurley', 'Steve “Silk” Hurley', rw_normalise('Steve “Silk” Hurley')),
+  ('mus-uk-no1-80s', 'the-timelords', 'The Timelords', rw_normalise('The Timelords')),
+  ('mus-uk-no1-80s', 'band-aid-ii', 'Band Aid II', rw_normalise('Band Aid II')),
+  ('mus-uk-no1-80s', 'the-young-ones', 'The Young Ones', rw_normalise('The Young Ones')),
+  ('mus-uk-no1-80s', 'mash', 'Mash', rw_normalise('Mash'))
+  on conflict do nothing;
+insert into rejected_answers (question_id, reject_norm) values ('mus-uk-no1-80s', rw_normalise('Prince')), ('mus-uk-no1-80s', rw_normalise('Kate Bush')), ('mus-uk-no1-80s', rw_normalise('Tears for Fears')), ('mus-uk-no1-80s', rw_normalise('Erasure')), ('mus-uk-no1-80s', rw_normalise('Dire Straits')), ('mus-uk-no1-80s', rw_normalise('Simply Red')), ('mus-uk-no1-80s', rw_normalise('The Smiths')), ('mus-uk-no1-80s', rw_normalise('Bananarama')) on conflict do nothing;
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('ftv-best-picture', 'Name a film that won the Academy Award for Best Picture at a ceremony held 2001–2025', 'Film & TV', 3, 'Academy of Motion Picture Arts and Sciences (73rd–97th ceremonies)', null, null, true, null, null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
+insert into valid_answers (question_id, key, canonical, seed_weight) values ('ftv-best-picture', 'oppenheimer', 'Oppenheimer', 50),
+  ('ftv-best-picture', 'gladiator', 'Gladiator', 45),
+  ('ftv-best-picture', 'the-lord-of-the-rings-the-return-of-the-king', 'The Lord of the Rings: The Return of the King', 35),
+  ('ftv-best-picture', 'parasite', 'Parasite', 30),
+  ('ftv-best-picture', 'slumdog-millionaire', 'Slumdog Millionaire', 25),
+  ('ftv-best-picture', 'the-kings-speech', 'The King’s Speech', 20),
+  ('ftv-best-picture', 'everything-everywhere-all-at-once', 'Everything Everywhere All at Once', 18),
+  ('ftv-best-picture', 'the-departed', 'The Departed', 15),
+  ('ftv-best-picture', 'chicago', 'Chicago', 12),
+  ('ftv-best-picture', 'a-beautiful-mind', 'A Beautiful Mind', 12),
+  ('ftv-best-picture', 'no-country-for-old-men', 'No Country for Old Men', 10),
+  ('ftv-best-picture', '12-years-a-slave', '12 Years a Slave', 10),
+  ('ftv-best-picture', 'argo', 'Argo', 8),
+  ('ftv-best-picture', 'the-shape-of-water', 'The Shape of Water', 8),
+  ('ftv-best-picture', 'moonlight', 'Moonlight', 8),
+  ('ftv-best-picture', 'green-book', 'Green Book', 6),
+  ('ftv-best-picture', 'birdman', 'Birdman', 6),
+  ('ftv-best-picture', 'the-artist', 'The Artist', 6),
+  ('ftv-best-picture', 'million-dollar-baby', 'Million Dollar Baby', 6),
+  ('ftv-best-picture', 'the-hurt-locker', 'The Hurt Locker', 6),
+  ('ftv-best-picture', 'spotlight', 'Spotlight', 5),
+  ('ftv-best-picture', 'nomadland', 'Nomadland', 4),
+  ('ftv-best-picture', 'coda', 'CODA', 4),
+  ('ftv-best-picture', 'crash', 'Crash', 3),
+  ('ftv-best-picture', 'anora', 'Anora', 4)
+  on conflict (question_id, key) do update set canonical = excluded.canonical, seed_weight = excluded.seed_weight, active = true;
+insert into answer_aliases (question_id, answer_key, alias, alias_norm) values ('ftv-best-picture', 'oppenheimer', 'Oppenheimer', rw_normalise('Oppenheimer')),
+  ('ftv-best-picture', 'gladiator', 'Gladiator', rw_normalise('Gladiator')),
+  ('ftv-best-picture', 'the-lord-of-the-rings-the-return-of-the-king', 'The Lord of the Rings: The Return of the King', rw_normalise('The Lord of the Rings: The Return of the King')),
+  ('ftv-best-picture', 'the-lord-of-the-rings-the-return-of-the-king', 'Return of the King', rw_normalise('Return of the King')),
+  ('ftv-best-picture', 'the-lord-of-the-rings-the-return-of-the-king', 'Lord of the Rings', rw_normalise('Lord of the Rings')),
+  ('ftv-best-picture', 'parasite', 'Parasite', rw_normalise('Parasite')),
+  ('ftv-best-picture', 'slumdog-millionaire', 'Slumdog Millionaire', rw_normalise('Slumdog Millionaire')),
+  ('ftv-best-picture', 'the-kings-speech', 'The King’s Speech', rw_normalise('The King’s Speech')),
+  ('ftv-best-picture', 'everything-everywhere-all-at-once', 'Everything Everywhere All at Once', rw_normalise('Everything Everywhere All at Once')),
+  ('ftv-best-picture', 'everything-everywhere-all-at-once', 'Everything Everywhere', rw_normalise('Everything Everywhere')),
+  ('ftv-best-picture', 'the-departed', 'The Departed', rw_normalise('The Departed')),
+  ('ftv-best-picture', 'chicago', 'Chicago', rw_normalise('Chicago')),
+  ('ftv-best-picture', 'a-beautiful-mind', 'A Beautiful Mind', rw_normalise('A Beautiful Mind')),
+  ('ftv-best-picture', 'no-country-for-old-men', 'No Country for Old Men', rw_normalise('No Country for Old Men')),
+  ('ftv-best-picture', '12-years-a-slave', '12 Years a Slave', rw_normalise('12 Years a Slave')),
+  ('ftv-best-picture', '12-years-a-slave', 'Twelve Years a Slave', rw_normalise('Twelve Years a Slave')),
+  ('ftv-best-picture', 'argo', 'Argo', rw_normalise('Argo')),
+  ('ftv-best-picture', 'the-shape-of-water', 'The Shape of Water', rw_normalise('The Shape of Water')),
+  ('ftv-best-picture', 'moonlight', 'Moonlight', rw_normalise('Moonlight')),
+  ('ftv-best-picture', 'green-book', 'Green Book', rw_normalise('Green Book')),
+  ('ftv-best-picture', 'birdman', 'Birdman', rw_normalise('Birdman')),
+  ('ftv-best-picture', 'the-artist', 'The Artist', rw_normalise('The Artist')),
+  ('ftv-best-picture', 'million-dollar-baby', 'Million Dollar Baby', rw_normalise('Million Dollar Baby')),
+  ('ftv-best-picture', 'the-hurt-locker', 'The Hurt Locker', rw_normalise('The Hurt Locker')),
+  ('ftv-best-picture', 'spotlight', 'Spotlight', rw_normalise('Spotlight')),
+  ('ftv-best-picture', 'nomadland', 'Nomadland', rw_normalise('Nomadland')),
+  ('ftv-best-picture', 'coda', 'CODA', rw_normalise('CODA')),
+  ('ftv-best-picture', 'crash', 'Crash', rw_normalise('Crash')),
+  ('ftv-best-picture', 'anora', 'Anora', rw_normalise('Anora'))
+  on conflict do nothing;
+insert into rejected_answers (question_id, reject_norm) values ('ftv-best-picture', rw_normalise('Titanic')), ('ftv-best-picture', rw_normalise('La La Land')), ('ftv-best-picture', rw_normalise('Brokeback Mountain')), ('ftv-best-picture', rw_normalise('The Social Network')), ('ftv-best-picture', rw_normalise('Avatar')) on conflict do nothing;
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('spo-wimbledon-men', 'Name a man who won the Wimbledon gentlemen’s singles title between 1968 and 2025', 'Sport', 3, 'All England Lawn Tennis Club roll of honour', null, null, true, null, null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
+insert into valid_answers (question_id, key, canonical, seed_weight) values ('spo-wimbledon-men', 'roger-federer', 'Roger Federer', 70),
+  ('spo-wimbledon-men', 'novak-djokovic', 'Novak Djokovic', 55),
+  ('spo-wimbledon-men', 'andy-murray', 'Andy Murray', 50),
+  ('spo-wimbledon-men', 'rafael-nadal', 'Rafael Nadal', 35),
+  ('spo-wimbledon-men', 'pete-sampras', 'Pete Sampras', 30),
+  ('spo-wimbledon-men', 'bjorn-borg', 'Björn Borg', 25),
+  ('spo-wimbledon-men', 'john-mcenroe', 'John McEnroe', 20),
+  ('spo-wimbledon-men', 'boris-becker', 'Boris Becker', 18),
+  ('spo-wimbledon-men', 'carlos-alcaraz', 'Carlos Alcaraz', 18),
+  ('spo-wimbledon-men', 'andre-agassi', 'Andre Agassi', 12),
+  ('spo-wimbledon-men', 'jannik-sinner', 'Jannik Sinner', 10),
+  ('spo-wimbledon-men', 'jimmy-connors', 'Jimmy Connors', 8),
+  ('spo-wimbledon-men', 'stefan-edberg', 'Stefan Edberg', 6),
+  ('spo-wimbledon-men', 'goran-ivanisevic', 'Goran Ivanišević', 6),
+  ('spo-wimbledon-men', 'lleyton-hewitt', 'Lleyton Hewitt', 5),
+  ('spo-wimbledon-men', 'pat-cash', 'Pat Cash', 4),
+  ('spo-wimbledon-men', 'arthur-ashe', 'Arthur Ashe', 4),
+  ('spo-wimbledon-men', 'rod-laver', 'Rod Laver', 3),
+  ('spo-wimbledon-men', 'richard-krajicek', 'Richard Krajicek', 2),
+  ('spo-wimbledon-men', 'michael-stich', 'Michael Stich', 2),
+  ('spo-wimbledon-men', 'john-newcombe', 'John Newcombe', 1.5),
+  ('spo-wimbledon-men', 'stan-smith', 'Stan Smith', 1),
+  ('spo-wimbledon-men', 'jan-kodes', 'Jan Kodeš', 0.5)
+  on conflict (question_id, key) do update set canonical = excluded.canonical, seed_weight = excluded.seed_weight, active = true;
+insert into answer_aliases (question_id, answer_key, alias, alias_norm) values ('spo-wimbledon-men', 'roger-federer', 'Roger Federer', rw_normalise('Roger Federer')),
+  ('spo-wimbledon-men', 'roger-federer', 'Federer', rw_normalise('Federer')),
+  ('spo-wimbledon-men', 'novak-djokovic', 'Novak Djokovic', rw_normalise('Novak Djokovic')),
+  ('spo-wimbledon-men', 'novak-djokovic', 'Djokovic', rw_normalise('Djokovic')),
+  ('spo-wimbledon-men', 'andy-murray', 'Andy Murray', rw_normalise('Andy Murray')),
+  ('spo-wimbledon-men', 'andy-murray', 'Murray', rw_normalise('Murray')),
+  ('spo-wimbledon-men', 'rafael-nadal', 'Rafael Nadal', rw_normalise('Rafael Nadal')),
+  ('spo-wimbledon-men', 'rafael-nadal', 'Nadal', rw_normalise('Nadal')),
+  ('spo-wimbledon-men', 'rafael-nadal', 'Rafa Nadal', rw_normalise('Rafa Nadal')),
+  ('spo-wimbledon-men', 'pete-sampras', 'Pete Sampras', rw_normalise('Pete Sampras')),
+  ('spo-wimbledon-men', 'pete-sampras', 'Sampras', rw_normalise('Sampras')),
+  ('spo-wimbledon-men', 'bjorn-borg', 'Björn Borg', rw_normalise('Björn Borg')),
+  ('spo-wimbledon-men', 'bjorn-borg', 'Borg', rw_normalise('Borg')),
+  ('spo-wimbledon-men', 'john-mcenroe', 'John McEnroe', rw_normalise('John McEnroe')),
+  ('spo-wimbledon-men', 'john-mcenroe', 'McEnroe', rw_normalise('McEnroe')),
+  ('spo-wimbledon-men', 'boris-becker', 'Boris Becker', rw_normalise('Boris Becker')),
+  ('spo-wimbledon-men', 'boris-becker', 'Becker', rw_normalise('Becker')),
+  ('spo-wimbledon-men', 'carlos-alcaraz', 'Carlos Alcaraz', rw_normalise('Carlos Alcaraz')),
+  ('spo-wimbledon-men', 'carlos-alcaraz', 'Alcaraz', rw_normalise('Alcaraz')),
+  ('spo-wimbledon-men', 'andre-agassi', 'Andre Agassi', rw_normalise('Andre Agassi')),
+  ('spo-wimbledon-men', 'andre-agassi', 'Agassi', rw_normalise('Agassi')),
+  ('spo-wimbledon-men', 'jannik-sinner', 'Jannik Sinner', rw_normalise('Jannik Sinner')),
+  ('spo-wimbledon-men', 'jannik-sinner', 'Sinner', rw_normalise('Sinner')),
+  ('spo-wimbledon-men', 'jimmy-connors', 'Jimmy Connors', rw_normalise('Jimmy Connors')),
+  ('spo-wimbledon-men', 'jimmy-connors', 'Connors', rw_normalise('Connors')),
+  ('spo-wimbledon-men', 'stefan-edberg', 'Stefan Edberg', rw_normalise('Stefan Edberg')),
+  ('spo-wimbledon-men', 'stefan-edberg', 'Edberg', rw_normalise('Edberg')),
+  ('spo-wimbledon-men', 'goran-ivanisevic', 'Goran Ivanišević', rw_normalise('Goran Ivanišević')),
+  ('spo-wimbledon-men', 'goran-ivanisevic', 'Ivanisevic', rw_normalise('Ivanisevic')),
+  ('spo-wimbledon-men', 'lleyton-hewitt', 'Lleyton Hewitt', rw_normalise('Lleyton Hewitt')),
+  ('spo-wimbledon-men', 'lleyton-hewitt', 'Hewitt', rw_normalise('Hewitt')),
+  ('spo-wimbledon-men', 'pat-cash', 'Pat Cash', rw_normalise('Pat Cash')),
+  ('spo-wimbledon-men', 'pat-cash', 'Cash', rw_normalise('Cash')),
+  ('spo-wimbledon-men', 'arthur-ashe', 'Arthur Ashe', rw_normalise('Arthur Ashe')),
+  ('spo-wimbledon-men', 'arthur-ashe', 'Ashe', rw_normalise('Ashe')),
+  ('spo-wimbledon-men', 'rod-laver', 'Rod Laver', rw_normalise('Rod Laver')),
+  ('spo-wimbledon-men', 'rod-laver', 'Laver', rw_normalise('Laver')),
+  ('spo-wimbledon-men', 'richard-krajicek', 'Richard Krajicek', rw_normalise('Richard Krajicek')),
+  ('spo-wimbledon-men', 'richard-krajicek', 'Krajicek', rw_normalise('Krajicek')),
+  ('spo-wimbledon-men', 'michael-stich', 'Michael Stich', rw_normalise('Michael Stich')),
+  ('spo-wimbledon-men', 'michael-stich', 'Stich', rw_normalise('Stich')),
+  ('spo-wimbledon-men', 'john-newcombe', 'John Newcombe', rw_normalise('John Newcombe')),
+  ('spo-wimbledon-men', 'john-newcombe', 'Newcombe', rw_normalise('Newcombe')),
+  ('spo-wimbledon-men', 'stan-smith', 'Stan Smith', rw_normalise('Stan Smith')),
+  ('spo-wimbledon-men', 'jan-kodes', 'Jan Kodeš', rw_normalise('Jan Kodeš')),
+  ('spo-wimbledon-men', 'jan-kodes', 'Kodes', rw_normalise('Kodes'))
+  on conflict do nothing;
+insert into rejected_answers (question_id, reject_norm) values ('spo-wimbledon-men', rw_normalise('Tim Henman')), ('spo-wimbledon-men', rw_normalise('Fred Perry')), ('spo-wimbledon-men', rw_normalise('Ivan Lendl')), ('spo-wimbledon-men', rw_normalise('Ken Rosewall')) on conflict do nothing;
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('lit-dickens', 'Name a novel or Christmas book by Charles Dickens', 'Literature', 3, 'Charles Dickens Museum bibliography', null, null, true, null, null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
+insert into valid_answers (question_id, key, canonical, seed_weight) values ('lit-dickens', 'a-christmas-carol', 'A Christmas Carol', 60),
+  ('lit-dickens', 'oliver-twist', 'Oliver Twist', 55),
+  ('lit-dickens', 'great-expectations', 'Great Expectations', 45),
+  ('lit-dickens', 'a-tale-of-two-cities', 'A Tale of Two Cities', 35),
+  ('lit-dickens', 'david-copperfield', 'David Copperfield', 35),
+  ('lit-dickens', 'bleak-house', 'Bleak House', 15),
+  ('lit-dickens', 'hard-times', 'Hard Times', 10),
+  ('lit-dickens', 'nicholas-nickleby', 'Nicholas Nickleby', 10),
+  ('lit-dickens', 'little-dorrit', 'Little Dorrit', 8),
+  ('lit-dickens', 'the-pickwick-papers', 'The Pickwick Papers', 8),
+  ('lit-dickens', 'the-old-curiosity-shop', 'The Old Curiosity Shop', 6),
+  ('lit-dickens', 'our-mutual-friend', 'Our Mutual Friend', 4),
+  ('lit-dickens', 'the-mystery-of-edwin-drood', 'The Mystery of Edwin Drood', 3),
+  ('lit-dickens', 'martin-chuzzlewit', 'Martin Chuzzlewit', 3),
+  ('lit-dickens', 'dombey-and-son', 'Dombey and Son', 3),
+  ('lit-dickens', 'barnaby-rudge', 'Barnaby Rudge', 2),
+  ('lit-dickens', 'the-chimes', 'The Chimes', 0.5),
+  ('lit-dickens', 'the-cricket-on-the-hearth', 'The Cricket on the Hearth', 0.5),
+  ('lit-dickens', 'the-battle-of-life', 'The Battle of Life', 0.2),
+  ('lit-dickens', 'the-haunted-man', 'The Haunted Man', 0.2)
+  on conflict (question_id, key) do update set canonical = excluded.canonical, seed_weight = excluded.seed_weight, active = true;
+insert into answer_aliases (question_id, answer_key, alias, alias_norm) values ('lit-dickens', 'a-christmas-carol', 'A Christmas Carol', rw_normalise('A Christmas Carol')),
+  ('lit-dickens', 'oliver-twist', 'Oliver Twist', rw_normalise('Oliver Twist')),
+  ('lit-dickens', 'great-expectations', 'Great Expectations', rw_normalise('Great Expectations')),
+  ('lit-dickens', 'a-tale-of-two-cities', 'A Tale of Two Cities', rw_normalise('A Tale of Two Cities')),
+  ('lit-dickens', 'david-copperfield', 'David Copperfield', rw_normalise('David Copperfield')),
+  ('lit-dickens', 'bleak-house', 'Bleak House', rw_normalise('Bleak House')),
+  ('lit-dickens', 'hard-times', 'Hard Times', rw_normalise('Hard Times')),
+  ('lit-dickens', 'nicholas-nickleby', 'Nicholas Nickleby', rw_normalise('Nicholas Nickleby')),
+  ('lit-dickens', 'little-dorrit', 'Little Dorrit', rw_normalise('Little Dorrit')),
+  ('lit-dickens', 'the-pickwick-papers', 'The Pickwick Papers', rw_normalise('The Pickwick Papers')),
+  ('lit-dickens', 'the-pickwick-papers', 'The Posthumous Papers of the Pickwick Club', rw_normalise('The Posthumous Papers of the Pickwick Club')),
+  ('lit-dickens', 'the-old-curiosity-shop', 'The Old Curiosity Shop', rw_normalise('The Old Curiosity Shop')),
+  ('lit-dickens', 'our-mutual-friend', 'Our Mutual Friend', rw_normalise('Our Mutual Friend')),
+  ('lit-dickens', 'the-mystery-of-edwin-drood', 'The Mystery of Edwin Drood', rw_normalise('The Mystery of Edwin Drood')),
+  ('lit-dickens', 'the-mystery-of-edwin-drood', 'Edwin Drood', rw_normalise('Edwin Drood')),
+  ('lit-dickens', 'martin-chuzzlewit', 'Martin Chuzzlewit', rw_normalise('Martin Chuzzlewit')),
+  ('lit-dickens', 'dombey-and-son', 'Dombey and Son', rw_normalise('Dombey and Son')),
+  ('lit-dickens', 'barnaby-rudge', 'Barnaby Rudge', rw_normalise('Barnaby Rudge')),
+  ('lit-dickens', 'the-chimes', 'The Chimes', rw_normalise('The Chimes')),
+  ('lit-dickens', 'the-cricket-on-the-hearth', 'The Cricket on the Hearth', rw_normalise('The Cricket on the Hearth')),
+  ('lit-dickens', 'the-battle-of-life', 'The Battle of Life', rw_normalise('The Battle of Life')),
+  ('lit-dickens', 'the-haunted-man', 'The Haunted Man', rw_normalise('The Haunted Man')),
+  ('lit-dickens', 'the-haunted-man', 'The Haunted Man and the Ghosts Bargain', rw_normalise('The Haunted Man and the Ghosts Bargain'))
+  on conflict do nothing;
+insert into rejected_answers (question_id, reject_norm) values ('lit-dickens', rw_normalise('Sketches by Boz')), ('lit-dickens', rw_normalise('Pride and Prejudice')), ('lit-dickens', rw_normalise('Jane Eyre')) on conflict do nothing;
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('spo-wc-hosts', 'Name a country that has hosted (or co-hosted) the men’s FIFA World Cup, up to and including 2026', 'Sport', 3, 'FIFA World Cup archive', null, null, true, null, null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
+insert into valid_answers (question_id, key, canonical, seed_weight) values ('spo-wc-hosts', 'brazil', 'Brazil', 50),
+  ('spo-wc-hosts', 'england', 'England', 45),
+  ('spo-wc-hosts', 'germany', 'Germany', 45),
+  ('spo-wc-hosts', 'france', 'France', 35),
+  ('spo-wc-hosts', 'italy', 'Italy', 35),
+  ('spo-wc-hosts', 'qatar', 'Qatar', 30),
+  ('spo-wc-hosts', 'russia', 'Russia', 25),
+  ('spo-wc-hosts', 'usa', 'USA', 30),
+  ('spo-wc-hosts', 'south-africa', 'South Africa', 20),
+  ('spo-wc-hosts', 'spain', 'Spain', 20),
+  ('spo-wc-hosts', 'mexico', 'Mexico', 15),
+  ('spo-wc-hosts', 'argentina', 'Argentina', 15),
+  ('spo-wc-hosts', 'japan', 'Japan', 12),
+  ('spo-wc-hosts', 'south-korea', 'South Korea', 12),
+  ('spo-wc-hosts', 'uruguay', 'Uruguay', 8),
+  ('spo-wc-hosts', 'canada', 'Canada', 8),
+  ('spo-wc-hosts', 'sweden', 'Sweden', 5),
+  ('spo-wc-hosts', 'switzerland', 'Switzerland', 4),
+  ('spo-wc-hosts', 'chile', 'Chile', 3)
+  on conflict (question_id, key) do update set canonical = excluded.canonical, seed_weight = excluded.seed_weight, active = true;
+insert into answer_aliases (question_id, answer_key, alias, alias_norm) values ('spo-wc-hosts', 'brazil', 'Brazil', rw_normalise('Brazil')),
+  ('spo-wc-hosts', 'england', 'England', rw_normalise('England')),
+  ('spo-wc-hosts', 'germany', 'Germany', rw_normalise('Germany')),
+  ('spo-wc-hosts', 'germany', 'West Germany', rw_normalise('West Germany')),
+  ('spo-wc-hosts', 'france', 'France', rw_normalise('France')),
+  ('spo-wc-hosts', 'italy', 'Italy', rw_normalise('Italy')),
+  ('spo-wc-hosts', 'qatar', 'Qatar', rw_normalise('Qatar')),
+  ('spo-wc-hosts', 'russia', 'Russia', rw_normalise('Russia')),
+  ('spo-wc-hosts', 'usa', 'USA', rw_normalise('USA')),
+  ('spo-wc-hosts', 'usa', 'United States', rw_normalise('United States')),
+  ('spo-wc-hosts', 'usa', 'America', rw_normalise('America')),
+  ('spo-wc-hosts', 'south-africa', 'South Africa', rw_normalise('South Africa')),
+  ('spo-wc-hosts', 'spain', 'Spain', rw_normalise('Spain')),
+  ('spo-wc-hosts', 'mexico', 'Mexico', rw_normalise('Mexico')),
+  ('spo-wc-hosts', 'argentina', 'Argentina', rw_normalise('Argentina')),
+  ('spo-wc-hosts', 'japan', 'Japan', rw_normalise('Japan')),
+  ('spo-wc-hosts', 'south-korea', 'South Korea', rw_normalise('South Korea')),
+  ('spo-wc-hosts', 'south-korea', 'Korea', rw_normalise('Korea')),
+  ('spo-wc-hosts', 'uruguay', 'Uruguay', rw_normalise('Uruguay')),
+  ('spo-wc-hosts', 'canada', 'Canada', rw_normalise('Canada')),
+  ('spo-wc-hosts', 'sweden', 'Sweden', rw_normalise('Sweden')),
+  ('spo-wc-hosts', 'switzerland', 'Switzerland', rw_normalise('Switzerland')),
+  ('spo-wc-hosts', 'chile', 'Chile', rw_normalise('Chile'))
+  on conflict do nothing;
+insert into rejected_answers (question_id, reject_norm) values ('spo-wc-hosts', rw_normalise('Morocco')), ('spo-wc-hosts', rw_normalise('Portugal')), ('spo-wc-hosts', rw_normalise('Saudi Arabia')), ('spo-wc-hosts', rw_normalise('United Kingdom')) on conflict do nothing;
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('his-us-presidents-20c', 'Name a US President who held office at some point in the 20th century (1901–2000)', 'History', 3, 'whitehouse.gov presidents', null, null, true, null, 'us-presidents')
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
+insert into valid_answers (question_id, key, canonical, seed_weight) values ('his-us-presidents-20c', 'john-f-kennedy', 'John F. Kennedy', 60),
+  ('his-us-presidents-20c', 'ronald-reagan', 'Ronald Reagan', 45),
+  ('his-us-presidents-20c', 'bill-clinton', 'Bill Clinton', 40),
+  ('his-us-presidents-20c', 'richard-nixon', 'Richard Nixon', 35),
+  ('his-us-presidents-20c', 'franklin-d-roosevelt', 'Franklin D. Roosevelt', 30),
+  ('his-us-presidents-20c', 'theodore-roosevelt', 'Theodore Roosevelt', 15),
+  ('his-us-presidents-20c', 'jimmy-carter', 'Jimmy Carter', 20),
+  ('his-us-presidents-20c', 'dwight-d-eisenhower', 'Dwight D. Eisenhower', 18),
+  ('his-us-presidents-20c', 'george-h-w-bush', 'George H. W. Bush', 15),
+  ('his-us-presidents-20c', 'harry-s-truman', 'Harry S. Truman', 12),
+  ('his-us-presidents-20c', 'lyndon-b-johnson', 'Lyndon B. Johnson', 12),
+  ('his-us-presidents-20c', 'gerald-ford', 'Gerald Ford', 10),
+  ('his-us-presidents-20c', 'woodrow-wilson', 'Woodrow Wilson', 10),
+  ('his-us-presidents-20c', 'herbert-hoover', 'Herbert Hoover', 6),
+  ('his-us-presidents-20c', 'calvin-coolidge', 'Calvin Coolidge', 4),
+  ('his-us-presidents-20c', 'warren-g-harding', 'Warren G. Harding', 3),
+  ('his-us-presidents-20c', 'william-howard-taft', 'William Howard Taft', 3),
+  ('his-us-presidents-20c', 'william-mckinley', 'William McKinley', 2)
+  on conflict (question_id, key) do update set canonical = excluded.canonical, seed_weight = excluded.seed_weight, active = true;
+insert into answer_aliases (question_id, answer_key, alias, alias_norm) values ('his-us-presidents-20c', 'john-f-kennedy', 'John F. Kennedy', rw_normalise('John F. Kennedy')),
+  ('his-us-presidents-20c', 'john-f-kennedy', 'JFK', rw_normalise('JFK')),
+  ('his-us-presidents-20c', 'john-f-kennedy', 'John Kennedy', rw_normalise('John Kennedy')),
+  ('his-us-presidents-20c', 'john-f-kennedy', 'Kennedy', rw_normalise('Kennedy')),
+  ('his-us-presidents-20c', 'ronald-reagan', 'Ronald Reagan', rw_normalise('Ronald Reagan')),
+  ('his-us-presidents-20c', 'ronald-reagan', 'Reagan', rw_normalise('Reagan')),
+  ('his-us-presidents-20c', 'bill-clinton', 'Bill Clinton', rw_normalise('Bill Clinton')),
+  ('his-us-presidents-20c', 'bill-clinton', 'Clinton', rw_normalise('Clinton')),
+  ('his-us-presidents-20c', 'richard-nixon', 'Richard Nixon', rw_normalise('Richard Nixon')),
+  ('his-us-presidents-20c', 'richard-nixon', 'Nixon', rw_normalise('Nixon')),
+  ('his-us-presidents-20c', 'franklin-d-roosevelt', 'Franklin D. Roosevelt', rw_normalise('Franklin D. Roosevelt')),
+  ('his-us-presidents-20c', 'franklin-d-roosevelt', 'FDR', rw_normalise('FDR')),
+  ('his-us-presidents-20c', 'franklin-d-roosevelt', 'Franklin Roosevelt', rw_normalise('Franklin Roosevelt')),
+  ('his-us-presidents-20c', 'theodore-roosevelt', 'Theodore Roosevelt', rw_normalise('Theodore Roosevelt')),
+  ('his-us-presidents-20c', 'theodore-roosevelt', 'Teddy Roosevelt', rw_normalise('Teddy Roosevelt')),
+  ('his-us-presidents-20c', 'jimmy-carter', 'Jimmy Carter', rw_normalise('Jimmy Carter')),
+  ('his-us-presidents-20c', 'jimmy-carter', 'Carter', rw_normalise('Carter')),
+  ('his-us-presidents-20c', 'dwight-d-eisenhower', 'Dwight D. Eisenhower', rw_normalise('Dwight D. Eisenhower')),
+  ('his-us-presidents-20c', 'dwight-d-eisenhower', 'Eisenhower', rw_normalise('Eisenhower')),
+  ('his-us-presidents-20c', 'dwight-d-eisenhower', 'Ike', rw_normalise('Ike')),
+  ('his-us-presidents-20c', 'george-h-w-bush', 'George H. W. Bush', rw_normalise('George H. W. Bush')),
+  ('his-us-presidents-20c', 'george-h-w-bush', 'George Bush', rw_normalise('George Bush')),
+  ('his-us-presidents-20c', 'george-h-w-bush', 'Bush Senior', rw_normalise('Bush Senior')),
+  ('his-us-presidents-20c', 'harry-s-truman', 'Harry S. Truman', rw_normalise('Harry S. Truman')),
+  ('his-us-presidents-20c', 'harry-s-truman', 'Truman', rw_normalise('Truman')),
+  ('his-us-presidents-20c', 'harry-s-truman', 'Harry Truman', rw_normalise('Harry Truman')),
+  ('his-us-presidents-20c', 'lyndon-b-johnson', 'Lyndon B. Johnson', rw_normalise('Lyndon B. Johnson')),
+  ('his-us-presidents-20c', 'lyndon-b-johnson', 'LBJ', rw_normalise('LBJ')),
+  ('his-us-presidents-20c', 'lyndon-b-johnson', 'Lyndon Johnson', rw_normalise('Lyndon Johnson')),
+  ('his-us-presidents-20c', 'gerald-ford', 'Gerald Ford', rw_normalise('Gerald Ford')),
+  ('his-us-presidents-20c', 'gerald-ford', 'Ford', rw_normalise('Ford')),
+  ('his-us-presidents-20c', 'woodrow-wilson', 'Woodrow Wilson', rw_normalise('Woodrow Wilson')),
+  ('his-us-presidents-20c', 'woodrow-wilson', 'Wilson', rw_normalise('Wilson')),
+  ('his-us-presidents-20c', 'herbert-hoover', 'Herbert Hoover', rw_normalise('Herbert Hoover')),
+  ('his-us-presidents-20c', 'herbert-hoover', 'Hoover', rw_normalise('Hoover')),
+  ('his-us-presidents-20c', 'calvin-coolidge', 'Calvin Coolidge', rw_normalise('Calvin Coolidge')),
+  ('his-us-presidents-20c', 'calvin-coolidge', 'Coolidge', rw_normalise('Coolidge')),
+  ('his-us-presidents-20c', 'warren-g-harding', 'Warren G. Harding', rw_normalise('Warren G. Harding')),
+  ('his-us-presidents-20c', 'warren-g-harding', 'Harding', rw_normalise('Harding')),
+  ('his-us-presidents-20c', 'william-howard-taft', 'William Howard Taft', rw_normalise('William Howard Taft')),
+  ('his-us-presidents-20c', 'william-howard-taft', 'Taft', rw_normalise('Taft')),
+  ('his-us-presidents-20c', 'william-mckinley', 'William McKinley', rw_normalise('William McKinley')),
+  ('his-us-presidents-20c', 'william-mckinley', 'McKinley', rw_normalise('McKinley'))
+  on conflict do nothing;
+insert into rejected_answers (question_id, reject_norm) values ('his-us-presidents-20c', rw_normalise('George W. Bush')), ('his-us-presidents-20c', rw_normalise('Barack Obama')), ('his-us-presidents-20c', rw_normalise('Abraham Lincoln')), ('his-us-presidents-20c', rw_normalise('Donald Trump')) on conflict do nothing;
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('geo-equator', 'Name a country that the Equator passes through (land or territorial waters)', 'Geography', 3, 'National Geographic / CIA World Factbook', null, null, true, null, null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
+insert into valid_answers (question_id, key, canonical, seed_weight) values ('geo-equator', 'ecuador', 'Ecuador', 70),
+  ('geo-equator', 'brazil', 'Brazil', 60),
+  ('geo-equator', 'kenya', 'Kenya', 30),
+  ('geo-equator', 'colombia', 'Colombia', 25),
+  ('geo-equator', 'indonesia', 'Indonesia', 30),
+  ('geo-equator', 'uganda', 'Uganda', 15),
+  ('geo-equator', 'democratic-republic-of-the-congo', 'Democratic Republic of the Congo', 12),
+  ('geo-equator', 'gabon', 'Gabon', 8),
+  ('geo-equator', 'somalia', 'Somalia', 8),
+  ('geo-equator', 'republic-of-the-congo', 'Republic of the Congo', 6),
+  ('geo-equator', 'maldives', 'Maldives', 8),
+  ('geo-equator', 'kiribati', 'Kiribati', 4),
+  ('geo-equator', 'sao-tome-and-principe', 'Sao Tome and Principe', 4)
+  on conflict (question_id, key) do update set canonical = excluded.canonical, seed_weight = excluded.seed_weight, active = true;
+insert into answer_aliases (question_id, answer_key, alias, alias_norm) values ('geo-equator', 'ecuador', 'Ecuador', rw_normalise('Ecuador')),
+  ('geo-equator', 'brazil', 'Brazil', rw_normalise('Brazil')),
+  ('geo-equator', 'kenya', 'Kenya', rw_normalise('Kenya')),
+  ('geo-equator', 'colombia', 'Colombia', rw_normalise('Colombia')),
+  ('geo-equator', 'indonesia', 'Indonesia', rw_normalise('Indonesia')),
+  ('geo-equator', 'uganda', 'Uganda', rw_normalise('Uganda')),
+  ('geo-equator', 'democratic-republic-of-the-congo', 'Democratic Republic of the Congo', rw_normalise('Democratic Republic of the Congo')),
+  ('geo-equator', 'democratic-republic-of-the-congo', 'DR Congo', rw_normalise('DR Congo')),
+  ('geo-equator', 'democratic-republic-of-the-congo', 'DRC', rw_normalise('DRC')),
+  ('geo-equator', 'democratic-republic-of-the-congo', 'Congo-Kinshasa', rw_normalise('Congo-Kinshasa')),
+  ('geo-equator', 'gabon', 'Gabon', rw_normalise('Gabon')),
+  ('geo-equator', 'somalia', 'Somalia', rw_normalise('Somalia')),
+  ('geo-equator', 'republic-of-the-congo', 'Republic of the Congo', rw_normalise('Republic of the Congo')),
+  ('geo-equator', 'republic-of-the-congo', 'Congo-Brazzaville', rw_normalise('Congo-Brazzaville')),
+  ('geo-equator', 'maldives', 'Maldives', rw_normalise('Maldives')),
+  ('geo-equator', 'kiribati', 'Kiribati', rw_normalise('Kiribati')),
+  ('geo-equator', 'sao-tome-and-principe', 'Sao Tome and Principe', rw_normalise('Sao Tome and Principe')),
+  ('geo-equator', 'sao-tome-and-principe', 'Sao Tome', rw_normalise('Sao Tome'))
+  on conflict do nothing;
+insert into rejected_answers (question_id, reject_norm) values ('geo-equator', rw_normalise('Peru')), ('geo-equator', rw_normalise('Tanzania')), ('geo-equator', rw_normalise('Singapore')), ('geo-equator', rw_normalise('Malaysia')), ('geo-equator', rw_normalise('Nigeria')), ('geo-equator', rw_normalise('Venezuela')) on conflict do nothing;
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('spo-f1-champions', 'Name a Formula One World Drivers’ Champion (1950–2025)', 'Sport', 3, 'FIA Formula One World Championship results', null, null, true, null, null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
+insert into valid_answers (question_id, key, canonical, seed_weight) values ('spo-f1-champions', 'lewis-hamilton', 'Lewis Hamilton', 70),
+  ('spo-f1-champions', 'michael-schumacher', 'Michael Schumacher', 55),
+  ('spo-f1-champions', 'ayrton-senna', 'Ayrton Senna', 40),
+  ('spo-f1-champions', 'max-verstappen', 'Max Verstappen', 40),
+  ('spo-f1-champions', 'sebastian-vettel', 'Sebastian Vettel', 25),
+  ('spo-f1-champions', 'alain-prost', 'Alain Prost', 20),
+  ('spo-f1-champions', 'nigel-mansell', 'Nigel Mansell', 20),
+  ('spo-f1-champions', 'fernando-alonso', 'Fernando Alonso', 15),
+  ('spo-f1-champions', 'damon-hill', 'Damon Hill', 15),
+  ('spo-f1-champions', 'jenson-button', 'Jenson Button', 15),
+  ('spo-f1-champions', 'niki-lauda', 'Niki Lauda', 15),
+  ('spo-f1-champions', 'james-hunt', 'James Hunt', 12),
+  ('spo-f1-champions', 'jackie-stewart', 'Jackie Stewart', 10),
+  ('spo-f1-champions', 'kimi-raikkonen', 'Kimi Räikkönen', 8),
+  ('spo-f1-champions', 'lando-norris', 'Lando Norris', 10),
+  ('spo-f1-champions', 'mika-hakkinen', 'Mika Häkkinen', 8),
+  ('spo-f1-champions', 'nico-rosberg', 'Nico Rosberg', 8),
+  ('spo-f1-champions', 'juan-manuel-fangio', 'Juan Manuel Fangio', 6),
+  ('spo-f1-champions', 'graham-hill', 'Graham Hill', 6),
+  ('spo-f1-champions', 'jim-clark', 'Jim Clark', 5),
+  ('spo-f1-champions', 'nelson-piquet', 'Nelson Piquet', 4),
+  ('spo-f1-champions', 'jacques-villeneuve', 'Jacques Villeneuve', 4),
+  ('spo-f1-champions', 'emerson-fittipaldi', 'Emerson Fittipaldi', 3),
+  ('spo-f1-champions', 'john-surtees', 'John Surtees', 3),
+  ('spo-f1-champions', 'jack-brabham', 'Jack Brabham', 3),
+  ('spo-f1-champions', 'mario-andretti', 'Mario Andretti', 3),
+  ('spo-f1-champions', 'keke-rosberg', 'Keke Rosberg', 2),
+  ('spo-f1-champions', 'alberto-ascari', 'Alberto Ascari', 2),
+  ('spo-f1-champions', 'jochen-rindt', 'Jochen Rindt', 1),
+  ('spo-f1-champions', 'denny-hulme', 'Denny Hulme', 1),
+  ('spo-f1-champions', 'mike-hawthorn', 'Mike Hawthorn', 1),
+  ('spo-f1-champions', 'phil-hill', 'Phil Hill', 1),
+  ('spo-f1-champions', 'jody-scheckter', 'Jody Scheckter', 1),
+  ('spo-f1-champions', 'alan-jones', 'Alan Jones', 1),
+  ('spo-f1-champions', 'giuseppe-farina', 'Giuseppe Farina', 0.5)
+  on conflict (question_id, key) do update set canonical = excluded.canonical, seed_weight = excluded.seed_weight, active = true;
+insert into answer_aliases (question_id, answer_key, alias, alias_norm) values ('spo-f1-champions', 'lewis-hamilton', 'Lewis Hamilton', rw_normalise('Lewis Hamilton')),
+  ('spo-f1-champions', 'lewis-hamilton', 'Hamilton', rw_normalise('Hamilton')),
+  ('spo-f1-champions', 'michael-schumacher', 'Michael Schumacher', rw_normalise('Michael Schumacher')),
+  ('spo-f1-champions', 'michael-schumacher', 'Schumacher', rw_normalise('Schumacher')),
+  ('spo-f1-champions', 'ayrton-senna', 'Ayrton Senna', rw_normalise('Ayrton Senna')),
+  ('spo-f1-champions', 'ayrton-senna', 'Senna', rw_normalise('Senna')),
+  ('spo-f1-champions', 'max-verstappen', 'Max Verstappen', rw_normalise('Max Verstappen')),
+  ('spo-f1-champions', 'max-verstappen', 'Verstappen', rw_normalise('Verstappen')),
+  ('spo-f1-champions', 'sebastian-vettel', 'Sebastian Vettel', rw_normalise('Sebastian Vettel')),
+  ('spo-f1-champions', 'sebastian-vettel', 'Vettel', rw_normalise('Vettel')),
+  ('spo-f1-champions', 'alain-prost', 'Alain Prost', rw_normalise('Alain Prost')),
+  ('spo-f1-champions', 'alain-prost', 'Prost', rw_normalise('Prost')),
+  ('spo-f1-champions', 'nigel-mansell', 'Nigel Mansell', rw_normalise('Nigel Mansell')),
+  ('spo-f1-champions', 'nigel-mansell', 'Mansell', rw_normalise('Mansell')),
+  ('spo-f1-champions', 'fernando-alonso', 'Fernando Alonso', rw_normalise('Fernando Alonso')),
+  ('spo-f1-champions', 'fernando-alonso', 'Alonso', rw_normalise('Alonso')),
+  ('spo-f1-champions', 'damon-hill', 'Damon Hill', rw_normalise('Damon Hill')),
+  ('spo-f1-champions', 'damon-hill', 'Hill', rw_normalise('Hill')),
+  ('spo-f1-champions', 'jenson-button', 'Jenson Button', rw_normalise('Jenson Button')),
+  ('spo-f1-champions', 'jenson-button', 'Button', rw_normalise('Button')),
+  ('spo-f1-champions', 'niki-lauda', 'Niki Lauda', rw_normalise('Niki Lauda')),
+  ('spo-f1-champions', 'niki-lauda', 'Lauda', rw_normalise('Lauda')),
+  ('spo-f1-champions', 'james-hunt', 'James Hunt', rw_normalise('James Hunt')),
+  ('spo-f1-champions', 'james-hunt', 'Hunt', rw_normalise('Hunt')),
+  ('spo-f1-champions', 'jackie-stewart', 'Jackie Stewart', rw_normalise('Jackie Stewart')),
+  ('spo-f1-champions', 'jackie-stewart', 'Stewart', rw_normalise('Stewart')),
+  ('spo-f1-champions', 'kimi-raikkonen', 'Kimi Räikkönen', rw_normalise('Kimi Räikkönen')),
+  ('spo-f1-champions', 'kimi-raikkonen', 'Raikkonen', rw_normalise('Raikkonen')),
+  ('spo-f1-champions', 'lando-norris', 'Lando Norris', rw_normalise('Lando Norris')),
+  ('spo-f1-champions', 'lando-norris', 'Norris', rw_normalise('Norris')),
+  ('spo-f1-champions', 'mika-hakkinen', 'Mika Häkkinen', rw_normalise('Mika Häkkinen')),
+  ('spo-f1-champions', 'mika-hakkinen', 'Hakkinen', rw_normalise('Hakkinen')),
+  ('spo-f1-champions', 'nico-rosberg', 'Nico Rosberg', rw_normalise('Nico Rosberg')),
+  ('spo-f1-champions', 'nico-rosberg', 'Rosberg', rw_normalise('Rosberg')),
+  ('spo-f1-champions', 'juan-manuel-fangio', 'Juan Manuel Fangio', rw_normalise('Juan Manuel Fangio')),
+  ('spo-f1-champions', 'juan-manuel-fangio', 'Fangio', rw_normalise('Fangio')),
+  ('spo-f1-champions', 'graham-hill', 'Graham Hill', rw_normalise('Graham Hill')),
+  ('spo-f1-champions', 'graham-hill', 'Hill', rw_normalise('Hill')),
+  ('spo-f1-champions', 'jim-clark', 'Jim Clark', rw_normalise('Jim Clark')),
+  ('spo-f1-champions', 'jim-clark', 'Clark', rw_normalise('Clark')),
+  ('spo-f1-champions', 'nelson-piquet', 'Nelson Piquet', rw_normalise('Nelson Piquet')),
+  ('spo-f1-champions', 'nelson-piquet', 'Piquet', rw_normalise('Piquet')),
+  ('spo-f1-champions', 'jacques-villeneuve', 'Jacques Villeneuve', rw_normalise('Jacques Villeneuve')),
+  ('spo-f1-champions', 'jacques-villeneuve', 'Villeneuve', rw_normalise('Villeneuve')),
+  ('spo-f1-champions', 'emerson-fittipaldi', 'Emerson Fittipaldi', rw_normalise('Emerson Fittipaldi')),
+  ('spo-f1-champions', 'emerson-fittipaldi', 'Fittipaldi', rw_normalise('Fittipaldi')),
+  ('spo-f1-champions', 'john-surtees', 'John Surtees', rw_normalise('John Surtees')),
+  ('spo-f1-champions', 'john-surtees', 'Surtees', rw_normalise('Surtees')),
+  ('spo-f1-champions', 'jack-brabham', 'Jack Brabham', rw_normalise('Jack Brabham')),
+  ('spo-f1-champions', 'jack-brabham', 'Brabham', rw_normalise('Brabham')),
+  ('spo-f1-champions', 'mario-andretti', 'Mario Andretti', rw_normalise('Mario Andretti')),
+  ('spo-f1-champions', 'mario-andretti', 'Andretti', rw_normalise('Andretti')),
+  ('spo-f1-champions', 'keke-rosberg', 'Keke Rosberg', rw_normalise('Keke Rosberg')),
+  ('spo-f1-champions', 'keke-rosberg', 'Rosberg', rw_normalise('Rosberg')),
+  ('spo-f1-champions', 'alberto-ascari', 'Alberto Ascari', rw_normalise('Alberto Ascari')),
+  ('spo-f1-champions', 'alberto-ascari', 'Ascari', rw_normalise('Ascari')),
+  ('spo-f1-champions', 'jochen-rindt', 'Jochen Rindt', rw_normalise('Jochen Rindt')),
+  ('spo-f1-champions', 'jochen-rindt', 'Rindt', rw_normalise('Rindt')),
+  ('spo-f1-champions', 'denny-hulme', 'Denny Hulme', rw_normalise('Denny Hulme')),
+  ('spo-f1-champions', 'denny-hulme', 'Hulme', rw_normalise('Hulme')),
+  ('spo-f1-champions', 'mike-hawthorn', 'Mike Hawthorn', rw_normalise('Mike Hawthorn')),
+  ('spo-f1-champions', 'mike-hawthorn', 'Hawthorn', rw_normalise('Hawthorn')),
+  ('spo-f1-champions', 'phil-hill', 'Phil Hill', rw_normalise('Phil Hill')),
+  ('spo-f1-champions', 'phil-hill', 'Hill', rw_normalise('Hill')),
+  ('spo-f1-champions', 'jody-scheckter', 'Jody Scheckter', rw_normalise('Jody Scheckter')),
+  ('spo-f1-champions', 'jody-scheckter', 'Scheckter', rw_normalise('Scheckter')),
+  ('spo-f1-champions', 'alan-jones', 'Alan Jones', rw_normalise('Alan Jones')),
+  ('spo-f1-champions', 'giuseppe-farina', 'Giuseppe Farina', rw_normalise('Giuseppe Farina')),
+  ('spo-f1-champions', 'giuseppe-farina', 'Nino Farina', rw_normalise('Nino Farina')),
+  ('spo-f1-champions', 'giuseppe-farina', 'Farina', rw_normalise('Farina'))
+  on conflict do nothing;
+insert into rejected_answers (question_id, reject_norm) values ('spo-f1-champions', rw_normalise('Stirling Moss')), ('spo-f1-champions', rw_normalise('Gilles Villeneuve')), ('spo-f1-champions', rw_normalise('David Coulthard')), ('spo-f1-champions', rw_normalise('Charles Leclerc')), ('spo-f1-champions', rw_normalise('Oscar Piastri')), ('spo-f1-champions', rw_normalise('Mark Webber')) on conflict do nothing;
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('spo-ucl-two-clubs', 'Name a footballer who won the European Cup / Champions League with two or more different clubs (finals up to 2025)', 'Sport', 4, 'UEFA European Cup / Champions League final squads (squad members credited as winners)', null, null, true, null, null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
+insert into valid_answers (question_id, key, canonical, seed_weight) values ('spo-ucl-two-clubs', 'cristiano-ronaldo', 'Cristiano Ronaldo', 70),
+  ('spo-ucl-two-clubs', 'samuel-etoo', 'Samuel Eto’o', 30),
+  ('spo-ucl-two-clubs', 'clarence-seedorf', 'Clarence Seedorf', 30),
+  ('spo-ucl-two-clubs', 'toni-kroos', 'Toni Kroos', 25),
+  ('spo-ucl-two-clubs', 'xabi-alonso', 'Xabi Alonso', 20),
+  ('spo-ucl-two-clubs', 'gerard-pique', 'Gerard Piqué', 15),
+  ('spo-ucl-two-clubs', 'marcel-desailly', 'Marcel Desailly', 12),
+  ('spo-ucl-two-clubs', 'didier-deschamps', 'Didier Deschamps', 10),
+  ('spo-ucl-two-clubs', 'edwin-van-der-sar', 'Edwin van der Sar', 10),
+  ('spo-ucl-two-clubs', 'deco', 'Deco', 8),
+  ('spo-ucl-two-clubs', 'david-alaba', 'David Alaba', 10),
+  ('spo-ucl-two-clubs', 'antonio-rudiger', 'Antonio Rüdiger', 8),
+  ('spo-ucl-two-clubs', 'mateo-kovacic', 'Mateo Kovačić', 6),
+  ('spo-ucl-two-clubs', 'owen-hargreaves', 'Owen Hargreaves', 6),
+  ('spo-ucl-two-clubs', 'thiago-alcantara', 'Thiago Alcântara', 5),
+  ('spo-ucl-two-clubs', 'frank-rijkaard', 'Frank Rijkaard', 5),
+  ('spo-ucl-two-clubs', 'xherdan-shaqiri', 'Xherdan Shaqiri', 5),
+  ('spo-ucl-two-clubs', 'achraf-hakimi', 'Achraf Hakimi', 4),
+  ('spo-ucl-two-clubs', 'ronald-koeman', 'Ronald Koeman', 4),
+  ('spo-ucl-two-clubs', 'paulo-sousa', 'Paulo Sousa', 3),
+  ('spo-ucl-two-clubs', 'thiago-motta', 'Thiago Motta', 3),
+  ('spo-ucl-two-clubs', 'kepa-arrizabalaga', 'Kepa Arrizabalaga', 3),
+  ('spo-ucl-two-clubs', 'lucas-hernandez', 'Lucas Hernández', 3),
+  ('spo-ucl-two-clubs', 'christian-panucci', 'Christian Panucci', 2),
+  ('spo-ucl-two-clubs', 'jose-bosingwa', 'José Bosingwa', 1),
+  ('spo-ucl-two-clubs', 'paulo-ferreira', 'Paulo Ferreira', 1),
+  ('spo-ucl-two-clubs', 'dejan-savicevic', 'Dejan Savićević', 1),
+  ('spo-ucl-two-clubs', 'vladimir-jugovic', 'Vladimir Jugović', 0.6),
+  ('spo-ucl-two-clubs', 'miodrag-belodedici', 'Miodrag Belodedici', 0.4),
+  ('spo-ucl-two-clubs', 'jimmy-rimmer', 'Jimmy Rimmer', 0.4),
+  ('spo-ucl-two-clubs', 'saul-malatrasi', 'Saul Malatrasi', 0.2)
+  on conflict (question_id, key) do update set canonical = excluded.canonical, seed_weight = excluded.seed_weight, active = true;
+insert into answer_aliases (question_id, answer_key, alias, alias_norm) values ('spo-ucl-two-clubs', 'cristiano-ronaldo', 'Cristiano Ronaldo', rw_normalise('Cristiano Ronaldo')),
+  ('spo-ucl-two-clubs', 'cristiano-ronaldo', 'Ronaldo', rw_normalise('Ronaldo')),
+  ('spo-ucl-two-clubs', 'cristiano-ronaldo', 'CR7', rw_normalise('CR7')),
+  ('spo-ucl-two-clubs', 'samuel-etoo', 'Samuel Eto’o', rw_normalise('Samuel Eto’o')),
+  ('spo-ucl-two-clubs', 'samuel-etoo', 'Etoo', rw_normalise('Etoo')),
+  ('spo-ucl-two-clubs', 'samuel-etoo', 'Eto’o', rw_normalise('Eto’o')),
+  ('spo-ucl-two-clubs', 'clarence-seedorf', 'Clarence Seedorf', rw_normalise('Clarence Seedorf')),
+  ('spo-ucl-two-clubs', 'clarence-seedorf', 'Seedorf', rw_normalise('Seedorf')),
+  ('spo-ucl-two-clubs', 'toni-kroos', 'Toni Kroos', rw_normalise('Toni Kroos')),
+  ('spo-ucl-two-clubs', 'toni-kroos', 'Kroos', rw_normalise('Kroos')),
+  ('spo-ucl-two-clubs', 'xabi-alonso', 'Xabi Alonso', rw_normalise('Xabi Alonso')),
+  ('spo-ucl-two-clubs', 'xabi-alonso', 'Alonso', rw_normalise('Alonso')),
+  ('spo-ucl-two-clubs', 'gerard-pique', 'Gerard Piqué', rw_normalise('Gerard Piqué')),
+  ('spo-ucl-two-clubs', 'gerard-pique', 'Pique', rw_normalise('Pique')),
+  ('spo-ucl-two-clubs', 'marcel-desailly', 'Marcel Desailly', rw_normalise('Marcel Desailly')),
+  ('spo-ucl-two-clubs', 'marcel-desailly', 'Desailly', rw_normalise('Desailly')),
+  ('spo-ucl-two-clubs', 'didier-deschamps', 'Didier Deschamps', rw_normalise('Didier Deschamps')),
+  ('spo-ucl-two-clubs', 'didier-deschamps', 'Deschamps', rw_normalise('Deschamps')),
+  ('spo-ucl-two-clubs', 'edwin-van-der-sar', 'Edwin van der Sar', rw_normalise('Edwin van der Sar')),
+  ('spo-ucl-two-clubs', 'edwin-van-der-sar', 'Van der Sar', rw_normalise('Van der Sar')),
+  ('spo-ucl-two-clubs', 'deco', 'Deco', rw_normalise('Deco')),
+  ('spo-ucl-two-clubs', 'david-alaba', 'David Alaba', rw_normalise('David Alaba')),
+  ('spo-ucl-two-clubs', 'david-alaba', 'Alaba', rw_normalise('Alaba')),
+  ('spo-ucl-two-clubs', 'antonio-rudiger', 'Antonio Rüdiger', rw_normalise('Antonio Rüdiger')),
+  ('spo-ucl-two-clubs', 'antonio-rudiger', 'Rudiger', rw_normalise('Rudiger')),
+  ('spo-ucl-two-clubs', 'mateo-kovacic', 'Mateo Kovačić', rw_normalise('Mateo Kovačić')),
+  ('spo-ucl-two-clubs', 'mateo-kovacic', 'Kovacic', rw_normalise('Kovacic')),
+  ('spo-ucl-two-clubs', 'owen-hargreaves', 'Owen Hargreaves', rw_normalise('Owen Hargreaves')),
+  ('spo-ucl-two-clubs', 'owen-hargreaves', 'Hargreaves', rw_normalise('Hargreaves')),
+  ('spo-ucl-two-clubs', 'thiago-alcantara', 'Thiago Alcântara', rw_normalise('Thiago Alcântara')),
+  ('spo-ucl-two-clubs', 'thiago-alcantara', 'Thiago', rw_normalise('Thiago')),
+  ('spo-ucl-two-clubs', 'frank-rijkaard', 'Frank Rijkaard', rw_normalise('Frank Rijkaard')),
+  ('spo-ucl-two-clubs', 'frank-rijkaard', 'Rijkaard', rw_normalise('Rijkaard')),
+  ('spo-ucl-two-clubs', 'xherdan-shaqiri', 'Xherdan Shaqiri', rw_normalise('Xherdan Shaqiri')),
+  ('spo-ucl-two-clubs', 'xherdan-shaqiri', 'Shaqiri', rw_normalise('Shaqiri')),
+  ('spo-ucl-two-clubs', 'achraf-hakimi', 'Achraf Hakimi', rw_normalise('Achraf Hakimi')),
+  ('spo-ucl-two-clubs', 'achraf-hakimi', 'Hakimi', rw_normalise('Hakimi')),
+  ('spo-ucl-two-clubs', 'ronald-koeman', 'Ronald Koeman', rw_normalise('Ronald Koeman')),
+  ('spo-ucl-two-clubs', 'ronald-koeman', 'Koeman', rw_normalise('Koeman')),
+  ('spo-ucl-two-clubs', 'paulo-sousa', 'Paulo Sousa', rw_normalise('Paulo Sousa')),
+  ('spo-ucl-two-clubs', 'thiago-motta', 'Thiago Motta', rw_normalise('Thiago Motta')),
+  ('spo-ucl-two-clubs', 'thiago-motta', 'Motta', rw_normalise('Motta')),
+  ('spo-ucl-two-clubs', 'kepa-arrizabalaga', 'Kepa Arrizabalaga', rw_normalise('Kepa Arrizabalaga')),
+  ('spo-ucl-two-clubs', 'kepa-arrizabalaga', 'Kepa', rw_normalise('Kepa')),
+  ('spo-ucl-two-clubs', 'lucas-hernandez', 'Lucas Hernández', rw_normalise('Lucas Hernández')),
+  ('spo-ucl-two-clubs', 'christian-panucci', 'Christian Panucci', rw_normalise('Christian Panucci')),
+  ('spo-ucl-two-clubs', 'christian-panucci', 'Panucci', rw_normalise('Panucci')),
+  ('spo-ucl-two-clubs', 'jose-bosingwa', 'José Bosingwa', rw_normalise('José Bosingwa')),
+  ('spo-ucl-two-clubs', 'jose-bosingwa', 'Bosingwa', rw_normalise('Bosingwa')),
+  ('spo-ucl-two-clubs', 'paulo-ferreira', 'Paulo Ferreira', rw_normalise('Paulo Ferreira')),
+  ('spo-ucl-two-clubs', 'dejan-savicevic', 'Dejan Savićević', rw_normalise('Dejan Savićević')),
+  ('spo-ucl-two-clubs', 'dejan-savicevic', 'Savicevic', rw_normalise('Savicevic')),
+  ('spo-ucl-two-clubs', 'vladimir-jugovic', 'Vladimir Jugović', rw_normalise('Vladimir Jugović')),
+  ('spo-ucl-two-clubs', 'vladimir-jugovic', 'Jugovic', rw_normalise('Jugovic')),
+  ('spo-ucl-two-clubs', 'miodrag-belodedici', 'Miodrag Belodedici', rw_normalise('Miodrag Belodedici')),
+  ('spo-ucl-two-clubs', 'miodrag-belodedici', 'Belodedici', rw_normalise('Belodedici')),
+  ('spo-ucl-two-clubs', 'jimmy-rimmer', 'Jimmy Rimmer', rw_normalise('Jimmy Rimmer')),
+  ('spo-ucl-two-clubs', 'jimmy-rimmer', 'Rimmer', rw_normalise('Rimmer')),
+  ('spo-ucl-two-clubs', 'saul-malatrasi', 'Saul Malatrasi', rw_normalise('Saul Malatrasi')),
+  ('spo-ucl-two-clubs', 'saul-malatrasi', 'Malatrasi', rw_normalise('Malatrasi'))
+  on conflict do nothing;
+insert into rejected_answers (question_id, reject_norm) values ('spo-ucl-two-clubs', rw_normalise('Lionel Messi')), ('spo-ucl-two-clubs', rw_normalise('Zinedine Zidane')), ('spo-ucl-two-clubs', rw_normalise('Luka Modric')), ('spo-ucl-two-clubs', rw_normalise('Sergio Ramos')), ('spo-ucl-two-clubs', rw_normalise('Karim Benzema')) on conflict do nothing;
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('sci-moons', 'Name a named moon of Jupiter or Saturn', 'Science', 4, 'NASA Solar System Exploration', null, null, true, null, 'moons')
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
+insert into valid_answers (question_id, key, canonical, seed_weight) values ('sci-moons', 'titan', 'Titan', 55),
+  ('sci-moons', 'europa', 'Europa', 45),
+  ('sci-moons', 'io', 'Io', 40),
+  ('sci-moons', 'ganymede', 'Ganymede', 35),
+  ('sci-moons', 'callisto', 'Callisto', 25),
+  ('sci-moons', 'enceladus', 'Enceladus', 20),
+  ('sci-moons', 'mimas', 'Mimas', 8),
+  ('sci-moons', 'rhea', 'Rhea', 6),
+  ('sci-moons', 'iapetus', 'Iapetus', 6),
+  ('sci-moons', 'dione', 'Dione', 5),
+  ('sci-moons', 'tethys', 'Tethys', 5),
+  ('sci-moons', 'hyperion', 'Hyperion', 5),
+  ('sci-moons', 'phoebe', 'Phoebe', 5),
+  ('sci-moons', 'amalthea', 'Amalthea', 3),
+  ('sci-moons', 'janus', 'Janus', 3),
+  ('sci-moons', 'pandora', 'Pandora', 2),
+  ('sci-moons', 'prometheus', 'Prometheus', 2),
+  ('sci-moons', 'epimetheus', 'Epimetheus', 1.5),
+  ('sci-moons', 'himalia', 'Himalia', 1),
+  ('sci-moons', 'atlas', 'Atlas', 1),
+  ('sci-moons', 'pan', 'Pan', 1),
+  ('sci-moons', 'daphnis', 'Daphnis', 0.6),
+  ('sci-moons', 'helene', 'Helene', 0.5),
+  ('sci-moons', 'calypso', 'Calypso', 0.6),
+  ('sci-moons', 'telesto', 'Telesto', 0.4),
+  ('sci-moons', 'thebe', 'Thebe', 0.6),
+  ('sci-moons', 'metis', 'Metis', 0.5),
+  ('sci-moons', 'adrastea', 'Adrastea', 0.4),
+  ('sci-moons', 'elara', 'Elara', 0.4),
+  ('sci-moons', 'pasiphae', 'Pasiphae', 0.4),
+  ('sci-moons', 'sinope', 'Sinope', 0.3),
+  ('sci-moons', 'lysithea', 'Lysithea', 0.3),
+  ('sci-moons', 'carme', 'Carme', 0.3),
+  ('sci-moons', 'ananke', 'Ananke', 0.3),
+  ('sci-moons', 'leda', 'Leda', 0.3)
+  on conflict (question_id, key) do update set canonical = excluded.canonical, seed_weight = excluded.seed_weight, active = true;
+insert into answer_aliases (question_id, answer_key, alias, alias_norm) values ('sci-moons', 'titan', 'Titan', rw_normalise('Titan')),
+  ('sci-moons', 'europa', 'Europa', rw_normalise('Europa')),
+  ('sci-moons', 'io', 'Io', rw_normalise('Io')),
+  ('sci-moons', 'ganymede', 'Ganymede', rw_normalise('Ganymede')),
+  ('sci-moons', 'callisto', 'Callisto', rw_normalise('Callisto')),
+  ('sci-moons', 'enceladus', 'Enceladus', rw_normalise('Enceladus')),
+  ('sci-moons', 'mimas', 'Mimas', rw_normalise('Mimas')),
+  ('sci-moons', 'rhea', 'Rhea', rw_normalise('Rhea')),
+  ('sci-moons', 'iapetus', 'Iapetus', rw_normalise('Iapetus')),
+  ('sci-moons', 'dione', 'Dione', rw_normalise('Dione')),
+  ('sci-moons', 'tethys', 'Tethys', rw_normalise('Tethys')),
+  ('sci-moons', 'hyperion', 'Hyperion', rw_normalise('Hyperion')),
+  ('sci-moons', 'phoebe', 'Phoebe', rw_normalise('Phoebe')),
+  ('sci-moons', 'amalthea', 'Amalthea', rw_normalise('Amalthea')),
+  ('sci-moons', 'janus', 'Janus', rw_normalise('Janus')),
+  ('sci-moons', 'pandora', 'Pandora', rw_normalise('Pandora')),
+  ('sci-moons', 'prometheus', 'Prometheus', rw_normalise('Prometheus')),
+  ('sci-moons', 'epimetheus', 'Epimetheus', rw_normalise('Epimetheus')),
+  ('sci-moons', 'himalia', 'Himalia', rw_normalise('Himalia')),
+  ('sci-moons', 'atlas', 'Atlas', rw_normalise('Atlas')),
+  ('sci-moons', 'pan', 'Pan', rw_normalise('Pan')),
+  ('sci-moons', 'daphnis', 'Daphnis', rw_normalise('Daphnis')),
+  ('sci-moons', 'helene', 'Helene', rw_normalise('Helene')),
+  ('sci-moons', 'calypso', 'Calypso', rw_normalise('Calypso')),
+  ('sci-moons', 'telesto', 'Telesto', rw_normalise('Telesto')),
+  ('sci-moons', 'thebe', 'Thebe', rw_normalise('Thebe')),
+  ('sci-moons', 'metis', 'Metis', rw_normalise('Metis')),
+  ('sci-moons', 'adrastea', 'Adrastea', rw_normalise('Adrastea')),
+  ('sci-moons', 'elara', 'Elara', rw_normalise('Elara')),
+  ('sci-moons', 'pasiphae', 'Pasiphae', rw_normalise('Pasiphae')),
+  ('sci-moons', 'sinope', 'Sinope', rw_normalise('Sinope')),
+  ('sci-moons', 'lysithea', 'Lysithea', rw_normalise('Lysithea')),
+  ('sci-moons', 'carme', 'Carme', rw_normalise('Carme')),
+  ('sci-moons', 'ananke', 'Ananke', rw_normalise('Ananke')),
+  ('sci-moons', 'leda', 'Leda', rw_normalise('Leda'))
+  on conflict do nothing;
+insert into rejected_answers (question_id, reject_norm) values ('sci-moons', rw_normalise('Triton')), ('sci-moons', rw_normalise('Phobos')), ('sci-moons', rw_normalise('Deimos')), ('sci-moons', rw_normalise('Charon')), ('sci-moons', rw_normalise('Miranda')), ('sci-moons', rw_normalise('Titania')), ('sci-moons', rw_normalise('Oberon')) on conflict do nothing;
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('art-dutch-flemish', 'Name a painter born in the Low Countries (the Netherlands or Flanders) before 1700', 'Art', 4, 'Rijksmuseum / RKD artist database', null, null, true, null, null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
+insert into valid_answers (question_id, key, canonical, seed_weight) values ('art-dutch-flemish', 'rembrandt', 'Rembrandt', 60),
+  ('art-dutch-flemish', 'johannes-vermeer', 'Johannes Vermeer', 40),
+  ('art-dutch-flemish', 'peter-paul-rubens', 'Peter Paul Rubens', 25),
+  ('art-dutch-flemish', 'hieronymus-bosch', 'Hieronymus Bosch', 20),
+  ('art-dutch-flemish', 'pieter-bruegel-the-elder', 'Pieter Bruegel the Elder', 15),
+  ('art-dutch-flemish', 'frans-hals', 'Frans Hals', 10),
+  ('art-dutch-flemish', 'jan-van-eyck', 'Jan van Eyck', 12),
+  ('art-dutch-flemish', 'anthony-van-dyck', 'Anthony van Dyck', 10),
+  ('art-dutch-flemish', 'jan-steen', 'Jan Steen', 5),
+  ('art-dutch-flemish', 'rogier-van-der-weyden', 'Rogier van der Weyden', 3),
+  ('art-dutch-flemish', 'jacob-van-ruisdael', 'Jacob van Ruisdael', 2),
+  ('art-dutch-flemish', 'pieter-de-hooch', 'Pieter de Hooch', 2),
+  ('art-dutch-flemish', 'judith-leyster', 'Judith Leyster', 1.5),
+  ('art-dutch-flemish', 'carel-fabritius', 'Carel Fabritius', 1.5),
+  ('art-dutch-flemish', 'aelbert-cuyp', 'Aelbert Cuyp', 1),
+  ('art-dutch-flemish', 'hendrick-avercamp', 'Hendrick Avercamp', 1),
+  ('art-dutch-flemish', 'jacob-jordaens', 'Jacob Jordaens', 1.5),
+  ('art-dutch-flemish', 'jan-brueghel-the-elder', 'Jan Brueghel the Elder', 1),
+  ('art-dutch-flemish', 'pieter-brueghel-the-younger', 'Pieter Brueghel the Younger', 0.8),
+  ('art-dutch-flemish', 'gerard-ter-borch', 'Gerard ter Borch', 0.6),
+  ('art-dutch-flemish', 'meindert-hobbema', 'Meindert Hobbema', 0.6),
+  ('art-dutch-flemish', 'gerrit-dou', 'Gerrit Dou', 0.5),
+  ('art-dutch-flemish', 'adriaen-van-ostade', 'Adriaen van Ostade', 0.4),
+  ('art-dutch-flemish', 'pieter-claesz', 'Pieter Claesz', 0.4),
+  ('art-dutch-flemish', 'willem-kalf', 'Willem Kalf', 0.3),
+  ('art-dutch-flemish', 'hugo-van-der-goes', 'Hugo van der Goes', 0.6),
+  ('art-dutch-flemish', 'dirk-bouts', 'Dirk Bouts', 0.5),
+  ('art-dutch-flemish', 'lucas-van-leyden', 'Lucas van Leyden', 0.4),
+  ('art-dutch-flemish', 'hendrick-ter-brugghen', 'Hendrick ter Brugghen', 0.4),
+  ('art-dutch-flemish', 'gerard-van-honthorst', 'Gerard van Honthorst', 0.5),
+  ('art-dutch-flemish', 'paulus-potter', 'Paulus Potter', 0.3),
+  ('art-dutch-flemish', 'ambrosius-bosschaert', 'Ambrosius Bosschaert', 0.3),
+  ('art-dutch-flemish', 'rachel-ruysch', 'Rachel Ruysch', 0.5),
+  ('art-dutch-flemish', 'jan-van-goyen', 'Jan van Goyen', 0.4),
+  ('art-dutch-flemish', 'willem-van-de-velde', 'Willem van de Velde', 0.3),
+  ('art-dutch-flemish', 'frans-snyders', 'Frans Snyders', 0.3),
+  ('art-dutch-flemish', 'david-teniers', 'David Teniers', 0.4),
+  ('art-dutch-flemish', 'quentin-matsys', 'Quentin Matsys', 0.3),
+  ('art-dutch-flemish', 'joachim-patinir', 'Joachim Patinir', 0.2),
+  ('art-dutch-flemish', 'gabriel-metsu', 'Gabriel Metsu', 0.3),
+  ('art-dutch-flemish', 'nicolaes-maes', 'Nicolaes Maes', 0.3),
+  ('art-dutch-flemish', 'samuel-van-hoogstraten', 'Samuel van Hoogstraten', 0.2),
+  ('art-dutch-flemish', 'ferdinand-bol', 'Ferdinand Bol', 0.3),
+  ('art-dutch-flemish', 'govert-flinck', 'Govert Flinck', 0.2),
+  ('art-dutch-flemish', 'pieter-saenredam', 'Pieter Saenredam', 0.2),
+  ('art-dutch-flemish', 'jan-davidsz-de-heem', 'Jan Davidsz de Heem', 0.2),
+  ('art-dutch-flemish', 'adriaen-brouwer', 'Adriaen Brouwer', 0.2)
+  on conflict (question_id, key) do update set canonical = excluded.canonical, seed_weight = excluded.seed_weight, active = true;
+insert into answer_aliases (question_id, answer_key, alias, alias_norm) values ('art-dutch-flemish', 'rembrandt', 'Rembrandt', rw_normalise('Rembrandt')),
+  ('art-dutch-flemish', 'rembrandt', 'Rembrandt van Rijn', rw_normalise('Rembrandt van Rijn')),
+  ('art-dutch-flemish', 'johannes-vermeer', 'Johannes Vermeer', rw_normalise('Johannes Vermeer')),
+  ('art-dutch-flemish', 'johannes-vermeer', 'Vermeer', rw_normalise('Vermeer')),
+  ('art-dutch-flemish', 'johannes-vermeer', 'Jan Vermeer', rw_normalise('Jan Vermeer')),
+  ('art-dutch-flemish', 'peter-paul-rubens', 'Peter Paul Rubens', rw_normalise('Peter Paul Rubens')),
+  ('art-dutch-flemish', 'peter-paul-rubens', 'Rubens', rw_normalise('Rubens')),
+  ('art-dutch-flemish', 'hieronymus-bosch', 'Hieronymus Bosch', rw_normalise('Hieronymus Bosch')),
+  ('art-dutch-flemish', 'hieronymus-bosch', 'Bosch', rw_normalise('Bosch')),
+  ('art-dutch-flemish', 'pieter-bruegel-the-elder', 'Pieter Bruegel the Elder', rw_normalise('Pieter Bruegel the Elder')),
+  ('art-dutch-flemish', 'pieter-bruegel-the-elder', 'Bruegel', rw_normalise('Bruegel')),
+  ('art-dutch-flemish', 'pieter-bruegel-the-elder', 'Brueghel', rw_normalise('Brueghel')),
+  ('art-dutch-flemish', 'pieter-bruegel-the-elder', 'Breughel', rw_normalise('Breughel')),
+  ('art-dutch-flemish', 'pieter-bruegel-the-elder', 'Pieter Bruegel', rw_normalise('Pieter Bruegel')),
+  ('art-dutch-flemish', 'frans-hals', 'Frans Hals', rw_normalise('Frans Hals')),
+  ('art-dutch-flemish', 'frans-hals', 'Hals', rw_normalise('Hals')),
+  ('art-dutch-flemish', 'jan-van-eyck', 'Jan van Eyck', rw_normalise('Jan van Eyck')),
+  ('art-dutch-flemish', 'jan-van-eyck', 'Van Eyck', rw_normalise('Van Eyck')),
+  ('art-dutch-flemish', 'anthony-van-dyck', 'Anthony van Dyck', rw_normalise('Anthony van Dyck')),
+  ('art-dutch-flemish', 'anthony-van-dyck', 'Van Dyck', rw_normalise('Van Dyck')),
+  ('art-dutch-flemish', 'jan-steen', 'Jan Steen', rw_normalise('Jan Steen')),
+  ('art-dutch-flemish', 'jan-steen', 'Steen', rw_normalise('Steen')),
+  ('art-dutch-flemish', 'rogier-van-der-weyden', 'Rogier van der Weyden', rw_normalise('Rogier van der Weyden')),
+  ('art-dutch-flemish', 'rogier-van-der-weyden', 'Van der Weyden', rw_normalise('Van der Weyden')),
+  ('art-dutch-flemish', 'jacob-van-ruisdael', 'Jacob van Ruisdael', rw_normalise('Jacob van Ruisdael')),
+  ('art-dutch-flemish', 'jacob-van-ruisdael', 'Ruisdael', rw_normalise('Ruisdael')),
+  ('art-dutch-flemish', 'pieter-de-hooch', 'Pieter de Hooch', rw_normalise('Pieter de Hooch')),
+  ('art-dutch-flemish', 'pieter-de-hooch', 'De Hooch', rw_normalise('De Hooch')),
+  ('art-dutch-flemish', 'judith-leyster', 'Judith Leyster', rw_normalise('Judith Leyster')),
+  ('art-dutch-flemish', 'judith-leyster', 'Leyster', rw_normalise('Leyster')),
+  ('art-dutch-flemish', 'carel-fabritius', 'Carel Fabritius', rw_normalise('Carel Fabritius')),
+  ('art-dutch-flemish', 'carel-fabritius', 'Fabritius', rw_normalise('Fabritius')),
+  ('art-dutch-flemish', 'aelbert-cuyp', 'Aelbert Cuyp', rw_normalise('Aelbert Cuyp')),
+  ('art-dutch-flemish', 'aelbert-cuyp', 'Cuyp', rw_normalise('Cuyp')),
+  ('art-dutch-flemish', 'hendrick-avercamp', 'Hendrick Avercamp', rw_normalise('Hendrick Avercamp')),
+  ('art-dutch-flemish', 'hendrick-avercamp', 'Avercamp', rw_normalise('Avercamp')),
+  ('art-dutch-flemish', 'jacob-jordaens', 'Jacob Jordaens', rw_normalise('Jacob Jordaens')),
+  ('art-dutch-flemish', 'jacob-jordaens', 'Jordaens', rw_normalise('Jordaens')),
+  ('art-dutch-flemish', 'jan-brueghel-the-elder', 'Jan Brueghel the Elder', rw_normalise('Jan Brueghel the Elder')),
+  ('art-dutch-flemish', 'jan-brueghel-the-elder', 'Jan Brueghel', rw_normalise('Jan Brueghel')),
+  ('art-dutch-flemish', 'pieter-brueghel-the-younger', 'Pieter Brueghel the Younger', rw_normalise('Pieter Brueghel the Younger')),
+  ('art-dutch-flemish', 'gerard-ter-borch', 'Gerard ter Borch', rw_normalise('Gerard ter Borch')),
+  ('art-dutch-flemish', 'gerard-ter-borch', 'Ter Borch', rw_normalise('Ter Borch')),
+  ('art-dutch-flemish', 'meindert-hobbema', 'Meindert Hobbema', rw_normalise('Meindert Hobbema')),
+  ('art-dutch-flemish', 'meindert-hobbema', 'Hobbema', rw_normalise('Hobbema')),
+  ('art-dutch-flemish', 'gerrit-dou', 'Gerrit Dou', rw_normalise('Gerrit Dou')),
+  ('art-dutch-flemish', 'gerrit-dou', 'Dou', rw_normalise('Dou')),
+  ('art-dutch-flemish', 'adriaen-van-ostade', 'Adriaen van Ostade', rw_normalise('Adriaen van Ostade')),
+  ('art-dutch-flemish', 'adriaen-van-ostade', 'Van Ostade', rw_normalise('Van Ostade')),
+  ('art-dutch-flemish', 'pieter-claesz', 'Pieter Claesz', rw_normalise('Pieter Claesz')),
+  ('art-dutch-flemish', 'willem-kalf', 'Willem Kalf', rw_normalise('Willem Kalf')),
+  ('art-dutch-flemish', 'hugo-van-der-goes', 'Hugo van der Goes', rw_normalise('Hugo van der Goes')),
+  ('art-dutch-flemish', 'hugo-van-der-goes', 'Van der Goes', rw_normalise('Van der Goes')),
+  ('art-dutch-flemish', 'dirk-bouts', 'Dirk Bouts', rw_normalise('Dirk Bouts')),
+  ('art-dutch-flemish', 'dirk-bouts', 'Bouts', rw_normalise('Bouts')),
+  ('art-dutch-flemish', 'lucas-van-leyden', 'Lucas van Leyden', rw_normalise('Lucas van Leyden')),
+  ('art-dutch-flemish', 'hendrick-ter-brugghen', 'Hendrick ter Brugghen', rw_normalise('Hendrick ter Brugghen')),
+  ('art-dutch-flemish', 'hendrick-ter-brugghen', 'Ter Brugghen', rw_normalise('Ter Brugghen')),
+  ('art-dutch-flemish', 'gerard-van-honthorst', 'Gerard van Honthorst', rw_normalise('Gerard van Honthorst')),
+  ('art-dutch-flemish', 'gerard-van-honthorst', 'Honthorst', rw_normalise('Honthorst')),
+  ('art-dutch-flemish', 'paulus-potter', 'Paulus Potter', rw_normalise('Paulus Potter')),
+  ('art-dutch-flemish', 'ambrosius-bosschaert', 'Ambrosius Bosschaert', rw_normalise('Ambrosius Bosschaert')),
+  ('art-dutch-flemish', 'ambrosius-bosschaert', 'Bosschaert', rw_normalise('Bosschaert')),
+  ('art-dutch-flemish', 'rachel-ruysch', 'Rachel Ruysch', rw_normalise('Rachel Ruysch')),
+  ('art-dutch-flemish', 'rachel-ruysch', 'Ruysch', rw_normalise('Ruysch')),
+  ('art-dutch-flemish', 'jan-van-goyen', 'Jan van Goyen', rw_normalise('Jan van Goyen')),
+  ('art-dutch-flemish', 'jan-van-goyen', 'Van Goyen', rw_normalise('Van Goyen')),
+  ('art-dutch-flemish', 'willem-van-de-velde', 'Willem van de Velde', rw_normalise('Willem van de Velde')),
+  ('art-dutch-flemish', 'frans-snyders', 'Frans Snyders', rw_normalise('Frans Snyders')),
+  ('art-dutch-flemish', 'frans-snyders', 'Snyders', rw_normalise('Snyders')),
+  ('art-dutch-flemish', 'david-teniers', 'David Teniers', rw_normalise('David Teniers')),
+  ('art-dutch-flemish', 'david-teniers', 'Teniers', rw_normalise('Teniers')),
+  ('art-dutch-flemish', 'quentin-matsys', 'Quentin Matsys', rw_normalise('Quentin Matsys')),
+  ('art-dutch-flemish', 'quentin-matsys', 'Quinten Massys', rw_normalise('Quinten Massys')),
+  ('art-dutch-flemish', 'quentin-matsys', 'Massys', rw_normalise('Massys')),
+  ('art-dutch-flemish', 'quentin-matsys', 'Matsys', rw_normalise('Matsys')),
+  ('art-dutch-flemish', 'joachim-patinir', 'Joachim Patinir', rw_normalise('Joachim Patinir')),
+  ('art-dutch-flemish', 'joachim-patinir', 'Patinir', rw_normalise('Patinir')),
+  ('art-dutch-flemish', 'gabriel-metsu', 'Gabriel Metsu', rw_normalise('Gabriel Metsu')),
+  ('art-dutch-flemish', 'gabriel-metsu', 'Metsu', rw_normalise('Metsu')),
+  ('art-dutch-flemish', 'nicolaes-maes', 'Nicolaes Maes', rw_normalise('Nicolaes Maes')),
+  ('art-dutch-flemish', 'nicolaes-maes', 'Maes', rw_normalise('Maes')),
+  ('art-dutch-flemish', 'samuel-van-hoogstraten', 'Samuel van Hoogstraten', rw_normalise('Samuel van Hoogstraten')),
+  ('art-dutch-flemish', 'samuel-van-hoogstraten', 'Hoogstraten', rw_normalise('Hoogstraten')),
+  ('art-dutch-flemish', 'ferdinand-bol', 'Ferdinand Bol', rw_normalise('Ferdinand Bol')),
+  ('art-dutch-flemish', 'govert-flinck', 'Govert Flinck', rw_normalise('Govert Flinck')),
+  ('art-dutch-flemish', 'govert-flinck', 'Flinck', rw_normalise('Flinck')),
+  ('art-dutch-flemish', 'pieter-saenredam', 'Pieter Saenredam', rw_normalise('Pieter Saenredam')),
+  ('art-dutch-flemish', 'pieter-saenredam', 'Saenredam', rw_normalise('Saenredam')),
+  ('art-dutch-flemish', 'jan-davidsz-de-heem', 'Jan Davidsz de Heem', rw_normalise('Jan Davidsz de Heem')),
+  ('art-dutch-flemish', 'jan-davidsz-de-heem', 'De Heem', rw_normalise('De Heem')),
+  ('art-dutch-flemish', 'adriaen-brouwer', 'Adriaen Brouwer', rw_normalise('Adriaen Brouwer')),
+  ('art-dutch-flemish', 'adriaen-brouwer', 'Brouwer', rw_normalise('Brouwer'))
+  on conflict do nothing;
+insert into rejected_answers (question_id, reject_norm) values ('art-dutch-flemish', rw_normalise('Vincent van Gogh')), ('art-dutch-flemish', rw_normalise('Piet Mondrian')), ('art-dutch-flemish', rw_normalise('Hans Memling')), ('art-dutch-flemish', rw_normalise('M. C. Escher')), ('art-dutch-flemish', rw_normalise('Rene Magritte')) on conflict do nothing;
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('ftv-doctor-who', 'Name an actor who has played an incarnation of the Doctor in the Doctor Who TV series (1963–2025)', 'Film & TV', 4, 'BBC Doctor Who (TV series incl. The War Doctor and Fugitive Doctor)', null, null, true, null, null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
+insert into valid_answers (question_id, key, canonical, seed_weight) values ('ftv-doctor-who', 'david-tennant', 'David Tennant', 60),
+  ('ftv-doctor-who', 'matt-smith', 'Matt Smith', 45),
+  ('ftv-doctor-who', 'tom-baker', 'Tom Baker', 40),
+  ('ftv-doctor-who', 'peter-capaldi', 'Peter Capaldi', 30),
+  ('ftv-doctor-who', 'jodie-whittaker', 'Jodie Whittaker', 30),
+  ('ftv-doctor-who', 'christopher-eccleston', 'Christopher Eccleston', 25),
+  ('ftv-doctor-who', 'ncuti-gatwa', 'Ncuti Gatwa', 20),
+  ('ftv-doctor-who', 'peter-davison', 'Peter Davison', 12),
+  ('ftv-doctor-who', 'jon-pertwee', 'Jon Pertwee', 10),
+  ('ftv-doctor-who', 'william-hartnell', 'William Hartnell', 10),
+  ('ftv-doctor-who', 'patrick-troughton', 'Patrick Troughton', 8),
+  ('ftv-doctor-who', 'sylvester-mccoy', 'Sylvester McCoy', 8),
+  ('ftv-doctor-who', 'colin-baker', 'Colin Baker', 8),
+  ('ftv-doctor-who', 'paul-mcgann', 'Paul McGann', 6),
+  ('ftv-doctor-who', 'john-hurt', 'John Hurt', 5),
+  ('ftv-doctor-who', 'jo-martin', 'Jo Martin', 2),
+  ('ftv-doctor-who', 'david-bradley', 'David Bradley', 2),
+  ('ftv-doctor-who', 'richard-hurndall', 'Richard Hurndall', 0.5)
+  on conflict (question_id, key) do update set canonical = excluded.canonical, seed_weight = excluded.seed_weight, active = true;
+insert into answer_aliases (question_id, answer_key, alias, alias_norm) values ('ftv-doctor-who', 'david-tennant', 'David Tennant', rw_normalise('David Tennant')),
+  ('ftv-doctor-who', 'david-tennant', 'Tennant', rw_normalise('Tennant')),
+  ('ftv-doctor-who', 'matt-smith', 'Matt Smith', rw_normalise('Matt Smith')),
+  ('ftv-doctor-who', 'tom-baker', 'Tom Baker', rw_normalise('Tom Baker')),
+  ('ftv-doctor-who', 'tom-baker', 'Baker', rw_normalise('Baker')),
+  ('ftv-doctor-who', 'peter-capaldi', 'Peter Capaldi', rw_normalise('Peter Capaldi')),
+  ('ftv-doctor-who', 'peter-capaldi', 'Capaldi', rw_normalise('Capaldi')),
+  ('ftv-doctor-who', 'jodie-whittaker', 'Jodie Whittaker', rw_normalise('Jodie Whittaker')),
+  ('ftv-doctor-who', 'jodie-whittaker', 'Whittaker', rw_normalise('Whittaker')),
+  ('ftv-doctor-who', 'christopher-eccleston', 'Christopher Eccleston', rw_normalise('Christopher Eccleston')),
+  ('ftv-doctor-who', 'christopher-eccleston', 'Eccleston', rw_normalise('Eccleston')),
+  ('ftv-doctor-who', 'ncuti-gatwa', 'Ncuti Gatwa', rw_normalise('Ncuti Gatwa')),
+  ('ftv-doctor-who', 'ncuti-gatwa', 'Gatwa', rw_normalise('Gatwa')),
+  ('ftv-doctor-who', 'peter-davison', 'Peter Davison', rw_normalise('Peter Davison')),
+  ('ftv-doctor-who', 'peter-davison', 'Davison', rw_normalise('Davison')),
+  ('ftv-doctor-who', 'jon-pertwee', 'Jon Pertwee', rw_normalise('Jon Pertwee')),
+  ('ftv-doctor-who', 'jon-pertwee', 'Pertwee', rw_normalise('Pertwee')),
+  ('ftv-doctor-who', 'william-hartnell', 'William Hartnell', rw_normalise('William Hartnell')),
+  ('ftv-doctor-who', 'william-hartnell', 'Hartnell', rw_normalise('Hartnell')),
+  ('ftv-doctor-who', 'patrick-troughton', 'Patrick Troughton', rw_normalise('Patrick Troughton')),
+  ('ftv-doctor-who', 'patrick-troughton', 'Troughton', rw_normalise('Troughton')),
+  ('ftv-doctor-who', 'sylvester-mccoy', 'Sylvester McCoy', rw_normalise('Sylvester McCoy')),
+  ('ftv-doctor-who', 'sylvester-mccoy', 'McCoy', rw_normalise('McCoy')),
+  ('ftv-doctor-who', 'colin-baker', 'Colin Baker', rw_normalise('Colin Baker')),
+  ('ftv-doctor-who', 'colin-baker', 'Baker', rw_normalise('Baker')),
+  ('ftv-doctor-who', 'paul-mcgann', 'Paul McGann', rw_normalise('Paul McGann')),
+  ('ftv-doctor-who', 'paul-mcgann', 'McGann', rw_normalise('McGann')),
+  ('ftv-doctor-who', 'john-hurt', 'John Hurt', rw_normalise('John Hurt')),
+  ('ftv-doctor-who', 'jo-martin', 'Jo Martin', rw_normalise('Jo Martin')),
+  ('ftv-doctor-who', 'david-bradley', 'David Bradley', rw_normalise('David Bradley')),
+  ('ftv-doctor-who', 'richard-hurndall', 'Richard Hurndall', rw_normalise('Richard Hurndall')),
+  ('ftv-doctor-who', 'richard-hurndall', 'Hurndall', rw_normalise('Hurndall'))
+  on conflict do nothing;
+insert into rejected_answers (question_id, reject_norm) values ('ftv-doctor-who', rw_normalise('Peter Cushing')), ('ftv-doctor-who', rw_normalise('Billie Piper')), ('ftv-doctor-who', rw_normalise('Richard E. Grant')), ('ftv-doctor-who', rw_normalise('Rowan Atkinson')) on conflict do nothing;
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('geo-asia', 'Name a sovereign country in Asia (UN member, excluding countries usually counted as European)', 'Geography', 1, 'UN geoscheme (Asia)', null, null, true, null, 'continent-countries')
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
+insert into valid_answers (question_id, key, canonical, seed_weight) values ('geo-asia', 'china', 'China', 80),
+  ('geo-asia', 'japan', 'Japan', 75),
+  ('geo-asia', 'india', 'India', 70),
+  ('geo-asia', 'thailand', 'Thailand', 35),
+  ('geo-asia', 'vietnam', 'Vietnam', 35),
+  ('geo-asia', 'south-korea', 'South Korea', 35),
+  ('geo-asia', 'north-korea', 'North Korea', 20),
+  ('geo-asia', 'indonesia', 'Indonesia', 25),
+  ('geo-asia', 'pakistan', 'Pakistan', 25),
+  ('geo-asia', 'malaysia', 'Malaysia', 20),
+  ('geo-asia', 'philippines', 'Philippines', 20),
+  ('geo-asia', 'singapore', 'Singapore', 20),
+  ('geo-asia', 'afghanistan', 'Afghanistan', 15),
+  ('geo-asia', 'iran', 'Iran', 15),
+  ('geo-asia', 'iraq', 'Iraq', 15),
+  ('geo-asia', 'saudi-arabia', 'Saudi Arabia', 15),
+  ('geo-asia', 'nepal', 'Nepal', 12),
+  ('geo-asia', 'sri-lanka', 'Sri Lanka', 12),
+  ('geo-asia', 'bangladesh', 'Bangladesh', 12),
+  ('geo-asia', 'mongolia', 'Mongolia', 10),
+  ('geo-asia', 'cambodia', 'Cambodia', 10),
+  ('geo-asia', 'israel', 'Israel', 8),
+  ('geo-asia', 'laos', 'Laos', 6),
+  ('geo-asia', 'myanmar', 'Myanmar', 6),
+  ('geo-asia', 'united-arab-emirates', 'United Arab Emirates', 8),
+  ('geo-asia', 'qatar', 'Qatar', 6),
+  ('geo-asia', 'kuwait', 'Kuwait', 5),
+  ('geo-asia', 'syria', 'Syria', 6),
+  ('geo-asia', 'jordan', 'Jordan', 5),
+  ('geo-asia', 'lebanon', 'Lebanon', 5),
+  ('geo-asia', 'bhutan', 'Bhutan', 5),
+  ('geo-asia', 'maldives', 'Maldives', 4),
+  ('geo-asia', 'oman', 'Oman', 4),
+  ('geo-asia', 'yemen', 'Yemen', 4),
+  ('geo-asia', 'uzbekistan', 'Uzbekistan', 4),
+  ('geo-asia', 'kazakhstan', 'Kazakhstan', 6),
+  ('geo-asia', 'kyrgyzstan', 'Kyrgyzstan', 2),
+  ('geo-asia', 'tajikistan', 'Tajikistan', 2),
+  ('geo-asia', 'turkmenistan', 'Turkmenistan', 2),
+  ('geo-asia', 'bahrain', 'Bahrain', 3),
+  ('geo-asia', 'brunei', 'Brunei', 2),
+  ('geo-asia', 'east-timor', 'East Timor', 1.5)
+  on conflict (question_id, key) do update set canonical = excluded.canonical, seed_weight = excluded.seed_weight, active = true;
+insert into answer_aliases (question_id, answer_key, alias, alias_norm) values ('geo-asia', 'china', 'China', rw_normalise('China')),
+  ('geo-asia', 'japan', 'Japan', rw_normalise('Japan')),
+  ('geo-asia', 'india', 'India', rw_normalise('India')),
+  ('geo-asia', 'thailand', 'Thailand', rw_normalise('Thailand')),
+  ('geo-asia', 'vietnam', 'Vietnam', rw_normalise('Vietnam')),
+  ('geo-asia', 'south-korea', 'South Korea', rw_normalise('South Korea')),
+  ('geo-asia', 'south-korea', 'Korea', rw_normalise('Korea')),
+  ('geo-asia', 'north-korea', 'North Korea', rw_normalise('North Korea')),
+  ('geo-asia', 'indonesia', 'Indonesia', rw_normalise('Indonesia')),
+  ('geo-asia', 'pakistan', 'Pakistan', rw_normalise('Pakistan')),
+  ('geo-asia', 'malaysia', 'Malaysia', rw_normalise('Malaysia')),
+  ('geo-asia', 'philippines', 'Philippines', rw_normalise('Philippines')),
+  ('geo-asia', 'singapore', 'Singapore', rw_normalise('Singapore')),
+  ('geo-asia', 'afghanistan', 'Afghanistan', rw_normalise('Afghanistan')),
+  ('geo-asia', 'iran', 'Iran', rw_normalise('Iran')),
+  ('geo-asia', 'iraq', 'Iraq', rw_normalise('Iraq')),
+  ('geo-asia', 'saudi-arabia', 'Saudi Arabia', rw_normalise('Saudi Arabia')),
+  ('geo-asia', 'nepal', 'Nepal', rw_normalise('Nepal')),
+  ('geo-asia', 'sri-lanka', 'Sri Lanka', rw_normalise('Sri Lanka')),
+  ('geo-asia', 'bangladesh', 'Bangladesh', rw_normalise('Bangladesh')),
+  ('geo-asia', 'mongolia', 'Mongolia', rw_normalise('Mongolia')),
+  ('geo-asia', 'cambodia', 'Cambodia', rw_normalise('Cambodia')),
+  ('geo-asia', 'israel', 'Israel', rw_normalise('Israel')),
+  ('geo-asia', 'laos', 'Laos', rw_normalise('Laos')),
+  ('geo-asia', 'myanmar', 'Myanmar', rw_normalise('Myanmar')),
+  ('geo-asia', 'myanmar', 'Burma', rw_normalise('Burma')),
+  ('geo-asia', 'united-arab-emirates', 'United Arab Emirates', rw_normalise('United Arab Emirates')),
+  ('geo-asia', 'united-arab-emirates', 'UAE', rw_normalise('UAE')),
+  ('geo-asia', 'qatar', 'Qatar', rw_normalise('Qatar')),
+  ('geo-asia', 'kuwait', 'Kuwait', rw_normalise('Kuwait')),
+  ('geo-asia', 'syria', 'Syria', rw_normalise('Syria')),
+  ('geo-asia', 'jordan', 'Jordan', rw_normalise('Jordan')),
+  ('geo-asia', 'lebanon', 'Lebanon', rw_normalise('Lebanon')),
+  ('geo-asia', 'bhutan', 'Bhutan', rw_normalise('Bhutan')),
+  ('geo-asia', 'maldives', 'Maldives', rw_normalise('Maldives')),
+  ('geo-asia', 'oman', 'Oman', rw_normalise('Oman')),
+  ('geo-asia', 'yemen', 'Yemen', rw_normalise('Yemen')),
+  ('geo-asia', 'uzbekistan', 'Uzbekistan', rw_normalise('Uzbekistan')),
+  ('geo-asia', 'kazakhstan', 'Kazakhstan', rw_normalise('Kazakhstan')),
+  ('geo-asia', 'kyrgyzstan', 'Kyrgyzstan', rw_normalise('Kyrgyzstan')),
+  ('geo-asia', 'tajikistan', 'Tajikistan', rw_normalise('Tajikistan')),
+  ('geo-asia', 'turkmenistan', 'Turkmenistan', rw_normalise('Turkmenistan')),
+  ('geo-asia', 'bahrain', 'Bahrain', rw_normalise('Bahrain')),
+  ('geo-asia', 'brunei', 'Brunei', rw_normalise('Brunei')),
+  ('geo-asia', 'east-timor', 'East Timor', rw_normalise('East Timor')),
+  ('geo-asia', 'east-timor', 'Timor-Leste', rw_normalise('Timor-Leste'))
+  on conflict do nothing;
+insert into rejected_answers (question_id, reject_norm) values ('geo-asia', rw_normalise('Russia')), ('geo-asia', rw_normalise('Turkey')), ('geo-asia', rw_normalise('Georgia')), ('geo-asia', rw_normalise('Armenia')), ('geo-asia', rw_normalise('Azerbaijan')), ('geo-asia', rw_normalise('Cyprus')), ('geo-asia', rw_normalise('Egypt')), ('geo-asia', rw_normalise('Hong Kong')), ('geo-asia', rw_normalise('Taiwan')) on conflict do nothing;
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('geo-europe-capitals', 'Name the capital city of a European country', 'Geography', 1, 'CIA World Factbook (Council of Europe states plus Belarus and Vatican City)', null, null, true, null, 'capitals')
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
+insert into valid_answers (question_id, key, canonical, seed_weight) values ('geo-europe-capitals', 'london', 'London', 80),
+  ('geo-europe-capitals', 'paris', 'Paris', 80),
+  ('geo-europe-capitals', 'berlin', 'Berlin', 60),
+  ('geo-europe-capitals', 'rome', 'Rome', 60),
+  ('geo-europe-capitals', 'madrid', 'Madrid', 55),
+  ('geo-europe-capitals', 'amsterdam', 'Amsterdam', 35),
+  ('geo-europe-capitals', 'brussels', 'Brussels', 30),
+  ('geo-europe-capitals', 'vienna', 'Vienna', 30),
+  ('geo-europe-capitals', 'lisbon', 'Lisbon', 30),
+  ('geo-europe-capitals', 'dublin', 'Dublin', 35),
+  ('geo-europe-capitals', 'athens', 'Athens', 30),
+  ('geo-europe-capitals', 'copenhagen', 'Copenhagen', 20),
+  ('geo-europe-capitals', 'stockholm', 'Stockholm', 20),
+  ('geo-europe-capitals', 'oslo', 'Oslo', 20),
+  ('geo-europe-capitals', 'helsinki', 'Helsinki', 12),
+  ('geo-europe-capitals', 'warsaw', 'Warsaw', 15),
+  ('geo-europe-capitals', 'prague', 'Prague', 15),
+  ('geo-europe-capitals', 'budapest', 'Budapest', 15),
+  ('geo-europe-capitals', 'moscow', 'Moscow', 20),
+  ('geo-europe-capitals', 'bern', 'Bern', 8),
+  ('geo-europe-capitals', 'bucharest', 'Bucharest', 6),
+  ('geo-europe-capitals', 'sofia', 'Sofia', 5),
+  ('geo-europe-capitals', 'belgrade', 'Belgrade', 5),
+  ('geo-europe-capitals', 'zagreb', 'Zagreb', 4),
+  ('geo-europe-capitals', 'kyiv', 'Kyiv', 8),
+  ('geo-europe-capitals', 'reykjavik', 'Reykjavik', 8),
+  ('geo-europe-capitals', 'bratislava', 'Bratislava', 3),
+  ('geo-europe-capitals', 'ljubljana', 'Ljubljana', 2),
+  ('geo-europe-capitals', 'tallinn', 'Tallinn', 2),
+  ('geo-europe-capitals', 'riga', 'Riga', 2),
+  ('geo-europe-capitals', 'vilnius', 'Vilnius', 2),
+  ('geo-europe-capitals', 'minsk', 'Minsk', 3),
+  ('geo-europe-capitals', 'luxembourg', 'Luxembourg', 3),
+  ('geo-europe-capitals', 'valletta', 'Valletta', 2),
+  ('geo-europe-capitals', 'monaco', 'Monaco', 2),
+  ('geo-europe-capitals', 'andorra-la-vella', 'Andorra la Vella', 1),
+  ('geo-europe-capitals', 'san-marino', 'San Marino', 1),
+  ('geo-europe-capitals', 'vaduz', 'Vaduz', 1),
+  ('geo-europe-capitals', 'vatican-city', 'Vatican City', 1.5),
+  ('geo-europe-capitals', 'sarajevo', 'Sarajevo', 2),
+  ('geo-europe-capitals', 'skopje', 'Skopje', 1.5),
+  ('geo-europe-capitals', 'podgorica', 'Podgorica', 1),
+  ('geo-europe-capitals', 'tirana', 'Tirana', 1.5),
+  ('geo-europe-capitals', 'chisinau', 'Chisinau', 1),
+  ('geo-europe-capitals', 'nicosia', 'Nicosia', 1.5)
+  on conflict (question_id, key) do update set canonical = excluded.canonical, seed_weight = excluded.seed_weight, active = true;
+insert into answer_aliases (question_id, answer_key, alias, alias_norm) values ('geo-europe-capitals', 'london', 'London', rw_normalise('London')),
+  ('geo-europe-capitals', 'paris', 'Paris', rw_normalise('Paris')),
+  ('geo-europe-capitals', 'berlin', 'Berlin', rw_normalise('Berlin')),
+  ('geo-europe-capitals', 'rome', 'Rome', rw_normalise('Rome')),
+  ('geo-europe-capitals', 'madrid', 'Madrid', rw_normalise('Madrid')),
+  ('geo-europe-capitals', 'amsterdam', 'Amsterdam', rw_normalise('Amsterdam')),
+  ('geo-europe-capitals', 'brussels', 'Brussels', rw_normalise('Brussels')),
+  ('geo-europe-capitals', 'vienna', 'Vienna', rw_normalise('Vienna')),
+  ('geo-europe-capitals', 'lisbon', 'Lisbon', rw_normalise('Lisbon')),
+  ('geo-europe-capitals', 'dublin', 'Dublin', rw_normalise('Dublin')),
+  ('geo-europe-capitals', 'athens', 'Athens', rw_normalise('Athens')),
+  ('geo-europe-capitals', 'copenhagen', 'Copenhagen', rw_normalise('Copenhagen')),
+  ('geo-europe-capitals', 'stockholm', 'Stockholm', rw_normalise('Stockholm')),
+  ('geo-europe-capitals', 'oslo', 'Oslo', rw_normalise('Oslo')),
+  ('geo-europe-capitals', 'helsinki', 'Helsinki', rw_normalise('Helsinki')),
+  ('geo-europe-capitals', 'warsaw', 'Warsaw', rw_normalise('Warsaw')),
+  ('geo-europe-capitals', 'prague', 'Prague', rw_normalise('Prague')),
+  ('geo-europe-capitals', 'budapest', 'Budapest', rw_normalise('Budapest')),
+  ('geo-europe-capitals', 'moscow', 'Moscow', rw_normalise('Moscow')),
+  ('geo-europe-capitals', 'bern', 'Bern', rw_normalise('Bern')),
+  ('geo-europe-capitals', 'bucharest', 'Bucharest', rw_normalise('Bucharest')),
+  ('geo-europe-capitals', 'sofia', 'Sofia', rw_normalise('Sofia')),
+  ('geo-europe-capitals', 'belgrade', 'Belgrade', rw_normalise('Belgrade')),
+  ('geo-europe-capitals', 'zagreb', 'Zagreb', rw_normalise('Zagreb')),
+  ('geo-europe-capitals', 'kyiv', 'Kyiv', rw_normalise('Kyiv')),
+  ('geo-europe-capitals', 'kyiv', 'Kiev', rw_normalise('Kiev')),
+  ('geo-europe-capitals', 'reykjavik', 'Reykjavik', rw_normalise('Reykjavik')),
+  ('geo-europe-capitals', 'bratislava', 'Bratislava', rw_normalise('Bratislava')),
+  ('geo-europe-capitals', 'ljubljana', 'Ljubljana', rw_normalise('Ljubljana')),
+  ('geo-europe-capitals', 'tallinn', 'Tallinn', rw_normalise('Tallinn')),
+  ('geo-europe-capitals', 'riga', 'Riga', rw_normalise('Riga')),
+  ('geo-europe-capitals', 'vilnius', 'Vilnius', rw_normalise('Vilnius')),
+  ('geo-europe-capitals', 'minsk', 'Minsk', rw_normalise('Minsk')),
+  ('geo-europe-capitals', 'luxembourg', 'Luxembourg', rw_normalise('Luxembourg')),
+  ('geo-europe-capitals', 'luxembourg', 'Luxembourg City', rw_normalise('Luxembourg City')),
+  ('geo-europe-capitals', 'valletta', 'Valletta', rw_normalise('Valletta')),
+  ('geo-europe-capitals', 'valletta', 'Valetta', rw_normalise('Valetta')),
+  ('geo-europe-capitals', 'monaco', 'Monaco', rw_normalise('Monaco')),
+  ('geo-europe-capitals', 'andorra-la-vella', 'Andorra la Vella', rw_normalise('Andorra la Vella')),
+  ('geo-europe-capitals', 'san-marino', 'San Marino', rw_normalise('San Marino')),
+  ('geo-europe-capitals', 'san-marino', 'City of San Marino', rw_normalise('City of San Marino')),
+  ('geo-europe-capitals', 'vaduz', 'Vaduz', rw_normalise('Vaduz')),
+  ('geo-europe-capitals', 'vatican-city', 'Vatican City', rw_normalise('Vatican City')),
+  ('geo-europe-capitals', 'sarajevo', 'Sarajevo', rw_normalise('Sarajevo')),
+  ('geo-europe-capitals', 'skopje', 'Skopje', rw_normalise('Skopje')),
+  ('geo-europe-capitals', 'podgorica', 'Podgorica', rw_normalise('Podgorica')),
+  ('geo-europe-capitals', 'tirana', 'Tirana', rw_normalise('Tirana')),
+  ('geo-europe-capitals', 'chisinau', 'Chisinau', rw_normalise('Chisinau')),
+  ('geo-europe-capitals', 'nicosia', 'Nicosia', rw_normalise('Nicosia'))
+  on conflict do nothing;
+insert into rejected_answers (question_id, reject_norm) values ('geo-europe-capitals', rw_normalise('Edinburgh')), ('geo-europe-capitals', rw_normalise('Cardiff')), ('geo-europe-capitals', rw_normalise('Belfast')), ('geo-europe-capitals', rw_normalise('Geneva')), ('geo-europe-capitals', rw_normalise('Istanbul')), ('geo-europe-capitals', rw_normalise('Ankara')), ('geo-europe-capitals', rw_normalise('Tbilisi')), ('geo-europe-capitals', rw_normalise('Yerevan')), ('geo-europe-capitals', rw_normalise('Baku')) on conflict do nothing;
+insert into questions (id, text, category, difficulty, source, as_of, last_verified, active, inactive_reason, family) values ('fod-pasta', 'Name a shape or type of Italian pasta', 'Food & Drink', 1, 'Oretta Zanini De Vita, Encyclopedia of Pasta', null, null, true, null, null)
+  on conflict (id) do update set text = excluded.text, category = excluded.category, difficulty = excluded.difficulty, source = excluded.source, as_of = excluded.as_of, active = excluded.active, inactive_reason = excluded.inactive_reason, family = excluded.family, updated_at = now();
+insert into valid_answers (question_id, key, canonical, seed_weight) values ('fod-pasta', 'spaghetti', 'Spaghetti', 80),
+  ('fod-pasta', 'penne', 'Penne', 60),
+  ('fod-pasta', 'fusilli', 'Fusilli', 40),
+  ('fod-pasta', 'lasagne', 'Lasagne', 40),
+  ('fod-pasta', 'macaroni', 'Macaroni', 35),
+  ('fod-pasta', 'tagliatelle', 'Tagliatelle', 30),
+  ('fod-pasta', 'farfalle', 'Farfalle', 25),
+  ('fod-pasta', 'linguine', 'Linguine', 25),
+  ('fod-pasta', 'ravioli', 'Ravioli', 30),
+  ('fod-pasta', 'fettuccine', 'Fettuccine', 20),
+  ('fod-pasta', 'rigatoni', 'Rigatoni', 20),
+  ('fod-pasta', 'tortellini', 'Tortellini', 20),
+  ('fod-pasta', 'cannelloni', 'Cannelloni', 15),
+  ('fod-pasta', 'conchiglie', 'Conchiglie', 8),
+  ('fod-pasta', 'orzo', 'Orzo', 8),
+  ('fod-pasta', 'pappardelle', 'Pappardelle', 8),
+  ('fod-pasta', 'gnocchi', 'Gnocchi', 10),
+  ('fod-pasta', 'vermicelli', 'Vermicelli', 6),
+  ('fod-pasta', 'orecchiette', 'Orecchiette', 5),
+  ('fod-pasta', 'ziti', 'Ziti', 4),
+  ('fod-pasta', 'bucatini', 'Bucatini', 3),
+  ('fod-pasta', 'capellini', 'Capellini', 3),
+  ('fod-pasta', 'cavatappi', 'Cavatappi', 2),
+  ('fod-pasta', 'ditalini', 'Ditalini', 1.5),
+  ('fod-pasta', 'paccheri', 'Paccheri', 2),
+  ('fod-pasta', 'radiatori', 'Radiatori', 1),
+  ('fod-pasta', 'rotini', 'Rotini', 2),
+  ('fod-pasta', 'strozzapreti', 'Strozzapreti', 1),
+  ('fod-pasta', 'trofie', 'Trofie', 1.5),
+  ('fod-pasta', 'cappelletti', 'Cappelletti', 1),
+  ('fod-pasta', 'agnolotti', 'Agnolotti', 1),
+  ('fod-pasta', 'tortelloni', 'Tortelloni', 2),
+  ('fod-pasta', 'campanelle', 'Campanelle', 0.5),
+  ('fod-pasta', 'gemelli', 'Gemelli', 1),
+  ('fod-pasta', 'mafaldine', 'Mafaldine', 0.5),
+  ('fod-pasta', 'stelline', 'Stelline', 0.5),
+  ('fod-pasta', 'anelli', 'Anelli', 0.5),
+  ('fod-pasta', 'casarecce', 'Casarecce', 1),
+  ('fod-pasta', 'maltagliati', 'Maltagliati', 0.3),
+  ('fod-pasta', 'pici', 'Pici', 0.5),
+  ('fod-pasta', 'garganelli', 'Garganelli', 0.4),
+  ('fod-pasta', 'mezzelune', 'Mezzelune', 0.3),
+  ('fod-pasta', 'lumache', 'Lumache', 0.4),
+  ('fod-pasta', 'manicotti', 'Manicotti', 1),
+  ('fod-pasta', 'spaghettini', 'Spaghettini', 0.6),
+  ('fod-pasta', 'tagliolini', 'Tagliolini', 0.6),
+  ('fod-pasta', 'fregola', 'Fregola', 0.3),
+  ('fod-pasta', 'cavatelli', 'Cavatelli', 0.5),
+  ('fod-pasta', 'sedanini', 'Sedanini', 0.2),
+  ('fod-pasta', 'tortiglioni', 'Tortiglioni', 1),
+  ('fod-pasta', 'ditali', 'Ditali', 0.4),
+  ('fod-pasta', 'mezze-maniche', 'Mezze maniche', 0.3),
+  ('fod-pasta', 'calamarata', 'Calamarata', 0.2),
+  ('fod-pasta', 'bigoli', 'Bigoli', 0.2),
+  ('fod-pasta', 'corzetti', 'Corzetti', 0.1),
+  ('fod-pasta', 'lasagnette', 'Lasagnette', 0.1),
+  ('fod-pasta', 'pastina', 'Pastina', 0.4)
+  on conflict (question_id, key) do update set canonical = excluded.canonical, seed_weight = excluded.seed_weight, active = true;
+insert into answer_aliases (question_id, answer_key, alias, alias_norm) values ('fod-pasta', 'spaghetti', 'Spaghetti', rw_normalise('Spaghetti')),
+  ('fod-pasta', 'penne', 'Penne', rw_normalise('Penne')),
+  ('fod-pasta', 'fusilli', 'Fusilli', rw_normalise('Fusilli')),
+  ('fod-pasta', 'lasagne', 'Lasagne', rw_normalise('Lasagne')),
+  ('fod-pasta', 'lasagne', 'Lasagna', rw_normalise('Lasagna')),
+  ('fod-pasta', 'macaroni', 'Macaroni', rw_normalise('Macaroni')),
+  ('fod-pasta', 'tagliatelle', 'Tagliatelle', rw_normalise('Tagliatelle')),
+  ('fod-pasta', 'farfalle', 'Farfalle', rw_normalise('Farfalle')),
+  ('fod-pasta', 'farfalle', 'Bow ties', rw_normalise('Bow ties')),
+  ('fod-pasta', 'linguine', 'Linguine', rw_normalise('Linguine')),
+  ('fod-pasta', 'linguine', 'Linguini', rw_normalise('Linguini')),
+  ('fod-pasta', 'ravioli', 'Ravioli', rw_normalise('Ravioli')),
+  ('fod-pasta', 'fettuccine', 'Fettuccine', rw_normalise('Fettuccine')),
+  ('fod-pasta', 'fettuccine', 'Fettucine', rw_normalise('Fettucine')),
+  ('fod-pasta', 'fettuccine', 'Fettuccini', rw_normalise('Fettuccini')),
+  ('fod-pasta', 'rigatoni', 'Rigatoni', rw_normalise('Rigatoni')),
+  ('fod-pasta', 'tortellini', 'Tortellini', rw_normalise('Tortellini')),
+  ('fod-pasta', 'cannelloni', 'Cannelloni', rw_normalise('Cannelloni')),
+  ('fod-pasta', 'conchiglie', 'Conchiglie', rw_normalise('Conchiglie')),
+  ('fod-pasta', 'conchiglie', 'Shells', rw_normalise('Shells')),
+  ('fod-pasta', 'orzo', 'Orzo', rw_normalise('Orzo')),
+  ('fod-pasta', 'pappardelle', 'Pappardelle', rw_normalise('Pappardelle')),
+  ('fod-pasta', 'gnocchi', 'Gnocchi', rw_normalise('Gnocchi')),
+  ('fod-pasta', 'vermicelli', 'Vermicelli', rw_normalise('Vermicelli')),
+  ('fod-pasta', 'orecchiette', 'Orecchiette', rw_normalise('Orecchiette')),
+  ('fod-pasta', 'ziti', 'Ziti', rw_normalise('Ziti')),
+  ('fod-pasta', 'bucatini', 'Bucatini', rw_normalise('Bucatini')),
+  ('fod-pasta', 'capellini', 'Capellini', rw_normalise('Capellini')),
+  ('fod-pasta', 'capellini', 'Angel hair', rw_normalise('Angel hair')),
+  ('fod-pasta', 'cavatappi', 'Cavatappi', rw_normalise('Cavatappi')),
+  ('fod-pasta', 'ditalini', 'Ditalini', rw_normalise('Ditalini')),
+  ('fod-pasta', 'paccheri', 'Paccheri', rw_normalise('Paccheri')),
+  ('fod-pasta', 'radiatori', 'Radiatori', rw_normalise('Radiatori')),
+  ('fod-pasta', 'rotini', 'Rotini', rw_normalise('Rotini')),
+  ('fod-pasta', 'strozzapreti', 'Strozzapreti', rw_normalise('Strozzapreti')),
+  ('fod-pasta', 'trofie', 'Trofie', rw_normalise('Trofie')),
+  ('fod-pasta', 'cappelletti', 'Cappelletti', rw_normalise('Cappelletti')),
+  ('fod-pasta', 'agnolotti', 'Agnolotti', rw_normalise('Agnolotti')),
+  ('fod-pasta', 'tortelloni', 'Tortelloni', rw_normalise('Tortelloni')),
+  ('fod-pasta', 'campanelle', 'Campanelle', rw_normalise('Campanelle')),
+  ('fod-pasta', 'gemelli', 'Gemelli', rw_normalise('Gemelli')),
+  ('fod-pasta', 'mafaldine', 'Mafaldine', rw_normalise('Mafaldine')),
+  ('fod-pasta', 'mafaldine', 'Mafalde', rw_normalise('Mafalde')),
+  ('fod-pasta', 'stelline', 'Stelline', rw_normalise('Stelline')),
+  ('fod-pasta', 'anelli', 'Anelli', rw_normalise('Anelli')),
+  ('fod-pasta', 'anelli', 'Anellini', rw_normalise('Anellini')),
+  ('fod-pasta', 'casarecce', 'Casarecce', rw_normalise('Casarecce')),
+  ('fod-pasta', 'maltagliati', 'Maltagliati', rw_normalise('Maltagliati')),
+  ('fod-pasta', 'pici', 'Pici', rw_normalise('Pici')),
+  ('fod-pasta', 'garganelli', 'Garganelli', rw_normalise('Garganelli')),
+  ('fod-pasta', 'mezzelune', 'Mezzelune', rw_normalise('Mezzelune')),
+  ('fod-pasta', 'lumache', 'Lumache', rw_normalise('Lumache')),
+  ('fod-pasta', 'manicotti', 'Manicotti', rw_normalise('Manicotti')),
+  ('fod-pasta', 'spaghettini', 'Spaghettini', rw_normalise('Spaghettini')),
+  ('fod-pasta', 'tagliolini', 'Tagliolini', rw_normalise('Tagliolini')),
+  ('fod-pasta', 'tagliolini', 'Taglierini', rw_normalise('Taglierini')),
+  ('fod-pasta', 'fregola', 'Fregola', rw_normalise('Fregola')),
+  ('fod-pasta', 'cavatelli', 'Cavatelli', rw_normalise('Cavatelli')),
+  ('fod-pasta', 'sedanini', 'Sedanini', rw_normalise('Sedanini')),
+  ('fod-pasta', 'tortiglioni', 'Tortiglioni', rw_normalise('Tortiglioni')),
+  ('fod-pasta', 'ditali', 'Ditali', rw_normalise('Ditali')),
+  ('fod-pasta', 'mezze-maniche', 'Mezze maniche', rw_normalise('Mezze maniche')),
+  ('fod-pasta', 'calamarata', 'Calamarata', rw_normalise('Calamarata')),
+  ('fod-pasta', 'bigoli', 'Bigoli', rw_normalise('Bigoli')),
+  ('fod-pasta', 'corzetti', 'Corzetti', rw_normalise('Corzetti')),
+  ('fod-pasta', 'lasagnette', 'Lasagnette', rw_normalise('Lasagnette')),
+  ('fod-pasta', 'pastina', 'Pastina', rw_normalise('Pastina'))
+  on conflict do nothing;
+insert into rejected_answers (question_id, reject_norm) values ('fod-pasta', rw_normalise('Noodles')), ('fod-pasta', rw_normalise('Ramen')), ('fod-pasta', rw_normalise('Udon')), ('fod-pasta', rw_normalise('Couscous')) on conflict do nothing;
 insert into achievements (id, name, description) values ('the-rarest', 'The Rarest Answer', 'Find the one answer that makes the best possible score on a hole'),
   ('first-birdie', 'First Birdie', 'Score a birdie'),
   ('first-eagle', 'First Eagle', 'Score an eagle'),
@@ -16600,7 +18591,7 @@ insert into achievements (id, name, description) values ('the-rarest', 'The Rare
   ('break-30', 'Breaking 30', 'Finish under 30 strokes'),
   ('break-25', 'Breaking 25', 'Finish under 25 strokes'),
   ('bogey-free', 'Bogey-Free Round', 'No hole over par'),
-  ('attack-streak', 'Successful Attack Streak', 'Three improving Attack the Pin shots in a row'),
+  ('attack-streak', 'Mulligan Master', 'Three successful mulligans in a row'),
   ('scratch', 'Scratch Handicap', 'Reach a full (non-provisional) handicap of 0.0 or better'),
   ('top-1', 'Top 1% Finish', 'Finish in the top 1% of the daily field'),
   ('club-champion', 'Club Champion', 'Win a Private Clubhouse championship'),

@@ -2,7 +2,7 @@
 //  LocalSession  — demo/prototype: engine runs in the browser, saved to localStorage.
 //  RemoteSession — production: every decision comes from the Supabase RPCs.
 
-import { newRound, applyInitial, applyAttack, bankHole, advance, canAttack, holeComplete, recordPractice } from '../engine/scoring.js';
+import { newRound, applyInitial, applyAttack, applyAttackTimeout, bankHole, advance, canAttack, holeComplete, recordPractice } from '../engine/scoring.js';
 import { store } from './store.js';
 
 /** Remove a day's saved round and its history entry (used for stale rounds and manual resets). */
@@ -36,7 +36,8 @@ export class LocalSession {
     if (this.round.openedHole !== this.round.current) { this.round.openedHole = this.round.current; this.round.openedAt = Date.now(); this.save(); }
     return this.round.openedAt;
   }
-  markAttackOpened() { this.round.attackOpenedAt = Date.now(); this.save(); return this.round.attackOpenedAt; }
+  // Re-opening the mulligan on the same hole does not restart its clock.
+  markAttackOpened() { if (this.round.attackHole !== this.round.current || !this.round.attackOpenedAt) { this.round.attackHole = this.round.current; this.round.attackOpenedAt = Date.now(); this.save(); } return this.round.attackOpenedAt; }
 
   /**
    * Resolve "Did you mean…?" / ambiguity. With final=true (clock ran out or the
@@ -88,12 +89,12 @@ export class LocalSession {
     const i = this.round.current;
     if (declined) final = true;
     if (Date.now() > (this.round.attackOpenedAt || 0) + ((this.cfg.shotClock || 25) + 3) * 1000) final = true;
-    if (final && !String(input).trim()) return { kind: 'cancelled' };
+    const outOfTime = () => { const out = applyAttackTimeout(this.round, i, this.cfg); this.save(); return { kind: 'scored', result: 'timeout', attempt: out.attempt, hole: this.hole }; };
+    if (final && !String(input).trim()) return outOfTime();
     const res = await this.resolve(i, input, final && !declined, declined);
     if (res.status === 'empty' || res.status === 'ambiguous' || res.status === 'suggest') return { kind: res.status, options: res.options };
-    if (res.status === 'incorrect') return final && !declined ? { kind: 'cancelled' } : { kind: 'practice' };
+    if (res.status === 'incorrect') return final && !declined ? outOfTime() : { kind: 'practice' };
     const out = applyAttack(this.round, i, res, this.cfg, { input, ms });
-    if (out.result === 'duplicate') return { kind: 'duplicate' };
     this.save();
     return { kind: 'scored', result: out.result, attempt: out.attempt, hole: this.hole };
   }
@@ -129,7 +130,7 @@ export class RemoteSession {
     this.daily.questions[i] = r.question; h.question = r.question; h.openedAt = Date.now();
     return h.openedAt;
   }
-  async markAttackOpened() { await this.service.beginAttack(this.round.id, this.round.current + 1); return Date.now(); }
+  async markAttackOpened() { const r = await this.service.beginAttack(this.round.id, this.round.current + 1); return Number(r?.openedAt) || Date.now(); }
   _apply(r) {
     if (r.round) {
       const opened = this.round?.holes.map(h => h.openedAt);

@@ -16,7 +16,7 @@ create table if not exists scoring_config (
   t_par                     numeric not null default 0.15,
   incorrect_rel             int not null default 2,
   skip_rel                  int not null default 3,
-  attacks_per_round         int not null default 3,
+  attacks_per_round         int not null default 1,   -- the mulligan
   attack_same_penalty       int not null default 1,
   attack_incorrect_penalty  int not null default 2,
   smoothing_prior           int not null default 200,
@@ -40,6 +40,19 @@ alter table scoring_config add column if not exists timeout_rel int not null def
 alter table scoring_config drop constraint if exists thresholds_ordered;
 alter table scoring_config add constraint thresholds_ordered check (0 < t_eagle and t_eagle < t_birdie and t_birdie < t_par and t_par < 1);
 update scoring_config set shot_clock_seconds = 20 where shot_clock_seconds = 25;
+update scoring_config set attacks_per_round = 1 where attacks_per_round = 3;
+-- Revision 4: rank-based rarity bands (fractions of player responses, rarest first;
+-- double bogey = the rest), triple bogey on time-out, mulligan restrictions.
+alter table scoring_config add column if not exists b_eagle  numeric not null default 0.005;
+alter table scoring_config add column if not exists b_birdie numeric not null default 0.045;
+alter table scoring_config add column if not exists b_par    numeric not null default 0.25;
+alter table scoring_config add column if not exists b_bogey  numeric not null default 0.45;
+alter table scoring_config add column if not exists mulligan_min_rel int not null default 0;          -- only on holes at par or worse
+alter table scoring_config add column if not exists mulligan_timeout_penalty int not null default 1;
+alter table scoring_config add column if not exists scoring_version int not null default 3;
+alter table scoring_config drop constraint if exists bands_valid;
+alter table scoring_config add constraint bands_valid check (b_eagle >= 0 and b_birdie >= 0 and b_par >= 0 and b_bogey >= 0 and b_eagle + b_birdie + b_par + b_bogey <= 1);
+update scoring_config set timeout_rel = 3, skip_rel = 3, scoring_version = 4 where scoring_version < 4;
 
 -- ───────────────────────── Players ─────────────────────────
 create table if not exists profiles (
@@ -59,7 +72,7 @@ create table if not exists questions (
   id             text primary key,
   text           text not null,
   category       text not null,
-  difficulty     smallint not null check (difficulty between 1 and 3),
+  difficulty     smallint not null check (difficulty between 1 and 4),   -- 1 accessible · 2 moderate · 3 difficult · 4 exceptional
   source         text,
   as_of          text,
   last_verified  date,
@@ -69,6 +82,9 @@ create table if not exists questions (
   created_at     timestamptz not null default now(),
   updated_at     timestamptz not null default now()
 );
+alter table questions drop constraint if exists questions_difficulty_check;
+alter table questions add constraint questions_difficulty_check check (difficulty between 1 and 4);
+alter table questions add column if not exists family text;   -- question-structure family: at most one per day
 create index if not exists questions_active_difficulty on questions (active, difficulty);
 
 create table if not exists valid_answers (
@@ -120,6 +136,7 @@ create table if not exists holes (
   par         smallint not null check (par between 3 and 5),
   primary key (course_id, number)
 );
+alter table holes add column if not exists difficulty smallint not null default 2 check (difficulty between 1 and 4);
 
 create table if not exists daily_challenges (
   id          bigserial primary key,
@@ -153,6 +170,7 @@ create table if not exists popularity_snapshots (
 );
 alter table questions add column if not exists rarest_key text;
 alter table popularity_snapshots add column if not exists is_rarest boolean not null default false;
+alter table popularity_snapshots add column if not exists band text check (band in ('rarest', 'eagle', 'birdie', 'par', 'bogey', 'double'));
 create unique index if not exists one_rarest_per_question on popularity_snapshots (challenge_id, question_id) where is_rarest;
 
 -- ───────────────────────── Rounds ─────────────────────────

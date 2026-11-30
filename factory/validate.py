@@ -1,0 +1,130 @@
+"""Automated checks, difficulty grading and balanced selection.
+
+Every candidate gets a `checks` report. A candidate is publishable only if every
+check passes; it is still stored as 'pending' until a person approves it in the
+admin review queue (rw_admin_review)."""
+from __future__ import annotations
+
+import json
+import math
+import re
+import subprocess
+from collections import Counter, defaultdict
+
+from .core import FACTORY, ROOT, WORK, Question, normalise, source
+
+MIN_ANSWERS = {1: 25, 2: 25, 3: 15, 4: 12}
+MAX_PER_FAMILY = 10
+MAX_SOURCE_SHARE = 0.3
+REPETITIVE = re.compile(r'beginning with the letter|starting with the letter|\bin (19|20)\d\d\b(?!.*(to|–|-))', re.I)
+BLOCKLIST = {normalise(w) for w in (FACTORY / 'blocklist.txt').read_text(encoding='utf-8').split('\n') if w.strip() and not w.startswith('#')}
+
+
+def grade(q: Question) -> int:
+    """Estimated difficulty from the shape of the answer list:
+    lots of answers with a few very obvious ones → accessible; a short list or
+    no obvious answers → hard. Labelled 'estimated' until real play data exists."""
+    w = sorted((a.weight for a in q.answers), reverse=True)
+    total = sum(w) or 1
+    top5 = sum(w[:5]) / total
+    n = len(w)
+    if n >= 60 and top5 >= 0.25:
+        return 1
+    if n >= 30 and top5 >= 0.12:
+        return 2
+    if n >= 15:
+        return 3
+    return 4
+
+
+def check(q: Question, existing_texts: set[str]) -> dict:
+    src = source(q.source_id)
+    n = len(q.answers)
+    weights = [a.weight for a in q.answers]
+    mean = sum(weights) / n if n else 0
+    cv = (math.sqrt(sum((x - mean) ** 2 for x in weights) / n) / mean) if n and mean else 0
+    bad_words = [a.canonical for a in q.answers if normalise(a.canonical) in BLOCKLIST or any(normalise(x) in BLOCKLIST for x in a.aliases)]
+    numeric = [a.canonical for a in q.answers if sum(ch.isdigit() for ch in a.canonical) > len(a.canonical) / 2]
+    q.difficulty = q.difficulty or grade(q)
+    c = {
+        # Non-commercial or blocked sources never load. Unverified licences may load for review,
+        # but rw_question_publishable() keeps them out of play until a person verifies the licence.
+        'licence': {'ok': bool(src['commercial_ok']) and src['status'] == 'active',
+                    'detail': f"{src['licence']} · commercial_ok={src['commercial_ok']} · verified={src['licence_verified']} · {src['status']}"},
+        'answers': {'ok': n >= MIN_ANSWERS[q.difficulty], 'detail': f'{n} answers (min {MIN_ANSWERS[q.difficulty]} at difficulty {q.difficulty})'},
+        'not_repetitive': {'ok': not REPETITIVE.search(q.text), 'detail': 'no letter- or single-date variants'},
+        'popularity_spread': {'ok': cv >= 0.3, 'detail': f'coefficient of variation {cv:.2f} (needs ≥ 0.30 for meaningful rarity)'},
+        'content': {'ok': not bad_words, 'detail': f'blocked words: {bad_words[:5]}' if bad_words else 'clean'},
+        'clean_answers': {'ok': len(numeric) <= n * 0.05, 'detail': f'{len(numeric)} mostly-numeric answers'},
+        'new_question': {'ok': normalise(q.text) not in existing_texts, 'detail': 'not already in the bank'},
+    }
+    return c
+
+
+def engine_check(questions: list[Question]) -> dict:
+    """Run the game's own JS engine: designate the rarest answer, band every answer,
+    and confirm exactly one answer can make the minimum score on every par."""
+    path = WORK / 'engine_input.json'
+    path.write_text(json.dumps([{'id': q.id, 'answers': [{'key': None, 'c': a.canonical, 'w': a.weight} for a in q.answers]} for q in questions]))
+    out = subprocess.run(['node', str(ROOT / 'tools' / 'factory_validate.mjs'), str(path)], capture_output=True, text=True, check=True)
+    return json.loads(out.stdout)
+
+
+def jaccard(a: Question, b: Question, k: int = 60) -> float:
+    sa = {normalise(x.canonical) for x in sorted(a.answers, key=lambda x: -x.weight)[:k]}
+    sb = {normalise(x.canonical) for x in sorted(b.answers, key=lambda x: -x.weight)[:k]}
+    return len(sa & sb) / max(1, len(sa | sb))
+
+
+def existing_bank_texts() -> set[str]:
+    out = subprocess.run(['node', '-e', "import('./data/questions.js').then(m=>console.log(JSON.stringify(m.QUESTIONS.map(q=>q.q))))"],
+                         capture_output=True, text=True, check=True, cwd=ROOT)
+    return {normalise(t) for t in json.loads(out.stdout)}
+
+
+def validate_all(questions: list[Question]) -> list[Question]:
+    existing = existing_bank_texts()
+    eng = engine_check(questions)
+    for q in questions:
+        q.checks = check(q, existing)
+        e = eng.get(q.id, {})
+        q.checks['exclusive_minimum'] = {'ok': not e.get('problems'), 'detail': '; '.join(e.get('problems', [])) or f"rarest: {e.get('rarest')}"}
+        q.checks['bands'] = {'ok': e.get('bands', {}).get('eagle_birdie_mass', 1) <= 0.06,
+                             'detail': json.dumps(e.get('bands', {}))}
+    # near-duplicates: same answers under different wording → keep the larger
+    ok = [q for q in questions if all(c['ok'] for c in q.checks.values())]
+    ok.sort(key=lambda q: -len(q.answers))
+    for i, a in enumerate(ok):
+        for b in ok[:i]:
+            if b.checks.get('near_duplicate', {}).get('ok', True) and jaccard(a, b) > 0.6:
+                a.checks['near_duplicate'] = {'ok': False, 'detail': f'overlaps {b.id}'}
+                break
+        else:
+            a.checks['near_duplicate'] = {'ok': True, 'detail': 'distinct'}
+    return questions
+
+
+def passes(q: Question) -> bool:
+    return all(c['ok'] for c in q.checks.values())
+
+
+def select(questions: list[Question], target: int) -> list[Question]:
+    """Balanced pick: round-robin across categories (best first), at most
+    MAX_PER_FAMILY per question structure and MAX_SOURCE_SHARE per source."""
+    good = [q for q in questions if passes(q)]
+    score = lambda q: math.log(len(q.answers)) + (0.5 if q.difficulty in (2, 3) else 0)
+    by_cat = defaultdict(list)
+    for q in sorted(good, key=score, reverse=True):
+        by_cat[q.category].append(q)
+    fam, src, chosen = Counter(), Counter(), []
+    cap_src = max(1, int(target * MAX_SOURCE_SHARE))
+    while len(chosen) < target and any(by_cat.values()):
+        for cat in sorted(by_cat, key=lambda c: sum(1 for x in chosen if x.category == c)):
+            while by_cat[cat]:
+                q = by_cat[cat].pop(0)
+                if fam[q.family] < MAX_PER_FAMILY and src[q.source_id] < cap_src:
+                    chosen.append(q); fam[q.family] += 1; src[q.source_id] += 1
+                    break
+            if len(chosen) >= target:
+                break
+    return chosen

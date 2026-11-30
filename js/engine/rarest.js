@@ -5,7 +5,7 @@
 //      (date, question, answer) so it rotates when a question comes round again
 //      and yesterday's reveal doesn't give tomorrow's answer away.
 import { hash32 } from './daily.js';
-import { tierFor, strokesForTier, minStrokes } from './scoring.js';
+import { tierFor, strokesForTier, minStrokes, assignBands } from './scoring.js';
 
 export function designateRarest(question, shares, dateKey, pinned = null) {
   const keys = question.answers.map(a => a.key);
@@ -19,11 +19,12 @@ export function designateRarest(question, shares, dateKey, pinned = null) {
  * Validation: on every par, exactly one distinct answer (the designated one) can
  * make the minimum score. Returns a list of problems (empty = valid).
  */
-export function validateExclusive(question, shares, designated, thresholds) {
+export function validateExclusive(question, shares, designated, bands) {
   const problems = [];
   if (!question.answers.some(a => a.key === designated)) problems.push(`${question.id}: designated answer "${designated}" is not an accepted answer`);
+  const band = assignBands(question.answers.map(a => a.key), shares, designated, bands);
   for (const par of [3, 4, 5]) {
-    const atMin = question.answers.filter(a => strokesForTier(par, tierFor(shares[a.key], a.key === designated, par, thresholds)) === minStrokes(par));
+    const atMin = question.answers.filter(a => strokesForTier(par, tierFor(band[a.key], a.key === designated, par)) === minStrokes(par));
     if (atMin.length !== 1 || atMin[0].key !== designated) problems.push(`${question.id}: par ${par} has ${atMin.length} answers at the minimum score (${atMin.map(a => a.key).join(', ')})`);
   }
   return problems;

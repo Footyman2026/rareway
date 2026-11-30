@@ -9,6 +9,7 @@ import { buildIndex, matchAnswer } from '../engine/match.js';
 import { seedShares } from '../engine/bank.js';
 import { buildDailyCourse, rngFor, shuffled } from '../engine/daily.js';
 import { designateRarest } from '../engine/rarest.js';
+import { assignBands } from '../engine/scoring.js';
 
 const PINS = 'rareway:rarestPins';
 export const rarestPins = {
@@ -47,12 +48,20 @@ export class LocalService {
     return this._des.get(k);
   }
 
+  /** Rarity band of every answer for the day (frozen with the snapshot). */
+  bands(questionId, dateKey) {
+    const k = `${questionId}|${dateKey}`;
+    this._bandCache ||= new Map();
+    if (!this._bandCache.has(k)) { const q = this._q(questionId); this._bandCache.set(k, assignBands(q.answers.map(a => a.key), this._shares(questionId), this.designated(questionId, dateKey), this.cfg.bands)); }
+    return this._bandCache.get(k);
+  }
+
   /** Validate an answer and return its frozen (estimated) popularity and whether it is the rarest. */
   async check(questionId, input, dateKey = 'practice') {
     const q = this._q(questionId);
     const m = matchAnswer(input, q, this._index(questionId));
     if (m.status !== 'correct') return m;
-    return { ...m, share: this._shares(questionId)[m.key], estimated: true, rarest: m.key === this.designated(questionId, dateKey) };
+    return { ...m, share: this._shares(questionId)[m.key], band: this.bands(questionId, dateKey)[m.key], estimated: true, rarest: m.key === this.designated(questionId, dateKey) };
   }
 
   /** After a hole is finished: the most popular answers and one rare one. */
@@ -64,12 +73,12 @@ export class LocalService {
 
   /** Every accepted answer with its (estimated) popularity, most popular first. */
   allAnswers(questionId, dateKey = 'practice') {
-    const q = this._q(questionId), sh = this._shares(questionId), des = this.designated(questionId, dateKey);
-    return q.answers.map(a => ({ key: a.key, canonical: a.c, share: sh[a.key], estimated: true, rarest: a.key === des })).sort((a, b) => b.share - a.share || a.canonical.localeCompare(b.canonical));
+    const q = this._q(questionId), sh = this._shares(questionId), des = this.designated(questionId, dateKey), bd = this.bands(questionId, dateKey);
+    return q.answers.map(a => ({ key: a.key, canonical: a.c, share: sh[a.key], band: bd[a.key], estimated: true, rarest: a.key === des })).sort((a, b) => b.share - a.share || a.canonical.localeCompare(b.canonical));
   }
 
   practiceQuestion(category, excludeIds = []) {
-    const pool = QUESTIONS.filter(q => q.active !== false && (!category || q.category === category) && !excludeIds.includes(q.id));
+    const pool = QUESTIONS.filter(q => (q.active !== false || q.practice) && (!category || q.category === category) && !excludeIds.includes(q.id));
     const list = pool.length ? pool : QUESTIONS.filter(q => q.active !== false && (!category || q.category === category));
     const pick = shuffled(list, rngFor('practice', Date.now(), Math.random()))[0];
     return this.publicQuestion(pick.id);

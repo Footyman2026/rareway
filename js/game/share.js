@@ -48,7 +48,7 @@ export async function scorecardImage(round, { courseName = 'The Coastal Open' } 
     g.font = `48px ${sans}`; g.fillText(EMOJI[resultFor(h.par, h.strokes).code], x + cw / 2, gy + 150);
   });
   g.fillStyle = 'rgba(244,239,227,0.75)'; g.font = `400 30px ${sans}`;
-  g.fillText(`${s.underPar} hole${s.underPar === 1 ? '' : 's'} under par · ${s.attacksImproved}/${s.attacksUsed} attacks landed`, W / 2, 990);
+  g.fillText(`${s.underPar} hole${s.underPar === 1 ? '' : 's'} under par · ${s.attacksImproved}/${s.attacksUsed} mulligans landed`, W / 2, 990);
   g.fillStyle = '#c9a24a'; g.font = `italic 400 36px ${serif}`; g.fillText('The rarest answers go the furthest.', W / 2, 1180);
   return await new Promise(res => c.toBlob(res, 'image/png'));
 }

@@ -8,13 +8,13 @@ import { shareText, scorecardImage, EMOJI, LEGEND } from '../game/share.js';
 import { summarise, resultFor, fmtShare, fmtToPar, relLabel } from '../engine/scoring.js';
 import { fmtHandicap, netScore } from '../engine/handicap.js';
 import { secondsToRollover, dayIndex } from '../engine/daily.js';
-import { saveConfig, resetConfig, validateThresholds, DEFAULT_CONFIG } from '../engine/config.js';
+import { saveConfig, resetConfig, validateBands, DEFAULT_CONFIG, BAND_PRESETS } from '../engine/config.js';
 import { setSoundEnabled } from '../course/audio.js';
 import { seedShares } from '../engine/bank.js';
-import { tierFor, strokesForTier, minStrokes } from '../engine/scoring.js';
+import { tierFor, strokesForTier, minStrokes, assignBands } from '../engine/scoring.js';
 import { designateRarest, validateExclusive } from '../engine/rarest.js';
 import { rarestPins } from '../services/local-service.js';
-const tierLabel = (t) => ({ rarest: '★ the rarest answer', eagle: 'eagle band', birdie: 'birdie band', par: 'par band', bogey: 'bogey band' }[t] || '');
+const tierLabel = (t) => ({ rarest: '★ the rarest answer', eagle: 'eagle band', birdie: 'birdie band', par: 'par band', bogey: 'bogey band', double: 'double-bogey band' }[t] || '');
 
 const SYMCLS = { hio: 'hio', albatross: 'albatross', eagle: 'eagle', birdie: 'birdie', par: '', bogey: 'bogey', double: 'double', triple: 'triple', quad: 'quad' };
 const sym = (par, strokes) => { const r = resultFor(par, strokes); return `<span class="sym ${SYMCLS[r.code]}" title="${r.label}">${strokes}</span>`; };
@@ -55,7 +55,7 @@ export function homeView(root, { cfg, service }) {
     <div class="grid3">
       <div class="card"><div class="kicker">1 · Tee off</div><h3>Answer the question</h3><p>Every hole is an open question with many correct answers — “Name a European capital”, “Name a chemical element”.</p></div>
       <div class="card"><div class="kicker">2 · Go rare</div><h3>Rarity sets your score</h3><p>Every question hides <b>one rarest answer</b> — the only answer that makes a hole-in-one (or an albatross on a par 5). Everything else scores by how few players give it. Wrong guesses are free practice swings.</p></div>
-      <div class="card"><div class="kicker">3 · Attack the Pin</div><h3>Risk it for a better score</h3><p>Three times a round, swap a good answer for a rarer one. Land it and your score improves — miss and you drop shots.</p></div>
+      <div class="card"><div class="kicker">3 · Mulligan</div><h3>One retake per round</h3><p>Once a round, on a hole at par or worse, try a rarer answer. Land it and your score improves — miss and you drop a shot.</p></div>
     </div>
     <h2 class="section-title">The scoring</h2>
     ${scoringTable(cfg)}
@@ -68,19 +68,20 @@ export function homeView(root, { cfg, service }) {
 }
 
 export function scoringTable(cfg) {
-  const t = cfg.thresholds, pc = (x) => `${+(x * 100).toFixed(2)}%`;
+  const b = cfg.bands, pc = (x) => `${+(x * 100).toFixed(2)}%`;
+  const dbl = Math.max(0, 1 - b.eagle - b.birdie - b.par - b.bogey);
   return `<table class="rules">
     <thead><tr><th>Result</th><th>How</th><th style="text-align:center">Par 3</th><th style="text-align:center">Par 4</th><th style="text-align:center">Par 5</th></tr></thead>
     <tbody>
       <tr class="rarest-row"><td><span class="sym hio">★</span> <b>The rarest answer</b></td><td>The one designated answer — exclusive</td><td align="center"><b>1</b></td><td align="center"><b>1</b></td><td align="center"><b>2</b></td></tr>
-      <tr><td><span class="sym eagle">E</span> Eagle</td><td>Given by fewer than ${pc(t.eagle)} of players</td><td align="center">—</td><td align="center">2</td><td align="center">3</td></tr>
-      <tr><td><span class="sym birdie">B</span> Birdie</td><td>Fewer than ${pc(t.birdie)}${''} (on a par 3, anything under ${pc(t.birdie)})</td><td align="center">2</td><td align="center">3</td><td align="center">4</td></tr>
-      <tr><td><span class="sym">P</span> Par</td><td>Up to ${pc(t.par)}</td><td align="center">3</td><td align="center">4</td><td align="center">5</td></tr>
-      <tr><td><span class="sym bogey">B</span> Bogey</td><td>More than ${pc(t.par)} — the obvious answers</td><td align="center">4</td><td align="center">5</td><td align="center">6</td></tr>
-      <tr><td><span class="sym double">D</span> Double bogey</td><td>No accepted answer before the ${cfg.shotClock}-second clock runs out</td><td align="center">5</td><td align="center">6</td><td align="center">7</td></tr>
-      <tr><td><span class="sym triple">T</span> Triple bogey</td><td>Picked up</td><td align="center">6</td><td align="center">7</td><td align="center">8</td></tr>
+      <tr><td><span class="sym eagle">E</span> Eagle</td><td>The rarest ${pc(b.eagle)} of the remaining answers</td><td align="center">—</td><td align="center">2</td><td align="center">3</td></tr>
+      <tr><td><span class="sym birdie">B</span> Birdie</td><td>The next ${pc(b.birdie)} (on a par 3, eagle answers score a birdie)</td><td align="center">2</td><td align="center">3</td><td align="center">4</td></tr>
+      <tr><td><span class="sym">P</span> Par</td><td>The next ${pc(b.par)}</td><td align="center">3</td><td align="center">4</td><td align="center">5</td></tr>
+      <tr><td><span class="sym bogey">B</span> Bogey</td><td>The next ${pc(b.bogey)}</td><td align="center">4</td><td align="center">5</td><td align="center">6</td></tr>
+      <tr><td><span class="sym double">D</span> Double bogey</td><td>The most common ${pc(dbl)} — the obvious answers</td><td align="center">5</td><td align="center">6</td><td align="center">7</td></tr>
+      <tr><td><span class="sym triple">T</span> Triple bogey</td><td>No accepted answer before the ${cfg.shotClock}-second clock runs out, or picked up</td><td align="center">6</td><td align="center">7</td><td align="center">8</td></tr>
     </tbody></table>
-    <p class="muted" style="font-size:14px;margin-top:8px">Unrecognised answers are <b>just a practice swing</b>: no penalty, the clock keeps running, try again.</p>`;
+    <p class="muted" style="font-size:14px;margin-top:8px">Answers are ranked from rarest to most common; the percentages are shares of all the answers players give. Unrecognised answers are <b>just a practice swing</b>: no penalty, the clock keeps running, try again.</p>`;
 }
 
 // ───────────────────────── Play / Practice ─────────────────────────
@@ -146,7 +147,7 @@ export async function scorecardView(root, { cfg, date, service }) {
       <div class="stats">
         <div class="stat ${s.rarestFound.length ? 'rarest-stat' : ''}"><div class="k">${s.rarestFound.length ? '★ The rarest answer' : 'Rarest answer'}</div><div class="v">${s.rarest ? esc(s.rarest.canonical) : '—'}</div><div class="s">${s.rarestFound.length ? `Found on ${s.rarestFound.map(r => 'hole ' + r.hole).join(' & ')} — the single best answer` : s.rarest ? `${fmtShare(s.rarest.share)}${s.rarest.estimated ? ' (estimated)' : ''} · hole ${s.rarest.hole}` : 'No accepted answers'}</div></div>
         <div class="stat"><div class="k">Best hole</div><div class="v">${s.bestHole ? `Hole ${s.bestHole.hole}` : '—'}</div><div class="s">${s.bestHole ? `${resultFor(s.bestHole.par, s.bestHole.strokes).label} · ${relLabel(s.bestHole.rel)}` : ''}</div></div>
-        <div class="stat"><div class="k">Attack the Pin</div><div class="v">${s.attacksUsed ? `${s.attacksImproved}/${s.attacksUsed}` : 'Not used'}</div><div class="s">${s.attacksUsed ? `${Math.round(s.attackSuccessRate * 100)}% success` : 'All three attacks expired'}</div></div>
+        <div class="stat"><div class="k">Mulligan</div><div class="v">${s.attacksUsed ? `${s.attacksImproved}/${s.attacksUsed}` : 'Not used'}</div><div class="s">${s.attacksUsed ? `${Math.round(s.attackSuccessRate * 100)}% success` : 'Mulligan not used'}</div></div>
         <div class="stat"><div class="k">Personal best</div><div class="v">${prevBest == null ? 'First round' : s.strokes < prevBest ? 'New best!' : `${prevBest} strokes`}</div><div class="s">${prevBest == null ? 'This sets your benchmark' : s.strokes < prevBest ? `Beat ${prevBest} by ${prevBest - s.strokes}` : `${s.strokes - prevBest} off your best`}</div></div>
         <div class="stat"><div class="k">Rareway Handicap</div><div class="v">${fmtHandicap(hcp.index)}${hcp.provisional && hcp.index != null ? ' <span style="font-size:14px" class="muted">prov.</span>' : ''}</div><div class="s">${fresh && fresh.before?.index != null && hcp.index != null ? `Was ${fmtHandicap(fresh.before.index)} → ${hcp.index < fresh.before.index ? 'down' : hcp.index > fresh.before.index ? 'up' : 'unchanged'}` : hcp.index == null ? `${Math.max(0, cfg.handicap.minRounds - hcp.rounds)} more round(s) for a provisional handicap` : `${hcp.rounds} rounds counted`}</div></div>
         <div class="stat"><div class="k">Global ranking</div><div class="v">${service.mode === 'demo' ? '—' : '…'}</div><div class="s">${service.mode === 'demo' ? 'Shown when online — demo mode never invents rankings' : 'Loading'}</div></div>
@@ -165,7 +166,7 @@ export async function scorecardView(root, { cfg, date, service }) {
               <span class="sym ${SYMCLS[resultFor(h.par, h.strokes).code]}">${h.strokes}</span>
             </summary>
             <div class="ha-body">
-              <ol class="ha-plays">${h.attempts.map(at => `<li>${at.type === 'attack' ? '<b>Attack</b> ' : '<b>Shot</b> '}
+              <ol class="ha-plays">${h.attempts.map(at => `<li>${at.type === 'attack' ? '<b>Mulligan</b> ' : '<b>Shot</b> '}
                 ${at.status === 'skip' ? 'Picked up' : at.status === 'timeout' ? 'Out of time' : esc(at.canonical || at.input || '—')}
                 ${at.status === 'correct' ? ` · ${fmtShare(at.share)} · ${tierLabel(at.tier)}` : at.status === 'timeout' ? ' · <span class="warn">out of time</span>' : ''}
                 ${at.type === 'attack' ? ` → ${{ improved: 'improved', 'not-rarer': '+1 stroke' }[at.result] || ''}` : ''}
@@ -218,7 +219,7 @@ export async function scorecardView(root, { cfg, date, service }) {
     box.innerHTML = `
       <div class="ha-tools"><input type="search" placeholder="Search ${list.length} accepted answers…" aria-label="Search accepted answers"><span class="muted">${estimated ? 'Popularity is estimated' : 'Popularity from players'} · result shown for par ${h.par}</span></div>
       <div class="ha-scroll"><table class="admin ha-table"><thead><tr><th>#</th><th>Answer</th><th style="text-align:right">Popularity</th><th>Would score</th></tr></thead>
-      <tbody>${list.slice().sort((x, y) => (y.rarest - x.rarest) || (y.share - x.share)).map((a, n) => { const st = strokesForTier(h.par, tierFor(a.share, a.rarest, h.par, cfg.thresholds)); const r = resultFor(h.par, st); return `<tr class="${mine.has(a.key) ? 'you' : ''} ${a.rarest ? 'rarest-row' : ''}" data-s="${esc(a.canonical.toLowerCase())}"><td>${a.rarest ? '★' : n}</td><td>${esc(a.canonical)}${a.rarest ? '<span class="rarest-tag">The rarest answer</span>' : ''}${mine.has(a.key) ? ' <b>· you</b>' : ''}</td><td style="text-align:right">${fmtShare(a.share)}</td><td><span class="sym ${SYMCLS[r.code]}">${st}</span> ${r.label}</td></tr>`; }).join('')}</tbody></table></div>`;
+      <tbody>${list.slice().sort((x, y) => (y.rarest - x.rarest) || (y.share - x.share)).map((a, n) => { const st = strokesForTier(h.par, tierFor(a.band ?? 'bogey', a.rarest, h.par)); const r = resultFor(h.par, st); return `<tr class="${mine.has(a.key) ? 'you' : ''} ${a.rarest ? 'rarest-row' : ''}" data-s="${esc(a.canonical.toLowerCase())}"><td>${a.rarest ? '★' : n}</td><td>${esc(a.canonical)}${a.rarest ? '<span class="rarest-tag">The rarest answer</span>' : ''}${mine.has(a.key) ? ' <b>· you</b>' : ''}</td><td style="text-align:right">${fmtShare(a.share)}</td><td><span class="sym ${SYMCLS[r.code]}">${st}</span> ${r.label}</td></tr>`; }).join('')}</tbody></table></div>`;
     const inp = $('input', box), rows = $$('tbody tr', box);
     inp.addEventListener('input', () => { const t = inp.value.trim().toLowerCase(); rows.forEach(r => { r.hidden = t && !r.dataset.s.includes(t); }); });
   }));
@@ -290,23 +291,23 @@ export function howView(root, { cfg }) {
     <div class="kicker">How to play</div>
     <h1 class="section-title" style="margin-top:0">Nine holes. Nine questions. Go rare.</h1>
     <div class="grid3" style="margin-top:10px">
-      <div class="card"><h3>The course</h3><p>Every day at midnight UK time everyone gets the same nine questions — five par 4s, two par 3s and two par 5s (par 36). Par 3s are accessible questions; par 5s are more challenging.</p></div>
+      <div class="card"><h3>The course</h3><p>Every day at midnight UK time everyone gets the same nine questions — five par 4s, two par 3s and two par 5s (par 36). Each round has two accessible questions (the par 3s), four moderate, two difficult and one exceptional (hole 8).</p></div>
       <div class="card"><h3>Your answer is your shot</h3><p>Questions have many correct answers. The rarer your correct answer among all players, the better the shot. Spelling, capitals and punctuation are forgiven; small typos are accepted when they can’t be mistaken for another answer.</p></div>
       <div class="card"><h3>One rarest answer</h3><p>Hidden in every question is a single designated rarest answer — the only way to make a hole-in-one (an albatross on a par 5). It’s chosen before the day opens and revealed when your round ends.</p></div>
-      <div class="card"><h3>${cfg.shotClock} seconds a shot</h3><p>Unrecognised answers are just a practice swing — no penalty, keep trying until the clock runs out. No accepted answer in time is a double bogey; picking up is a triple bogey.</p></div>
+      <div class="card"><h3>${cfg.shotClock} seconds a shot</h3><p>Unrecognised answers are just a practice swing — no penalty, keep trying until the clock runs out. No accepted answer in time, or picking up, is a triple bogey.</p></div>
       <div class="card"><h3>Fewest strokes wins</h3><p>Ties are broken by most holes under par, then lowest combined answer popularity.</p></div>
     </div>
     <h2 class="section-title">Scoring</h2>
     ${scoringTable(cfg)}
-    <h2 class="section-title">Attack the Pin</h2>
+    <h2 class="section-title">Mulligan</h2>
     <div class="panel">
-      <p>You have <b>${cfg.attacksPerRound}</b> attacks per round. After a correct answer you can <b>bank</b> your score or <b>attack</b> by giving a different answer to the same question:</p>
+      <p>You get <b>one mulligan</b> per round, on a hole you’ve scored <b>par or worse</b>. After a correct answer you can <b>bank</b> your score or take your <b>mulligan</b> and give a different answer to the same question:</p>
       <ul>
         <li><b>Rarer answer</b> (one that scores better than the one you hold — including the rarest answer) — your score becomes the new answer’s score.</li>
-        <li><b>Equally rare or more common</b> — one stroke added.</li>
-        <li><b>Unrecognised</b> — a free practice swing; try again. Out of time — the attack is cancelled and your score kept.</li>
+        <li><b>Equally rare, more common or the same answer again</b> — one stroke added.</li>
+        <li><b>Unrecognised</b> — a free practice swing; try again. <b>Out of time</b> — one stroke added. Closing the mulligan doesn’t stop its clock.</li>
       </ul>
-      <p class="muted">You can’t replay an answer you’ve already used on that hole (including its alternative spellings), attacks aren’t available once you’ve made the best possible score on a hole, and unused attacks expire at the end of the round. If your answer is ambiguous (for example “Roosevelt”), you’ll be asked to be more specific — no penalty, no attack used.</p>
+      <p class="muted">Once you play an accepted answer the mulligan is used, whatever the result. It can’t be used on a hole under par, it isn’t available once you’ve made the best possible score on a hole, and an unused mulligan expires at the end of the round. If your answer is ambiguous (for example “Roosevelt”), you’ll be asked to be more specific — no penalty, mulligan not used.</p>
     </div>
     <h2 class="section-title">Rarity — estimated vs measured</h2>
     <div class="panel"><p>Popularity is <b>frozen before each day’s course opens</b>, so everyone gets the same score for the same answer. Until enough people have played, popularity comes from curated estimates and is always labelled <i>estimated</i>. As real data arrives, estimates are blended with what players actually answered on previous days.</p>
@@ -359,16 +360,17 @@ function downloadJson(name, data) { const a = document.createElement('a'); a.hre
 export async function adminView(root, { cfg, onConfig, service }) {
   if (service.mode !== 'demo') { root.innerHTML = '<div class="panel"><p>Online administration uses the <code>rw_admin_*</code> functions (see README → Administration). This prototype page only edits demo-mode data.</p></div>'; return; }
   const { QUESTIONS } = await import('../../data/questions.js');
-  const t = cfg.thresholds;
+  const bd = cfg.bands;
   const disputes = store.get('rareway:disputes', []);
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: cfg.timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
   const pins = rarestPins.get();
   const rows = QUESTIONS.map(q => {
     const sh = seedShares(q);
     const des = designateRarest(q, sh, today, pins[q.id] || q.rarest || null);
-    const problems = validateExclusive(q, sh, des, cfg.thresholds);
-    const par = { 1: 3, 2: 4, 3: 5 }[q.difficulty];
-    const exp = q.answers.reduce((s, a) => s + sh[a.key] * (strokesForTier(par, tierFor(sh[a.key], a.key === des, par, cfg.thresholds)) - par), 0);
+    const problems = validateExclusive(q, sh, des, cfg.bands);
+    const par = 4;
+    const band = assignBands(q.answers.map(a => a.key), sh, des, cfg.bands);
+    const exp = q.answers.reduce((s, a) => s + sh[a.key] * (strokesForTier(par, tierFor(band[a.key], a.key === des, par)) - par), 0);
     return { q, n: q.answers.length, des, desName: q.answers.find(a => a.key === des)?.c, pinned: !!pins[q.id], ok: problems.length === 0, problems, exp };
   });
   const invalid = rows.filter(r => !r.ok);
@@ -377,11 +379,16 @@ export async function adminView(root, { cfg, onConfig, service }) {
     <h1 class="section-title" style="margin-top:0">Admin dashboard</h1>
     <p class="notice">In production this page sits behind Supabase Auth with an <code>admin</code> role and uses <code>rw_admin_set_config</code>, <code>rw_admin_set_rarest</code>, <code>rw_admin_resolve_dispute</code> and <code>rw_admin_unrecognised</code>. In demo mode, changes are stored on this device only. Thresholds and the rarest answers are frozen into each day’s snapshot when it opens — changes apply to days not yet opened.</p>
     <div class="panel" style="margin-top:12px"><b>${invalid.length ? `⚠ ${invalid.length} question(s) fail rarest-answer validation` : `✓ Validation passed: all ${rows.length} questions have exactly one answer that can make the minimum score (today’s designations)`}</b>${invalid.length ? `<ul>${invalid.flatMap(r => r.problems).map(p => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}</div>
-    <h2 class="section-title">Scoring thresholds</h2>
+    <h2 class="section-title">Scoring bands</h2>
     <form class="panel" id="thrForm">
-      ${['eagle', 'birdie', 'par'].map(k => `<div class="form-row"><label for="t-${k}">${k[0].toUpperCase() + k.slice(1)} ${k === 'par' ? 'up to and including' : 'below'}<small>Default ${(DEFAULT_CONFIG.thresholds[k] * 100)}%</small></label><span><input class="num" id="t-${k}" type="number" step="0.01" min="0" max="100" value="${+(t[k] * 100).toFixed(3)}"> %</span></div>`).join('')}
+      <p class="muted" style="font-size:13px;margin-top:0">Answers other than the rarest are ranked rarest → most common. Each band takes this share of player responses, in order; double bogey takes the rest. Simulated balance: <code>npm run simulate</code>.</p>
+      <div class="row-actions" style="justify-content:flex-start;margin-bottom:8px">${Object.entries(BAND_PRESETS).map(([id, p]) => `<button class="btn btn-quiet preset" type="button" data-p="${id}">${esc(p.label)}</button>`).join('')}</div>
+      ${['eagle', 'birdie', 'par', 'bogey'].map(k => `<div class="form-row"><label for="t-${k}">${k[0].toUpperCase() + k.slice(1)} band<small>Default ${+(DEFAULT_CONFIG.bands[k] * 100).toFixed(2)}%</small></label><span><input class="num" id="t-${k}" type="number" step="0.1" min="0" max="100" value="${+(bd[k] * 100).toFixed(3)}"> %</span></div>`).join('')}
+      <div class="form-row"><label for="t-tout">Out of time / pick up (strokes over par)</label><input class="num" id="t-tout" type="number" min="1" max="6" value="${cfg.timeoutRel}"></div>
+      <div class="form-row"><label for="t-mpen">Mulligan not rarer, repeated or out of time (+ strokes)</label><input class="num" id="t-mpen" type="number" min="0" max="3" value="${cfg.attackSameOrWorsePenalty}"></div>
+      <div class="form-row"><label for="t-mrel">Mulligan allowed from (strokes vs par, 0 = par or worse)</label><input class="num" id="t-mrel" type="number" min="-3" max="3" value="${cfg.mulliganMinRel}"></div>
       <div class="form-row"><label for="t-clock">Shot clock (seconds)</label><input class="num" id="t-clock" type="number" min="5" max="120" value="${cfg.shotClock}"></div>
-      <div class="form-row"><label for="t-atk">Attack the Pin per round</label><input class="num" id="t-atk" type="number" min="0" max="9" value="${cfg.attacksPerRound}"></div>
+      <div class="form-row"><label for="t-atk">Mulligans per round</label><input class="num" id="t-atk" type="number" min="0" max="9" value="${cfg.attacksPerRound}"></div>
       <div class="form-row"><label for="t-prior">Smoothing prior (virtual plays per estimate)</label><input class="num" id="t-prior" type="number" min="0" value="${cfg.smoothingPrior}"></div>
       <div class="row-actions"><button class="btn btn-quiet" type="button" id="thrReset">Restore defaults</button><button class="btn btn-primary" type="submit">Save</button></div>
       <div class="hint" id="thrHint"></div>
@@ -389,7 +396,7 @@ export async function adminView(root, { cfg, onConfig, service }) {
     <h2 class="section-title">Reported answers (${disputes.length})</h2>
     ${disputes.length ? `<table class="admin"><thead><tr><th>When</th><th>Question</th><th>Answer given</th><th>Hole</th></tr></thead><tbody>${disputes.map(d => `<tr><td>${new Date(d.at).toLocaleString('en-GB')}</td><td>${esc(QUESTIONS.find(q => q.id === d.questionId)?.q || d.questionId)}</td><td><b>${esc(d.input)}</b></td><td>${d.hole}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">No reports yet.</p>'}
     <h2 class="section-title">Question bank (${QUESTIONS.length}; ${QUESTIONS.filter(q => q.active !== false).length} active)</h2>
-    <p class="muted" style="font-size:13px">“Rarest today” = the one answer that can make the minimum score today (rotates daily unless pinned — admin eyes only). “Exp.” = expected score vs par if players answered in proportion to estimated popularity.</p>
+    <p class="muted" style="font-size:13px">“Rarest today” = the one answer that can make the minimum score today (rotates daily unless pinned — admin eyes only). “Exp.” = expected score vs par on a par 4 if players answered in proportion to estimated popularity (no time-outs).</p>
     <div style="overflow-x:auto"><table class="admin"><thead><tr><th>ID</th><th>Question</th><th>Cat.</th><th>Diff.</th><th>Answers</th><th>Rarest today</th><th>Valid</th><th>Exp.</th><th>Status</th><th>Verified</th><th>Source</th></tr></thead>
     <tbody>${rows.map(r => `<tr><td><code>${r.q.id}</code></td><td>${esc(r.q.q)}</td><td>${esc(r.q.category)}</td><td>${DIFFICULTY[r.q.difficulty]}</td><td>${r.n}</td>
       <td><span>${esc(r.desName || '')}</span>${r.pinned ? ' <span class="rarest-tag">pinned</span>' : ''}<br><input class="pin" data-q="${r.q.id}" list="dl-${r.q.id}" placeholder="Pin an answer…" style="width:150px;font-size:12px;padding:3px 6px;border:1px solid var(--line);border-radius:6px"><datalist id="dl-${r.q.id}">${r.q.answers.slice(0, 400).map(a => `<option value="${esc(a.c)}">`).join('')}</datalist>${r.pinned ? ` <button class="link-btn unpin" data-q="${r.q.id}">unpin</button>` : ''}</td>
@@ -397,12 +404,14 @@ export async function adminView(root, { cfg, onConfig, service }) {
     <div class="row-actions" style="margin-top:14px"><button class="btn btn-ghost" id="exportBank">Export question bank (JSON)</button></div>`;
   $('#thrForm', root).addEventListener('submit', (e) => {
     e.preventDefault();
-    const nt = Object.fromEntries(['eagle', 'birdie', 'par'].map(k => [k, Number($(`#t-${k}`).value) / 100]));
-    const err = validateThresholds(nt);
+    const nb = Object.fromEntries(['eagle', 'birdie', 'par', 'bogey'].map(k => [k, Number($(`#t-${k}`).value) / 100]));
+    const err = validateBands(nb);
     if (err) { $('#thrHint').textContent = err; $('#thrHint').className = 'hint warn'; return; }
-    const next = { ...cfg, thresholds: nt, shotClock: Number($('#t-clock').value), attacksPerRound: Number($('#t-atk').value), smoothingPrior: Number($('#t-prior').value) };
+    const pen = Number($('#t-mpen').value), tout = Number($('#t-tout').value);
+    const next = { ...cfg, bands: nb, timeoutRel: tout, skipRel: tout, attackSameOrWorsePenalty: pen, mulliganTimeoutPenalty: pen, mulliganMinRel: Number($('#t-mrel').value), shotClock: Number($('#t-clock').value), attacksPerRound: Number($('#t-atk').value), smoothingPrior: Number($('#t-prior').value) };
     saveConfig(next); onConfig?.(next); toast('Scoring configuration saved');
   });
+  $$('.preset', root).forEach(b => b.addEventListener('click', () => { const pb = BAND_PRESETS[b.dataset.p].bands; for (const k of Object.keys(pb)) $(`#t-${k}`).value = +(pb[k] * 100).toFixed(3); $('#thrHint').textContent = 'Preset loaded — Save to apply'; $('#thrHint').className = 'hint'; }));
   $('#thrReset', root).addEventListener('click', () => { resetConfig(); onConfig?.(null); toast('Defaults restored'); });
   $('#exportBank', root).addEventListener('click', () => downloadJson('rareway-questions.json', QUESTIONS));
   $$('input.pin', root).forEach(inp => inp.addEventListener('change', () => {

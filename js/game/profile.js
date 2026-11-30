@@ -15,7 +15,7 @@ export const ACHIEVEMENTS = [
   { id: 'break-30', name: 'Breaking 30', desc: 'Finish under 30 strokes', test: c => c.official && c.s.strokes < 30 },
   { id: 'break-25', name: 'Breaking 25', desc: 'Finish under 25 strokes', test: c => c.official && c.s.strokes < 25 },
   { id: 'bogey-free', name: 'Bogey-Free Round', desc: 'No hole over par', test: c => c.official && c.round.holes.every(h => h.strokes <= h.par) },
-  { id: 'attack-streak', name: 'Successful Attack Streak', desc: 'Three improving Attack the Pin shots in a row', test: c => c.profile.attackStreak >= 3 },
+  { id: 'attack-streak', name: 'Mulligan Master', desc: 'Three successful mulligans in a row', test: c => c.profile.attackStreak >= 3 },
   { id: 'scratch', name: 'Scratch Handicap', desc: 'Reach a full (non-provisional) handicap of 0.0 or better', test: c => c.hcp.index != null && !c.hcp.provisional && c.hcp.index <= 0 },
   { id: 'top-1', name: 'Top 1% Finish', desc: 'Finish in the top 1% of the daily field', online: true, test: () => false },
   { id: 'club-champion', name: 'Club Champion', desc: 'Win a Private Clubhouse championship', online: true, test: () => false },

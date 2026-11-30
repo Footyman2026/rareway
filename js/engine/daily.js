@@ -47,6 +47,30 @@ export function secondsToRollover(now = new Date(), timeZone = 'Europe/London') 
 }
 
 /**
+ * Variety: within a day no two questions from the same structure family
+ * (e.g. two "beginning with the letter…" variants of one list), and as few
+ * repeated categories as the pool allows. Deterministic: swaps in the next
+ * unused pool questions in a fixed order.
+ */
+const family = (q) => q.family || q.id.replace(/-[a-z]$/, '');
+function spread(chosen, pool, m, idx, diff, used) {
+  const rest = shuffled(pool.filter(q => !chosen.includes(q)), rngFor('rareway-spread', diff, idx));
+  const out = [];
+  const famClash = (x) => used.some(o => family(o) === family(x));
+  const catClash = (x) => used.some(o => o.category === x.category);
+  for (const q of chosen) {
+    let pick = q;
+    if (famClash(q) || catClash(q)) {
+      let j = rest.findIndex(x => !famClash(x) && !catClash(x));
+      if (j < 0 && famClash(q)) j = rest.findIndex(x => !famClash(x));
+      if (j >= 0) { rest.push(q); pick = rest.splice(j, 1)[0]; }
+    }
+    out.push(pick); used.push(pick);
+  }
+  return out.slice(0, m);
+}
+
+/**
  * Pick the day's questions. Each difficulty pool is shuffled once per "cycle"
  * and consumed in order, so no question repeats until its pool is exhausted.
  */
@@ -54,24 +78,25 @@ export function buildDailyCourse(questions, key, cfg) {
   const idx = dayIndex(key, cfg.launchDate);
   const active = questions.filter(q => q.active !== false);
   const need = {};
-  for (const par of cfg.layout) { const d = cfg.difficultyForPar[par]; need[d] = (need[d] || 0) + 1; }
+  const diffs = cfg.holeDifficulty;
+  for (const d of diffs) need[d] = (need[d] || 0) + 1;
 
-  const picked = {};
-  for (const [diff, m] of Object.entries(need)) {
+  const picked = {}, used = [];
+  for (const [diff, m] of Object.entries(need).sort((a, b) => b[0] - a[0])) { // hardest first: smallest pools choose first
     const pool = active.filter(q => q.difficulty === Number(diff)).sort((a, b) => a.id.localeCompare(b.id));
     if (pool.length < m) throw new Error(`Not enough difficulty-${diff} questions (${pool.length}/${m})`);
     const perCycle = Math.floor(pool.length / m);
     const cycle = Math.floor(idx / perCycle);
     const slot = ((idx % perCycle) + perCycle) % perCycle;
-    picked[diff] = shuffled(pool, rngFor('rareway-v1', diff, cycle)).slice(slot * m, slot * m + m);
+    picked[diff] = spread(shuffled(pool, rngFor('rareway-v2', diff, cycle)).slice(slot * m, slot * m + m), pool, m, idx, diff, used);
   }
 
   // Avoid two questions from the same category back-to-back where possible.
-  const holes = cfg.layout.map(par => ({ par, q: picked[cfg.difficultyForPar[par]].shift() }));
+  const holes = cfg.layout.map((par, i) => ({ par, d: diffs[i], q: picked[diffs[i]].shift() }));
   for (let i = 1; i < holes.length; i++) {
     if (holes[i].q.category !== holes[i - 1].q.category) continue;
     for (let j = i + 1; j < holes.length; j++) {
-      if (holes[j].par === holes[i].par && holes[j].q.category !== holes[i - 1].q.category) {
+      if (holes[j].d === holes[i].d && holes[j].q.category !== holes[i - 1].q.category) {
         [holes[i].q, holes[j].q] = [holes[j].q, holes[i].q];
         break;
       }

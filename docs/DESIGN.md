@@ -1,5 +1,45 @@
 # Rareway — design notes, decisions and assumptions
 
+## Revision 4 (30 Nov 2026) — harder questions, rank-based rarity, balance simulation
+
+A first-time tester shot −11, so difficulty was rebuilt around question design and genuine answer rarity, not around rejecting valid answers.
+
+### Questions
+- **New recall questions:** 26 questions that need real knowledge (`data/questions_hard.js`). Examples:
+  - a country whose capital begins with B;
+  - actors in two or more Nolan films;
+  - Champions League winners with two clubs;
+  - elements known before 1800;
+  - Mediterranean coastlines;
+  - UK number-one acts of the 1980s;
+  - Best Picture winners, F1 champions, Wimbledon champions;
+  - Dutch and Flemish painters before 1700, Doctor Who actors, moons of Jupiter and Saturn.
+  Time-sensitive lists are bounded by year in the question text.
+- **Retired from daily play:**
+  - Trivial sets: months with 31 days, Olympic ring colours, the zodiac, chess pieces, QWERTY, continents, oceans, Roman numerals.
+  - The broad "name any …" lexicon questions. These are practice only.
+  - All colour, fruit-and-veg and body-part questions.
+- **Letter questions:** "beginning with the letter …" questions are accessible, and a round has at most one.
+- **Four difficulty levels:** 1 accessible · 2 moderate · 3 difficult · 4 exceptional. `holeDifficulty` [2,1,3,2,2,1,3,4,2] gives two accessible (the par 3s), four moderate, two difficult and one exceptional (hole 8, a par 5).
+- **Variety:** each question can carry a `family`, and a day uses at most one question per family. Within a day, categories are spread where the pool allows. The server mirrors both through `holes.difficulty` and `questions.family`.
+- **Minimum list sizes:** accessible and moderate questions need 20+ answers; difficult and exceptional need 12+.
+- **Answer lists:** written from knowledge with a named source. `lastVerified` stays empty until an admin checks each list.
+
+### Scoring
+- **Rank-based bands:** answers are ranked rarest → most common. The bands share out player responses: eagle 0.5%, birdie 4.5%, par 25%, bogey 45%, double bogey the rest. The rounding rules are in `docs/BALANCE.md`.
+- **Exclusive minimum:** the designated rarest answer is still the only route to the minimum.
+- **Frozen bands:** bands are frozen per day in `popularity_snapshots.band`.
+- **Time-outs:** no accepted answer in time is a triple bogey (it was a double bogey).
+- **Configuration:** everything is configurable in admin and `rw_admin_set_config`, with two presets.
+
+### Mulligan
+- **Availability:** one per round, and only on a hole scored par or worse (`mulliganMinRel`), so it rescues a bad hole rather than turning a birdie into an eagle.
+- **Always used:** an accepted answer always uses the mulligan. Replaying the answer you hold now counts as "not rarer" (+1); it used to be free.
+- **Out of time:** +1 (it used to be cancelled free). Closing and reopening the mulligan doesn't restart its clock, in the client or on the server.
+
+### Simulation
+`tools/simulate.mjs` (`npm run simulate`) runs the real engine over a modelled player population. The results, assumptions and preset comparison are in `docs/BALANCE.md`.
+
 ## Revision 3 (30 Nov 2026) — the exclusive rarest answer
 
 | Requirement | Implementation |

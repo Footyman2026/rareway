@@ -5,11 +5,13 @@
 // `lastVerified` is null until an admin has checked the answer list against
 // the named source; tools/audit_questions.mjs lists unverified questions.
 //
-// Difficulty: 1 = par 3 (accessible), 2 = par 4 (moderate), 3 = par 5 (challenging).
+// Difficulty: 1 accessible · 2 moderate · 3 difficult · 4 exceptional (revision 4).
+// A round has two accessible, four moderate, two difficult and one exceptional question.
 // Time-sensitive sets carry an explicit date bound in the question text.
 
 import { q, parseAnswers } from '../js/engine/bank.js';
 import { LEX } from './lexicons.js';
+import { HARD_QUESTIONS } from './questions_hard.js';
 
 export const QUESTIONS = [
   // ───────────────────────── GEOGRAPHY ─────────────────────────
@@ -505,23 +507,45 @@ const OPEN = [
   ['open-flowers', 'Nature', 3, 'Name a flower', 'flowers'],
 ];
 const NOUN = { pantry: 'something in a pantry or food cupboard', animals: 'an animal', jobs: 'a job', sports: 'a sport', clothing: 'an item of clothing', kitchen: 'something in a kitchen', body: 'a part of the body', fruitveg: 'a fruit or vegetable', countries: 'a country', cities: 'a city', birds: 'a bird', colours: 'a colour', hobbies: 'a hobby', transport: 'a form of transport', sea: 'something that lives in the sea', ukplaces: 'a UK town or city', shed: 'something in a garden shed', instruments: 'a musical instrument', dogbreeds: 'a dog breed', flowers: 'a flower' };
-const LETTER_MIN = 20; // listed answers needed for a letter variant (25+ → par 4, 20–24 → par 5)
-for (const [id, cat, diff, text, lex] of OPEN) {
-  QUESTIONS.push(q(id, cat, diff, text, LEX[lex], { tail: 0.3, src: 'Rareway open lexicon (broad, not exhaustive — challenges add answers)' }));
-  // "Beginning with…" variants: moderate difficulty (par 4)
+// Too simple for daily play (revision 4): naming any colour, fruit or body part.
+const TOO_SIMPLE = new Set(['colours', 'fruitveg', 'body']);
+const LETTER_MIN = 20; // listed answers needed for a letter variant
+for (const [id, cat, , text, lex] of OPEN) {
+  // The unconstrained versions ("Name an animal") are too easy for daily play:
+  // kept for practice mode only.
+  QUESTIONS.push(q(id, cat, 1, text, LEX[lex], { tail: 0.3, src: 'Rareway open lexicon (broad, not exhaustive — challenges add answers)', active: false }));
+  QUESTIONS[QUESTIONS.length - 1].inactiveReason = 'Too broad: practice only (revision 4)';
+  QUESTIONS[QUESTIONS.length - 1].practice = true;
+  if (TOO_SIMPLE.has(lex)) continue;
+  // "Beginning with…" variants: accessible (at most one letter question per round)
   const all = parseAnswers(LEX[lex], { tail: 0.3 });
   const byLetter = {};
   for (const a of all) { const L = a.c.replace(/^the\s+/i, '')[0].toUpperCase(); (byLetter[L] ||= []).push(a); }
   for (const [L, list] of Object.entries(byLetter)) {
     if (list.length < LETTER_MIN || !/[A-Z]/.test(L)) continue;
     const str = list.map(a => [`${a.c}=${a.w}`, ...a.al.filter(x => x.replace(/^the\s+/i, '')[0].toUpperCase() === L)].join('|')).join('; ');
-    QUESTIONS.push(q(`${id}-${L.toLowerCase()}`, cat, list.length >= 25 ? 2 : 3, `Name ${NOUN[lex]} beginning with the letter ${L}`, str, { tail: 0.3, src: 'Rareway open lexicon' }));
+    QUESTIONS.push(q(`${id}-${L.toLowerCase()}`, cat, 1, `Name ${NOUN[lex]} beginning with the letter ${L}`, str, { tail: 0.3, src: 'Rareway open lexicon', family: 'letter' }));
   }
 }
 
-// Open play needs many possible answers. Closed sets with fewer than this many
-// answers stay in the bank (and the admin list) but are not scheduled.
-export const MIN_ANSWERS = 35;
+// Revision 4 versions supersede older questions with the same id.
+for (const h of HARD_QUESTIONS) { const i = QUESTIONS.findIndex(x => x.id === h.id); if (i >= 0) QUESTIONS.splice(i, 1); }
+QUESTIONS.push(...HARD_QUESTIONS);
+
+// Revision 4 difficulty review: recall-heavy sets moved up to exceptional.
+const REGRADE = { 'geo-us-states': 1, 'sci-elements': 1, 'his-thirteen-colonies': 4, 'fod-champagne-sizes': 4, 'his-apollo-moonwalkers': 4, 'mus-mozart-operas': 4, 'sci-saturn-moons': 4 };
+const FAMILY = { 'geo-eu-capitals': 'capitals', 'geo-sa-capitals': 'capitals', 'geo-africa': 'continent-countries', 'geo-south-america': 'continent-countries', 'sci-saturn-moons': 'moons', 'sci-moons': 'moons', 'his-us-presidents': 'us-presidents', 'his-us-presidents-20c': 'us-presidents', 'sci-elements': 'elements', 'sci-elements-pre1800': 'elements', 'sci-one-letter': 'elements' };
+for (const q of QUESTIONS) { if (REGRADE[q.id]) q.difficulty = REGRADE[q.id]; if (FAMILY[q.id]) q.family = FAMILY[q.id]; }
+
+// Too simple for daily play whatever their size (revision 4).
+const RETIRED = new Set(['gen-31-days', 'gen-olympic-rings', 'gen-zodiac', 'gen-chess', 'tec-qwerty', 'geo-continents', 'geo-oceans', 'gen-roman-numerals']);
+
+// Daily play needs enough answers for the rarity bands to mean something.
+// Accessible / moderate questions need 20+ answers; difficult / exceptional 12+.
+export const MIN_ANSWERS = { 1: 20, 2: 20, 3: 12, 4: 12 };
 for (const q of QUESTIONS) {
-  if (q.answers.length < MIN_ANSWERS && !q.id.startsWith('open-')) { q.active = false; q.inactiveReason = `Only ${q.answers.length} possible answers — not open-ended enough for daily play`; }
+  if (q.practice) continue;
+  if (RETIRED.has(q.id)) { q.active = false; q.inactiveReason = 'Too simple for daily play'; continue; }
+  if (q.answers.length < MIN_ANSWERS[q.difficulty]) { q.active = false; q.inactiveReason = `Only ${q.answers.length} possible answers — needs ${MIN_ANSWERS[q.difficulty]} at this difficulty`; }
+  else q.active = true;
 }

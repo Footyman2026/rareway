@@ -4,31 +4,63 @@
 // One designated RAREST answer per question (chosen and frozen before the day
 // opens) is the only answer that can make the minimum score:
 //   par 3 → 1 (hole-in-one) · par 4 → 1 (hole-in-one) · par 5 → 2 (albatross).
-// Every other accepted answer is scored by popularity:
-//   eagle  (< eagle threshold)  par 4 → 2, par 5 → 3 (par 3 has no eagle: scores a birdie)
-//   birdie (< birdie threshold) par − 1
-//   par    (≤ par threshold)    par
-//   bogey  (above)              par + 1
-// No accepted answer before the clock runs out → double bogey (+2). Picked up → triple bogey (+3).
+//
+// Every other accepted answer is placed in a BAND by rank. Answers are ranked
+// rarest → most common and the bands share out the popularity (the fraction of
+// player responses) of those remaining answers:
+//   eagle   rarest 0.5%    par 4 → 2, par 5 → 3 (par 3: no eagle, scores a birdie)
+//   birdie  next 4.5%      par − 1
+//   par     next 25%       par
+//   bogey   next 45%       par + 1
+//   double  remaining 25%  par + 2
+// Rounding (deterministic, any size of answer list): an answer belongs to the
+// band containing the MIDPOINT of its slice of the cumulative popularity.
+// Ties in popularity are ranked by answer key. Bands can be empty.
+// No accepted answer before the clock runs out → triple bogey (+3).
 // Unrecognised answers are a free "practice swing": no penalty, keep trying.
 
-export const TIERS = ['rarest', 'eagle', 'birdie', 'par', 'bogey'];
+export const TIERS = ['rarest', 'eagle', 'birdie', 'par', 'bogey', 'double'];
+export const BANDS = ['eagle', 'birdie', 'par', 'bogey', 'double'];
 
 export const minStrokes = (par) => Math.max(1, par - 3);
 
-/** Tier for an accepted answer. Only the designated answer can be 'rarest'. */
-export function tierFor(share, isRarest, par, t) {
-  if (isRarest) return 'rarest';
-  if (!(share >= 0)) throw new Error('share must be a number ≥ 0');
-  if (share < t.eagle) return par === 3 ? 'birdie' : 'eagle'; // a par 3 eagle would equal the exclusive hole-in-one
-  if (share < t.birdie) return 'birdie';
-  if (share <= t.par) return 'par';
-  return 'bogey';
+/**
+ * Band for every non-designated answer of a question.
+ * shares: {key: share}; bands: {eagle, birdie, par, bogey} fractions (double = rest).
+ */
+export function assignBands(keys, shares, designated, bands) {
+  const rest = keys.filter(k => k !== designated).sort((a, b) => shares[a] - shares[b] || (a < b ? -1 : a > b ? 1 : 0));
+  const total = rest.reduce((s, k) => s + shares[k], 0);
+  const edges = []; let acc = 0;
+  for (const b of ['eagle', 'birdie', 'par', 'bogey']) { acc += bands[b]; edges.push([b, acc]); }
+  const out = {}; let cum = 0;
+  for (const k of rest) {
+    const mid = total > 0 ? (cum + shares[k] / 2) / total : 1;
+    out[k] = (edges.find(([, e]) => mid < e - 1e-12) || ['double'])[0];
+    cum += shares[k];
+  }
+  if (designated != null) out[designated] = 'rarest';
+  return out;
+}
+
+export function validateBands(b) {
+  const v = ['eagle', 'birdie', 'par', 'bogey'].map(k => b?.[k]);
+  if (v.some(x => !(x >= 0))) return 'Every band must be zero or more';
+  if (v.reduce((s, x) => s + x, 0) > 1 + 1e-9) return 'Eagle + birdie + par + bogey cannot exceed 100%';
+  return null;
+}
+
+/** Tier for an accepted answer from its band. Only the designated answer can be 'rarest'. */
+export function tierFor(band, isRarest, par) {
+  if (isRarest || band === 'rarest') return 'rarest';
+  if (!BANDS.includes(band)) throw new Error(`Unknown band ${band}`);
+  if (band === 'eagle' && par === 3) return 'birdie'; // a par 3 eagle would equal the exclusive hole-in-one
+  return band;
 }
 
 /** Strokes for a tier on a hole. Non-rarest answers can never reach the minimum. */
 export function strokesForTier(par, tier) {
-  const s = { rarest: minStrokes(par), eagle: par - 2, birdie: par - 1, par, bogey: par + 1 }[tier];
+  const s = { rarest: minStrokes(par), eagle: par - 2, birdie: par - 1, par, bogey: par + 1, double: par + 2 }[tier];
   if (s == null) throw new Error(`Unknown tier ${tier}`);
   return tier === 'rarest' ? s : Math.max(minStrokes(par) + 1, s);
 }
@@ -74,16 +106,18 @@ export function newRound({ date, number, courseId, holes, cfg, mode = 'daily' })
       status: 'pending',          // pending → answered → banked | done
       strokes: null, best: null, usedKeys: [], attempts: [], practice: 0,
     })),
+    mulliganMinRel: cfg.mulliganMinRel ?? 0,
     attacksLeft: cfg.attacksPerRound, attacksUsed: 0, attacksImproved: 0,
     current: 0, finished: false, startedAt: Date.now(),
   };
 }
 
 const bestFrom = (o, tier) => ({ key: o.key, canonical: o.canonical, share: o.share, estimated: !!o.estimated, tier, rarest: tier === 'rarest' });
+const tierOf = (o, par) => tierFor(o.band ?? (o.rarest ? 'rarest' : 'bogey'), !!o.rarest, par); // answers added after the freeze score a bogey
 
 /**
  * Apply the result that ends the first phase of a hole.
- * outcome: {status:'correct', key, canonical, share, estimated, rarest} | {status:'timeout'} | {status:'skip'}
+ * outcome: {status:'correct', key, canonical, share, band, estimated, rarest} | {status:'timeout'} | {status:'skip'}
  * (Unrecognised answers never reach here: they are practice swings — see recordPractice.)
  */
 export function applyInitial(round, holeIdx, outcome, cfg, meta = {}) {
@@ -92,7 +126,7 @@ export function applyInitial(round, holeIdx, outcome, cfg, meta = {}) {
   const rec = { type: 'initial', input: meta.input ?? '', ms: meta.ms ?? null, at: meta.at ?? Date.now() };
 
   if (outcome.status === 'correct') {
-    const tier = tierFor(outcome.share, !!outcome.rarest, hole.par, cfg.thresholds);
+    const tier = tierOf(outcome, hole.par);
     hole.strokes = strokesForTier(hole.par, tier);
     hole.best = bestFrom(outcome, tier);
     hole.usedKeys.push(outcome.key);
@@ -117,32 +151,36 @@ export function applyInitial(round, holeIdx, outcome, cfg, meta = {}) {
 /** An unrecognised answer: counted for analytics only, no penalty. */
 export function recordPractice(round, holeIdx) { round.holes[holeIdx].practice = (round.holes[holeIdx].practice || 0) + 1; }
 
+/**
+ * The mulligan: one per round, only after an accepted answer, and only on a hole
+ * scored at par or worse (mulliganMinRel) — it rescues a bad hole, it can't turn
+ * a birdie into an eagle.
+ */
 export function canAttack(round, hole) {
   return round.attacksLeft > 0 && hole.best != null && (hole.status === 'answered' || hole.status === 'pending')
-    && hole.strokes > minStrokes(hole.par);
+    && hole.strokes > minStrokes(hole.par) && hole.strokes - hole.par >= (round.mulliganMinRel ?? 0);
 }
 
 /**
- * Attack the Pin with an ACCEPTED answer (unrecognised ones are practice swings).
- * Returns {result:'duplicate'} without consuming an attack if already played on this hole.
- * Otherwise consumes one attack: 'improved' (better score → replaces) or 'not-rarer' (+1).
+ * Take the mulligan with an ACCEPTED answer (unrecognised ones are practice swings).
+ * Always consumes it: 'improved' (better score → replaces) or 'not-rarer' (+1).
+ * Replaying the answer already played counts as not rarer.
  */
 export function applyAttack(round, holeIdx, outcome, cfg, meta = {}) {
   const hole = round.holes[holeIdx];
   if (hole.status !== 'answered' || !canAttack(round, hole)) throw new Error('Attack not available on this hole');
   if (outcome.status !== 'correct') throw new Error('Only accepted answers can be played as an attack');
-  if (hole.usedKeys.includes(outcome.key)) return { result: 'duplicate', hole };
-
+  const dup = hole.usedKeys.includes(outcome.key);
   round.attacksLeft -= 1;
   round.attacksUsed += 1;
   const before = hole.strokes;
-  const tier = tierFor(outcome.share, !!outcome.rarest, hole.par, cfg.thresholds);
+  const tier = tierOf(outcome, hole.par);
   const rec = { type: 'attack', input: meta.input ?? '', ms: meta.ms ?? null, at: meta.at ?? Date.now(), strokesBefore: before,
     status: 'correct', key: outcome.key, canonical: outcome.canonical, share: outcome.share, tier, rarest: tier === 'rarest' };
-  hole.usedKeys.push(outcome.key);
+  if (!dup) hole.usedKeys.push(outcome.key);
   let result;
   // "Rarer" = an answer whose score beats the answer currently held.
-  if (strokesForTier(hole.par, tier) < strokesForTier(hole.par, hole.best.tier)) {
+  if (!dup && strokesForTier(hole.par, tier) < strokesForTier(hole.par, hole.best.tier)) {
     hole.strokes = strokesForTier(hole.par, tier);
     hole.best = bestFrom(outcome, tier);
     round.attacksImproved += 1;
@@ -151,10 +189,24 @@ export function applyAttack(round, holeIdx, outcome, cfg, meta = {}) {
     hole.strokes += cfg.attackSameOrWorsePenalty;
     result = 'not-rarer';
   }
+  if (dup) rec.duplicate = true;
   rec.result = result;
   rec.strokesAfter = hole.strokes;
   hole.attempts.push(rec);
   return { result, hole, attempt: rec };
+}
+
+/** The mulligan clock ran out with no accepted answer: mulligan used, +penalty. */
+export function applyAttackTimeout(round, holeIdx, cfg, meta = {}) {
+  const hole = round.holes[holeIdx];
+  if (hole.status !== 'answered' || !canAttack(round, hole)) throw new Error('Attack not available on this hole');
+  round.attacksLeft -= 1;
+  round.attacksUsed += 1;
+  const before = hole.strokes;
+  hole.strokes += cfg.mulliganTimeoutPenalty ?? 1;
+  const rec = { type: 'attack', input: '', ms: null, at: meta.at ?? Date.now(), status: 'timeout', result: 'timeout', strokesBefore: before, strokesAfter: hole.strokes };
+  hole.attempts.push(rec);
+  return { result: 'timeout', hole, attempt: rec };
 }
 
 export function bankHole(round, holeIdx) {

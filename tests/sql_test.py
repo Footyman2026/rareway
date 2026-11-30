@@ -15,6 +15,7 @@ then checks:
 Usage: python3 tests/sql_test.py [--db rw_test]   (needs psql + node; creates/drops the db)
 """
 import json, os, subprocess, sys, uuid, pathlib
+from pathlib import Path
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DB = sys.argv[sys.argv.index('--db') + 1] if '--db' in sys.argv else 'rw_test'
@@ -55,7 +56,7 @@ def setup():
     shim = ROOT / 'tests' / 'supabase_shim.sql'
     r = subprocess.run(['node', 'tools/make_seed_sql.mjs'], capture_output=True, text=True, cwd=ROOT)
     seed = '/tmp/rw_seed.sql'; open(seed, 'w').write(r.stdout); os.chmod(seed, 0o644)
-    for f in [shim, ROOT / 'supabase/schema.sql', ROOT / 'supabase/functions.sql', seed]:
+    for f in [shim, ROOT / 'supabase/schema.sql', ROOT / 'supabase/functions.sql', ROOT / 'supabase/factory.sql', seed]:
         rr = sh(['psql', '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-d', DB, '-f', str(f)])
         if rr.returncode: raise RuntimeError(f'{f}: {rr.stderr}')
 
@@ -87,11 +88,14 @@ def main():
         res = rpc('rw_match', f"'test-q', '{inp.replace(chr(39), chr(39)*2)}'")
         check(f'match "{inp}"', res['status'] == status and (key is None or res.get('key') == key), f'→ {res}')
 
-    # 3. Scoring table (exclusive rarest + popularity bands)
-    cfgj = "jsonb_build_object('t_eagle', 0.01, 't_birdie', 0.05, 't_par', 0.15)"
-    for share, rarest, par, strokes in V['tiers']:
-        out, _ = psql(f"select rw_tier_strokes({par}, rw_tier({share}, {str(rarest).lower()}, {par}, {cfgj}));")
-        check(f'strokes share {share} rarest {rarest} par {par}', int(out) == strokes, f'→ {out}')
+    # 3. Scoring table (exclusive rarest + rank bands)
+    table = {3: {'rarest': 1, 'eagle': 2, 'birdie': 2, 'par': 3, 'bogey': 4, 'double': 5}, 4: {'rarest': 1, 'eagle': 2, 'birdie': 3, 'par': 4, 'bogey': 5, 'double': 6}, 5: {'rarest': 2, 'eagle': 3, 'birdie': 4, 'par': 5, 'bogey': 6, 'double': 7}}
+    for par, row in table.items():
+        for band, strokes in row.items():
+            out, _ = psql(f"select rw_tier_strokes({par}, rw_tier('{band}', {'true' if band == 'rarest' else 'false'}, {par}));")
+            check(f'strokes band {band} par {par}', int(out) == strokes, f'→ {out}')
+    out, _ = psql("select rw_tier_strokes(4, rw_tier(null, false, 4));")
+    check('answer added after the freeze scores a bogey', int(out) == 5, out)
 
     # 4. Full round through the RPCs
     U1, U2 = str(uuid.uuid4()), str(uuid.uuid4())
@@ -100,6 +104,8 @@ def main():
     check('daily has 9 holes, par 36', len(daily['holes']) == 9 and sum(h['par'] for h in daily['holes']) == 36)
     check('daily exposes no answers or question text', 'answers' not in json.dumps(daily) and 'seed' not in json.dumps(daily) and all('text' not in q for q in daily['questions']))
     cid, _ = psql(f"select id from daily_challenges where play_date = '{today}';")
+    out, _ = psql(f"select string_agg(q.difficulty::text, ',' order by h.hole_number) || '|' || count(distinct coalesce(q.family, q.id)) from daily_challenge_holes h join questions q on q.id = h.question_id where h.challenge_id = {cid};")
+    check('round difficulty 2 accessible / 4 moderate / 2 difficult / 1 exceptional, one per family', out == '2,1,3,2,2,1,3,4,2|9', out)
     out, _ = psql(f"select count(*) from (select question_id from popularity_snapshots where challenge_id = {cid} group by question_id having count(*) filter (where is_rarest) = 1) x;")
     check('exactly one designated rarest answer per hole', int(out) == 9, out)
     r = rpc('rw_get_daily', f"'{today}'::date + 1", user=U1, ok=False)
@@ -109,8 +115,16 @@ def main():
     check('one official round per day', rpc('rw_start_round', f"'{today}'", user=U1)['id'] == rid)
 
     def answers(qid):
-        out, _ = psql(f"select json_agg(json_build_object('c', v.canonical, 'share', p.share, 'rarest', p.is_rarest) order by p.share desc, v.canonical) from popularity_snapshots p join valid_answers v on v.question_id = p.question_id and v.key = p.answer_key where p.question_id = '{qid}' and p.challenge_id = {cid};")
+        out, _ = psql(f"select json_agg(json_build_object('c', v.canonical, 'share', p.share, 'rarest', p.is_rarest, 'band', p.band) order by p.share desc, v.canonical) from popularity_snapshots p join valid_answers v on v.question_id = p.question_id and v.key = p.answer_key where p.question_id = '{qid}' and p.challenge_id = {cid};")
         return json.loads(out)
+    # Bands: SQL freeze == JS assignBands for every hole of the day
+    for hn in range(1, 10):
+        qh, _ = psql(f"select question_id from daily_challenge_holes where challenge_id = {cid} and hole_number = {hn};")
+        sqlb = json.loads(psql(f"select json_object_agg(answer_key, band) from popularity_snapshots where challenge_id = {cid} and question_id = '{qh}';")[0])
+        des = next(k for k, b in sqlb.items() if b == 'rarest')
+        jsb = node(f"import {{ QUESTIONS }} from './data/questions.js'; import {{ seedShares }} from './js/engine/bank.js'; import {{ assignBands }} from './js/engine/scoring.js'; import {{ DEFAULT_CONFIG }} from './js/engine/config.js'; const q = QUESTIONS.find(x => x.id === '{qh}'); console.log(JSON.stringify(assignBands(q.answers.map(a => a.key), seedShares(q), '{des}', DEFAULT_CONFIG.bands)));")
+        diff = [k for k in sqlb if sqlb[k] != jsb.get(k)]
+        check(f'hole {hn}: SQL bands match the JS engine', not diff, str(diff[:5]))
     q1, _ = psql(f"select question_id from daily_challenge_holes where challenge_id = {cid} and hole_number = 1;")
     js_sh = node(f"import {{ QUESTIONS }} from './data/questions.js'; import {{ seedShares }} from './js/engine/bank.js'; const q = QUESTIONS.find(x => x.id === '{q1}'); const s = seedShares(q); console.log(JSON.stringify(q.answers.map(a => [a.c, s[a.key]])));")
     sql_sh = {a['c']: float(a['share']) for a in answers(q1)}
@@ -123,9 +137,10 @@ def main():
         rpc('rw_begin_attack', f"'{r or rid}', {hole}", user=user)
         return rpc('rw_attack', f"'{r or rid}', {hole}, '{q_(text)}', 5000, false, false", user=user)
     hs = lambda res, n: res['round']['holes'][n - 1]
+    final_left = lambda r: int(psql(f"select attacks_left from rounds where id = '{r}';")[0])
 
     log = []
-    plans = ['rarest', 'practice-then-timeout', 'skip', 'mid+practiceattack', 'common+dup+rarer', 'common', 'mid', 'common', 'common']
+    plans = ['rarest', 'practice-then-timeout', 'skip', 'mid+practiceattack', 'common+dup', 'common', 'mid', 'common', 'common']
     for n in range(1, 10):
         par = daily['holes'][n - 1]['par']
         if n == 1:
@@ -143,7 +158,7 @@ def main():
         if plan == 'rarest':
             res = submit(n, designated); h = hs(res, n)
             check('the designated answer makes the minimum score', h['strokes'] == max(1, par - 3) and h['best']['tier'] == 'rarest' and h['best']['rarest'])
-            ev.append(['correct', float(h['best']['share']), True])
+            ev.append(['correct', 'rarest', True])
         elif plan == 'skip':
             res = rpc('rw_skip_hole', f"'{rid}', {n}", user=U1); ev.append(['skip'])
             check('pick up = triple bogey', hs(res, n)['strokes'] == par + 3)
@@ -157,20 +172,22 @@ def main():
             d = rpc('rw_dispute_answer', f"'{rid}', {n}, 'Zzzqqxx', 'should count'", user=U1)
             check('player can report an unrecognised answer', d.get('ok') is True)
             res = submit(n, 'Qqzzx', final=True); ev.append(['timeout'])
-            check('clock runs out without an accepted answer = double bogey', hs(res, n)['strokes'] == par + 2 and res['attempt']['status'] == 'timeout')
+            check('clock runs out without an accepted answer = triple bogey', hs(res, n)['strokes'] == par + 3 and res['attempt']['status'] == 'timeout')
         else:
-            first = nonrare[0]['c'] if plan.startswith('common') else nonrare[len(nonrare) // 2]['c']
+            pick = nonrare[0] if plan.startswith('common') else nonrare[len(nonrare) // 2]
+            first = pick['c']
             res = submit(n, first); h = hs(res, n)
             check(f'hole {n}: non-rarest answer never reaches the minimum', h['strokes'] > max(1, par - 3))
-            ev.append(['correct', float(h['best']['share']), False])
-            if 'dup' in plan:
-                check('duplicate attack is free', attack(n, first.upper()).get('kind') == 'duplicate')
+            check(f'hole {n}: can_attack only at par or worse', h['can_attack'] == (h['strokes'] >= par and final_left(rid) > 0), f"{h['strokes']} par {par}")
+            ev.append(['correct', pick['band'], False])
+            if 'dup' in plan and h['can_attack']:
+                d = attack(n, first.upper()); res = d
+                check('repeating your answer as the mulligan = not rarer, +1, mulligan used', d.get('result') == 'not-rarer' and hs(d, n)['strokes'] == h['strokes'] + 1 and d['round']['attacksLeft'] == 0)
+                ev.append(['atk-correct', pick['band'], False])
             if 'practiceattack' in plan and h['can_attack']:
                 pa = attack(n, 'Qqqzzxx')
                 check('unrecognised attack = practice swing, no attack used', pa.get('kind') == 'practice')
                 out, _ = psql(f"select attacks_left from rounds where id = '{rid}';"); left_before = int(out)
-            if 'rarer' in plan and h['can_attack']:
-                a = attack(n, nonrare[-1]['c']); ev.append(['atk-correct', float(a['attempt']['share']), False]); res = a
             if hs(res, n)['status'] == 'answered':
                 res = rpc('rw_bank_hole', f"'{rid}', {n}", user=U1)
         log.append([par, ev])
@@ -194,7 +211,7 @@ def main():
       const log = {json.dumps(log)};
       const r = newRound({{ date: 'x', number: 1, courseId: 'c', holes: log.map(([par]) => ({{ par, questionId: 'q' }})), cfg }});
       log.forEach(([par, ev], i) => ev.forEach((e, j) => {{
-        const o = e[0] === 'skip' ? {{ status: 'skip' }} : e[0] === 'timeout' ? {{ status: 'timeout' }} : {{ status: 'correct', key: 'k' + j, canonical: 'k', share: e[1], rarest: e[2] }};
+        const o = e[0] === 'skip' ? {{ status: 'skip' }} : e[0] === 'timeout' ? {{ status: 'timeout' }} : {{ status: 'correct', key: 'k', canonical: 'k', share: 0.1, band: e[1], rarest: e[2] }};
         if (j === 0) applyInitial(r, i, o, cfg); else applyAttack(r, i, o, cfg);
       }}));
       console.log(JSON.stringify(r.holes.map(h => h.strokes)));""")
@@ -237,20 +254,30 @@ def main():
     _, rr = psql(f"update popularity_snapshots set is_rarest = true where challenge_id = {fcid} and question_id = '{fq}';", ok=False)
     check('database refuses two rarest answers on one question', rr.returncode != 0 and 'one_rarest_per_question' in rr.stderr)
 
-    # Shot clock: late answers time out (double bogey); late attacks are cancelled
+    # Shot clock: late answers time out (triple bogey); a mulligan that runs out of time costs +1
     U4 = str(uuid.uuid4()); rid4 = rpc('rw_start_round', f"'{today}'", user=U4)['id']
     o = open_hole(1, user=U4, r=rid4); par1 = daily['holes'][0]['par']
     psql(f"update round_holes set opened_at = now() - interval '60 seconds' where round_id = '{rid4}' and hole_number = 1;")
     late = submit(1, answers(o['question']['id'])[0]['c'], user=U4, r=rid4)
-    check('late answer = timeout (double bogey)', late['round']['holes'][0]['strokes'] == par1 + 2 and late['attempt']['status'] == 'timeout')
+    check('late answer = timeout (triple bogey)', late['round']['holes'][0]['strokes'] == par1 + 3 and late['attempt']['status'] == 'timeout')
     rpc('rw_next_hole', f"'{rid4}'", user=U4)
-    o2 = open_hole(2, user=U4, r=rid4); A2 = [a for a in answers(o2['question']['id']) if not a['rarest']]
-    first = submit(2, A2[0]['c'], user=U4, r=rid4)
-    if first['round']['holes'][1]['can_attack']:
-        rpc('rw_begin_attack', f"'{rid4}', 2", user=U4)
-        psql(f"update round_holes set attack_opened_at = now() - interval '60 seconds' where round_id = '{rid4}' and hole_number = 2;")
-        la = rpc('rw_attack', f"'{rid4}', 2, '{q_(A2[-1]['c'])}', 60000, false, false", user=U4)
-        check('late attack cancelled, attack not used', la['kind'] == 'cancelled' and la['round']['attacksLeft'] == 3)
+    o2 = open_hole(2, user=U4, r=rid4); A2 = answers(o2['question']['id']); NR2 = [a for a in A2 if not a['rarest']]
+    first = submit(2, NR2[0]['c'], user=U4, r=rid4); s2 = first['round']['holes'][1]['strokes']
+    check('most common answer is at par or worse → mulligan offered', first['round']['holes'][1]['can_attack'])
+    rpc('rw_begin_attack', f"'{rid4}', 2", user=U4)
+    psql(f"update round_holes set attack_opened_at = now() - interval '60 seconds' where round_id = '{rid4}' and hole_number = 2;")
+    t1, _ = psql(f"select attack_opened_at from round_holes where round_id = '{rid4}' and hole_number = 2;")
+    rpc('rw_begin_attack', f"'{rid4}', 2", user=U4)
+    t2, _ = psql(f"select attack_opened_at from round_holes where round_id = '{rid4}' and hole_number = 2;")
+    check('re-opening the mulligan does not restart its clock', t1 == t2)
+    la = rpc('rw_attack', f"'{rid4}', 2, '{q_(NR2[-1]['c'])}', 60000, false, false", user=U4)
+    check('late mulligan: +1 and used', la['kind'] == 'scored' and la['result'] == 'timeout' and la['round']['holes'][1]['strokes'] == s2 + 1 and la['round']['attacksLeft'] == 0)
+    # A successful mulligan: the designated rarest answer replaces a poor score
+    U5 = str(uuid.uuid4()); rid5 = rpc('rw_start_round', f"'{today}'", user=U5)['id']
+    o5 = open_hole(1, user=U5, r=rid5); A5 = answers(o5['question']['id'])
+    submit(1, [a for a in A5 if not a['rarest']][0]['c'], user=U5, r=rid5)
+    im = attack(1, next(a['c'] for a in A5 if a['rarest']), user=U5, r=rid5)
+    check('mulligan with the rarest answer → minimum score', im['result'] == 'improved' and im['round']['holes'][0]['strokes'] == max(1, par1 - 3))
 
     out, _ = psql("select rw_resolve('open-countries', 'Swed', false, false)::text;")
     check('suggestion offered (Swed → Sweden)', json.loads(out)['status'] == 'suggest')
@@ -273,6 +300,36 @@ def main():
     check('snapshot (incl. rarest flag) not readable by players', rr.returncode != 0 and 'permission denied' in rr.stderr)
     out, rr = psql("set role authenticated; select rw_match('open-countries', 'France');", ok=False)
     check('rw_match not callable by players', rr.returncode != 0 and 'permission denied' in rr.stderr)
+
+    # Question Factory: load synthetic fixtures through the real pipeline and load.sql
+    import shutil, tempfile
+    work = Path(tempfile.mkdtemp())
+    subprocess.run([sys.executable, 'tests/factory_fixtures.py', str(work / 'cache')], check=True, cwd=ROOT, capture_output=True)
+    env = {**os.environ, 'RAREWAY_WORK': str(work), 'RAREWAY_OFFLINE': '1'}
+    r = subprocess.run([sys.executable, '-m', 'factory', 'run', '--target', '15'], capture_output=True, text=True, cwd=ROOT, env=env)
+    check('factory run succeeds on fixtures', r.returncode == 0, r.stderr[-500:])
+    load = work / 'out' / 'load'
+    os.chmod(work, 0o755); [os.chmod(p, 0o755 if p.is_dir() else 0o644) for p in work.rglob('*')]
+    for attempt in (1, 2):                       # loading twice must not duplicate anything
+        cmd = f"cd {load} && psql -X -q -v ON_ERROR_STOP=1 -d {DB} -f load.sql"
+        rr = subprocess.run(['su', 'postgres', '-c', cmd] if AS_PG else ['bash', '-c', cmd], capture_output=True, text=True)
+        check(f'load.sql applies (run {attempt})', rr.returncode == 0, rr.stderr[-400:])
+    nq = int(psql("select count(*) from questions where source_id is not null;")[0])
+    check('factory questions stored, all pending and inactive', nq == 15 and psql("select count(*) from questions where source_id is not null and (review_status <> 'pending' or active);")[0] == '0', nq)
+    check('every factory answer has its canonical alias', psql("select count(*) from valid_answers v join questions q on q.id = v.question_id where q.source_id is not null and not exists (select 1 from answer_aliases a where a.question_id = v.question_id and a.answer_key = v.key);")[0] == '0')
+    check('sources recorded with licences', int(psql("select count(*) from data_sources where licence is not null;")[0]) == 11)
+    check('import runs logged', int(psql("select count(*) from source_imports;")[0]) >= 1)
+    fq = psql("select id from questions where source_id = 'wordnet' limit 1;")[0]
+    rpc('rw_admin_review', f"'{fq}', true, 'looks good'", role='service_role')
+    check('approved but licence unverified → not publishable', psql(f"select rw_question_publishable('{fq}');")[0] == 'f')
+    psql("update data_sources set licence_verified = true where id = 'wordnet';")
+    check('approved + licence verified → publishable', psql(f"select rw_question_publishable('{fq}');")[0] == 't')
+    psql("update data_sources set commercial_ok = false where id = 'wordnet';")
+    check('non-commercial source → never publishable', psql(f"select rw_question_publishable('{fq}');")[0] == 'f')
+    st = json.loads(psql("select rw_storage_report();")[0])
+    check('storage report vs 500 MB free plan', st['limit_bytes'] == 500 * 1048576 and 0 < st['used_pct'] < 100, st['used_pct'])
+    check('storage report admin-only', rpc('rw_admin_storage', '', user=str(uuid.uuid4()), ok=False).returncode != 0)
+    shutil.rmtree(work, ignore_errors=True)
 
     print(f'\nSQL tests: {PASS} passed, {FAIL} failed')
     sys.exit(1 if FAIL else 0)

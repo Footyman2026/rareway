@@ -99,3 +99,10 @@ tools/         seed generator, bank audit
 tests/         unit tests, SQL tests, shared vectors
 docs/          design notes
 ```
+
+## Balance (revision 4)
+
+- `npm run simulate` runs 20,000 simulated rounds through the real engine and question bank.
+- `docs/BALANCE.md` has the results, the player-model assumptions and the two band presets.
+- Admin → Scoring bands sets the bands, the time-out penalty and the mulligan rules. Online, the same settings are in `rw_admin_set_config` (`b_eagle`, `b_birdie`, `b_par`, `b_bogey`, `timeout_rel`, `attack_same_penalty`, `mulligan_timeout_penalty`, `mulligan_min_rel`).
+- Changes apply to days not yet opened.

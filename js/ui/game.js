@@ -1,4 +1,4 @@
-// The gameplay screen: course, question, answer, reveal, Attack the Pin, scorecard strip.
+// The gameplay screen: course, question, answer, reveal, mulligan, scorecard strip.
 import { esc, $, toast, DIFFICULTY } from './dom.js';
 import { CourseView } from '../course/renderer.js';
 import { generateHole } from '../course/geometry.js';
@@ -88,9 +88,9 @@ export async function mountGame(root, { service, cfg, mode = 'daily', practiceCa
       <span class="chip">Hole <b>${h.number}</b>/9</span>
       <span class="chip">Par <b>${h.par}</b></span>
       <span class="chip score">Score <b class="${rel < 0 ? 'under' : ''}">${fmtToPar(rel)}</b> <span class="muted">thru ${thru}</span></span>
-      <span class="chip" title="Attack the Pin opportunities left">Attacks <span class="attacks" aria-label="${r.attacksLeft} of ${cfg.attacksPerRound} left">${atk}</span></span>`
+      <span class="chip" title="Mulligan left this round">Mulligan <span class="attacks" aria-label="${r.attacksLeft} of ${cfg.attacksPerRound} left">${atk}</span></span>`
       : `<span class="chip">Practice Range</span><span class="chip">Par <b>${h.par}</b></span>
-         <span class="chip">Attacks <span class="attacks" aria-label="${r.attacksLeft} left">${atk}</span></span>
+         <span class="chip">Mulligan <span class="attacks" aria-label="${r.attacksLeft} left">${atk}</span></span>
          <span class="chip muted">Doesn’t count towards rankings or handicap</span>`;
   }
 
@@ -148,19 +148,19 @@ export async function mountGame(root, { service, cfg, mode = 'daily', practiceCa
           <span id="clockNum">${CLOCK}</span>
         </div>
       </div>
-      ${attack ? `<div class="kicker">Attack the Pin — ${round().attacksLeft} left</div>` : ''}
+      ${attack ? `<div class="kicker">Mulligan — your one retake this round</div>` : ''}
       <h2 class="question">${esc(qq.text)}</h2>
-      ${attack ? `<p class="attack-note" style="margin-top:-6px">Holding <b>${esc(best.canonical)}</b>. A <b>rarer</b> answer replaces your score. Same rarity or more common: <b>+1 stroke</b>. Not valid: <b>+2 strokes</b>.</p>` : ''}
+      ${attack ? `<p class="attack-note" style="margin-top:-6px">Holding <b>${esc(best.canonical)}</b>. A <b>rarer</b> answer replaces your score. Same, more common, a repeat or out of time: <b>+1 stroke</b>. Unrecognised: free practice swing.</p>` : ''}
       <form class="answer-row" id="ansForm" autocomplete="off">
         <label class="sr-only" for="ans">Your answer</label>
         <input id="ans" name="ans" type="text" inputmode="text" autocapitalize="words" spellcheck="false" maxlength="80" placeholder="${attack ? 'A different, rarer answer…' : 'Your answer…'}">
-        <button class="btn ${attack ? 'btn-gold' : 'btn-primary'}" type="submit">${attack ? 'Attack' : 'Play shot'}</button>
+        <button class="btn ${attack ? 'btn-gold' : 'btn-primary'}" type="submit">${attack ? 'Take mulligan' : 'Play shot'}</button>
       </form>
       <div class="hint ${warn ? 'warn' : ''}" id="hint">${hint}</div>
       <div class="row-actions">
-        ${attack ? '<button class="btn btn-quiet" type="button" id="cancelAtk">‹ Back — keep my score</button>'
+        ${attack ? '<button class="btn btn-quiet" type="button" id="cancelAtk">‹ Back (the clock keeps running)</button>'
                  : `<button class="btn btn-quiet" type="button" id="skipQ" title="Picking up scores a triple bogey">Pick up (+3)</button>`}
-        <span class="muted" style="font-size:13px">${attack ? 'Out of time? Your score is kept.' : 'Wrong guesses are free — no accepted answer by the buzzer is a double bogey.'}</span>
+        <span class="muted" style="font-size:13px">${attack ? 'Out of time costs a stroke — or decline the mulligan.' : 'Wrong guesses are free — no accepted answer by the buzzer is a triple bogey.'}</span>
       </div>`;
     const input = $('#ans', root);
     setTimeout(() => input.focus({ preventScroll: window.innerWidth < 980 }), 50);
@@ -191,9 +191,10 @@ export async function mountGame(root, { service, cfg, mode = 'daily', practiceCa
       if (res.kind === 'empty') return nudge('Type an answer — keep swinging until the clock runs out.');
       if (res.kind === 'cancelled') { stopClock(); toast('Out of time — your score is kept'); resultPanel(lastOutcome); return; }
       if (res.kind === 'ambiguous' || res.kind === 'suggest') return offer(res, value);
-      if (res.kind === 'duplicate') return nudge('You’ve already played that answer on this hole. Try a different one — no attack used.');
+      if (res.kind === 'duplicate') return nudge('You’ve already played that answer on this hole. Try a different one — mulligan not used.');
       if (res.kind === 'practice') return practiceSwing(value);
       stopClock();
+      if (res.result === 'timeout') { sfx.groan?.(); toast('Out of time — mulligan used, +1'); renderHud(); renderStrip(); lastOutcome = { ...res, attack: true, input: '' }; resultPanel(lastOutcome); return; }
       await playOut(res, { attack, input: value });
     }
 
@@ -224,11 +225,11 @@ export async function mountGame(root, { service, cfg, mode = 'daily', practiceCa
       const value = input.value.trim();
       sfx.buzzer();
       if (!value) {
-        if (attack) { toast('Out of time — your score is kept'); resultPanel(lastOutcome); return; }
+        if (attack) { busy = false; await send('', { final: true }); return; }
         const res = await session.timeout(); await playOut(res, { attack: false, input: '' }); return;
       }
       busy = false;
-      await send(value, { final: true });   // accepted → scored; not recognised → out of time (double bogey)
+      await send(value, { final: true });   // accepted → scored; not recognised → out of time (triple bogey)
     }
 
     $('#ansForm', root).addEventListener('submit', (ev) => { ev.preventDefault(); send(input.value.trim()); });
@@ -268,7 +269,7 @@ export async function mountGame(root, { service, cfg, mode = 'daily', practiceCa
     lastOutcome = { ...res, attack, input };
     $('#panel', root).innerHTML = `
       <div class="reveal">
-        <div class="yours">Your ${attack ? 'attack' : 'answer'}</div>
+        <div class="yours">Your ${attack ? 'mulligan' : 'answer'}</div>
         <div class="answer">${esc(shownAnswer(res.attempt, input))}</div>
         <p class="muted suspense">${settings.get().reducedMotion || settings.get().autoSkip ? '' : 'Watch the shot…'}</p>
       </div>`;
@@ -291,7 +292,7 @@ export async function mountGame(root, { service, cfg, mode = 'daily', practiceCa
     const isRarest = h.best?.tier === 'rarest' && (!res.attack || res.result === 'improved');
     const cls = isRarest ? 'special rarest' : r.rel < 0 ? 'under' : r.rel > 0 ? 'over' : '';
     let head = '';
-    if (res.attack) head = res.result === 'improved' ? '<div class="kicker">Pin attacked — rarer answer!</div>' : '<div class="kicker">Not rarer — one stroke added</div>';
+    if (res.attack) head = res.result === 'improved' ? '<div class="kicker">Mulligan pays off — rarer answer!</div>' : res.result === 'timeout' ? '<div class="kicker">Mulligan ran out of time — one stroke added</div>' : '<div class="kicker">Not rarer — one stroke added</div>';
     const can = h.status === 'answered' && session.canAttack();
     const atMin = h.strokes <= minStrokes(h.par);
     $('#panel', root).innerHTML = `
@@ -306,15 +307,16 @@ export async function mountGame(root, { service, cfg, mode = 'daily', practiceCa
         ${can ? `
           <div class="choice">
             <button class="btn btn-primary" id="bankBtn">Bank the score</button>
-            <button class="btn btn-gold" id="atkBtn">Attack the Pin (${round().attacksLeft})</button>
+            <button class="btn btn-gold" id="atkBtn">Take a mulligan</button>
           </div>
-          <p class="attack-note">Attack: give a different answer. Rarer → your score becomes the new result. Same or more common → +1. Unrecognised answers are free practice swings. Uses one of your ${cfg.attacksPerRound} attacks for the round.</p>`
+          <p class="attack-note">Mulligan: give a different answer. Rarer → your score becomes the new result. Same, more common, a repeat or out of time → +1. Unrecognised answers are free practice swings. ${cfg.attacksPerRound === 1 ? 'One mulligan' : cfg.attacksPerRound + ' mulligans'} per round, only on a hole at par or worse.</p>`
         : `
           <div class="choice" style="grid-template-columns:1fr">
             <button class="btn btn-primary" id="contBtn">Continue</button>
           </div>
-          ${h.best && atMin ? '<p class="attack-note">Best possible score on this hole — nothing left to attack.</p>' : ''}
-          ${h.best && !atMin && round().attacksLeft === 0 ? '<p class="attack-note">No Attack the Pin opportunities left this round.</p>' : ''}`}
+          ${h.best && atMin ? '<p class="attack-note">Best possible score on this hole — no mulligan needed.</p>' : ''}
+          ${h.best && !atMin && round().attacksLeft === 0 ? '<p class="attack-note">Mulligan already used this round.</p>' : ''}
+          ${h.best && !atMin && round().attacksLeft > 0 && h.strokes < h.par ? '<p class="attack-note">Under par — the mulligan is saved for a hole at par or worse.</p>' : ''}`}
       </div>`;
     $('#bankBtn', root)?.addEventListener('click', async () => { sfx.ui(); await session.bank(); afterHole(); });
     $('#contBtn', root)?.addEventListener('click', async () => { sfx.ui(); if (h.status === 'answered') await session.bank(); afterHole(); });
@@ -380,7 +382,7 @@ export function todayKey(cfg) {
 
 function newPracticeSession(service, cfg, category, exclude, attacksLeft = null) {
   const qq = service.practiceQuestion(category, exclude);
-  const par = { 1: 3, 2: 4, 3: 5 }[qq.difficulty];
+  const par = { 1: 3, 2: 4, 3: 4, 4: 5 }[qq.difficulty] || 4;
   const daily = { date: 'practice', number: 0, courseId: 'range', holes: [{ par, questionId: qq.id }], questions: [qq] };
   const pcfg = { ...cfg, attacksPerRound: 3 };
   const s = new LocalSession({ service, cfg: pcfg, daily, mode: 'practice' });

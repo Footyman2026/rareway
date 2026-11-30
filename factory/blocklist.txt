@@ -1,0 +1,17 @@
+# Answers containing any of these words (normalised, whole answer or alias) fail
+# the content check. Extend as needed; one entry per line.
+nigger
+nigga
+faggot
+fag
+kike
+spic
+chink
+gook
+wetback
+raghead
+tranny
+retard
+cunt
+slut
+whore
