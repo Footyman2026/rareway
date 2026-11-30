@@ -1,5 +1,18 @@
 # Rareway — design notes, decisions and assumptions
 
+## Revision 5 (30 Nov 2026) — final scoring system and reward balance
+
+- **Allocation by answer count**, after the exclusive best answer is reserved: eagle 10 · birdie 30 · par 40 · bogey 15 · double 5. Par 3 merges eagle into birdie. Deterministic cumulative rounding: rank i of m belongs to the band containing (i + ½)/m. Ties in popularity are ordered by md5(question|answer) — never alphabetical. JS (`assignBands`) and SQL (`rw_rank_answers`) give identical results; tested.
+- **Exclusive best answer is recognisable, not the most obscure**: chosen inside a window of the rarest-first ranking (default 5%–15%), rotated daily by md5(date|question|answer); an admin pin wins. Window `{0, 0}` restores the old rule.
+- **Rarity methodology** is configurable: blended (default), estimates only, player-led. Estimated rarity is always labelled “estimated”.
+- **Animations** have a configured length per outcome (practice 0.25 s → hole-in-one 3.5 s). The renderer measures each hole's sequence with a silent dry run and plays it at the pace that lands on time; measured in Chrome within ±0.15 s. Every outcome ends with its own animated typography; the score panel only appears after the animation.
+- **Practice swing**: “Just a practice swing. Try again.”, 0.25 s swing, quiet swoosh with no impact, unlimited attempts, focus kept, logged for review.
+- **Fairness**: everything is frozen into `daily_challenges.config` and `popularity_snapshots` when a day opens; config edits only affect days not yet opened (tested). Today's course (opened under Revision 4) keeps its scores.
+- **Admin dashboard** (demo and live): five allocations with a live 1,001-answer preview, best-answer window, rarity method, timer, mulligan, animation lengths, per-question difficulty, per-question distribution preview (`rw_admin_preview`, writes nothing), analytics (`rw_admin_analytics`) with the 100-genuine-rounds gate.
+- **Analytics** tracked: average/median, first-time players, result frequency, breaking par, −5, −10, hole-in-one/albatross rate, timeouts, unrecognised answers, completion, next-day and seven-day retention, satisfaction (optional 1–5 rating on the scorecard, `round_feedback`).
+- **Career statistics** and new achievements (Under Par, Bounce Back, Birdie Run, Extraordinary). Handicaps, leaderboards and completed rounds are unchanged — scores are stored as strokes.
+- Balance: see docs/BALANCE.md — the simulator misses the new targets with the current player model; no tuning until 100 genuine rounds exist.
+
 ## Revision 4 (30 Nov 2026) — harder questions, rank-based rarity, balance simulation
 
 A first-time tester shot −11, so difficulty was rebuilt around question design and genuine answer rarity, not around rejecting valid answers.

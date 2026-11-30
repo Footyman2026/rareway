@@ -13,7 +13,10 @@ grant execute on function
   -- admin RPCs check rw_require_admin() inside
   rw_admin_set_rarest(text, text), rw_admin_unrecognised(date, date, int), rw_admin_resolve_dispute(bigint, boolean, text, text),
   rw_admin_set_config(jsonb), rw_admin_metrics(date, date), rw_admin_question_difficulty(date, date), rw_admin_suspicious(date),
-  rw_admin_review_queue(int), rw_admin_review(text, boolean, text), rw_admin_storage()
+  rw_admin_review_queue(int), rw_admin_review(text, boolean, text), rw_admin_storage(),
+  -- Revision 5
+  rw_me(), rw_rate_round(uuid, int, text), rw_admin_get_config(), rw_admin_preview(text, jsonb, date),
+  rw_admin_set_difficulty(text, int), rw_admin_analytics(date, date), rw_admin_questions()
 to authenticated;
 
 -- Fixed search_path on the small helper functions (Supabase security advisor 0011).

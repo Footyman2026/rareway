@@ -2,7 +2,7 @@
 import { resultFor, summarise, fmtToPar } from '../engine/scoring.js';
 
 export const EMOJI = { hio: '🌟', albatross: '🌟', eagle: '🦅', birdie: '🟢', par: '⚪', bogey: '🟠', double: '🔴', triple: '⚫', quad: '⚫' };
-export const LEGEND = [['🌟', 'The rarest answer'], ['🦅', 'Eagle'], ['🟢', 'Birdie'], ['⚪', 'Par'], ['🟠', 'Bogey'], ['🔴', 'Double bogey'], ['⚫', 'Triple bogey or worse']];
+export const LEGEND = [['🌟', 'Exclusive best answer'], ['🦅', 'Eagle'], ['🟢', 'Birdie'], ['⚪', 'Par'], ['🟠', 'Bogey'], ['🔴', 'Double bogey'], ['⚫', 'Triple bogey or worse']];
 
 export function shareText(round, { courseName = 'The Coastal Open', rank = null, url = location.origin + location.pathname } = {}) {
   const s = summarise(round);
@@ -17,7 +17,7 @@ export function shareText(round, { courseName = 'The Coastal Open', rank = null,
     `Final score: ${fmtToPar(s.toPar)}`,
     `${s.strokes} strokes`,
   ];
-  if (s.rarestFound.length) lines.splice(7, 0, `🌟 Found the rarest answer ×${s.rarestFound.length}`);
+  if (s.rarestFound.length) lines.splice(7, 0, `🌟 Found the exclusive best answer ×${s.rarestFound.length}`);
   if (rank) lines.push(rank);
   lines.push('', url);
   return lines.join('\n');

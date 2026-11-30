@@ -1,4 +1,50 @@
-# Rareway balance — revision 4 (30 Nov 2026)
+# Rareway balance — revision 5 (30 Nov 2026)
+
+Scoring is now the official Revision 5 distribution: the exclusive best answer is reserved first, and the
+other unique accepted answers are allocated **by answer count**, rarest first: eagle 10% · birdie 30% ·
+par 40% · bogey 15% · double bogey 5% (par 3: eagle merges into birdie). 1,001 answers → 1 / 100 / 300 /
+400 / 150 / 50, verified by tests in JS and SQL.
+
+Run it yourself: `node tools/simulate.mjs 20000 --sensitivity`.
+
+## Result with the current player model (20,000 rounds)
+
+| Measure | Simulated | Revision 5 target |
+|---|---|---|
+| Average score | +8.0 | even par to +3 |
+| Median | +8 | — |
+| Breaking par | 7.0% | 40–50% |
+| −5 or better | 1.6% | — |
+| −10 or better | 0.03% | extraordinary |
+| Rounds with a birdie or better | 60.5% | regular birdies |
+| Hole-in-one / albatross per hole | 0.8% | exceptional |
+
+By player type: Novice +13.1, Casual +8.7, Regular +6.3, Strong +1.7, Expert −2.6.
+
+## Why it misses — and why nothing was tuned yet
+
+The answer allocation is generous (four answers in ten score birdie or better), but **players are not
+answers**. Most people give the most common answers, and the most common 5% of answers (double bogey)
+and the next 15% (bogey) carry most of the responses. The simulated players are also guesses that were
+calibrated for the harder Revision 4 questions (time-outs alone cost 16% of holes).
+
+| Player model variant | Average | Under par | −5 | −10 |
+|---|---|---|---|---|
+| Model as is | +8.0 | 6.8% | 1.5% | 0.03% |
+| Time-outs halved | +6.3 | 9.4% | 2.1% | 0.07% |
+| Players avoid the obvious answers | +5.7 | 15.4% | 5.0% | 0.54% |
+| Both | +3.7 | 22.6% | 7.3% | 0.68% |
+| Both, plus one more answer recalled | +1.8 | 34.0% | 12.8% | 1.6% |
+
+Two conclusions:
+1. The result depends far more on real player behaviour than on the allocation. Per the brief, collect at
+   least **100 genuine rounds** (the admin dashboard counts them) before any major adjustment.
+2. The targets pull against each other: in every variant where 40%+ of rounds finish under par, −10 or
+   better stops being extraordinary (above 1%). Real data will show where the balance actually sits.
+
+The rest of this file documents Revision 4 for reference.
+
+# Revision 4 (superseded)
 
 Run it yourself: `npm run simulate` (20,000 rounds, about 1 second). Add `--json` for raw output, or `--seed=N` for a different random draw.
 

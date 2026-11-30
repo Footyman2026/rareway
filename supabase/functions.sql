@@ -189,50 +189,83 @@ begin
   return cid;
 end $$;
 
+-- Revision 5 ranking for one question under a scoring config (frozen at open, or a
+-- preview). Mirrors js/engine/scoring.js assignBands + js/engine/rarest.js exactly:
+--  • popularity: curated familiarity estimate blended with real first-answer counts
+--    (rarity_method: blended = smoothing_prior virtual plays; estimate = curated only;
+--    player-led = prior capped at 20)
+--  • rank rarest → most common; equal popularity ordered by md5(question|answer)
+--  • exclusive best answer: admin pin, else the candidate inside the window
+--    [floor(best_lo·n), ceil(best_hi·n) − 1] with the lowest md5(date|question|answer)
+--  • the other answers allocated BY COUNT: rank i of m → band containing (i + ½)/m
+create or replace function rw_rank_answers(p_question text, c jsonb, p_date date)
+returns table (answer_key text, share numeric, is_estimated boolean, sample_size bigint, rank_rare int, is_rarest boolean, band text)
+language plpgsql stable security definer set search_path = public as $$
+declare
+  meth text := coalesce(c->>'rarity_method', 'blended');
+  k numeric := case coalesce(c->>'rarity_method', 'blended')
+                 when 'estimate' then 1e15
+                 when 'player-led' then least(coalesce((c->>'smoothing_prior')::numeric, 200), 20)
+                 else coalesce((c->>'smoothing_prior')::numeric, 200) end;
+  lo numeric := coalesce((c->>'best_lo')::numeric, 0.05);
+  hi numeric := coalesce((c->>'best_hi')::numeric, 0.15);
+  e1 numeric := coalesce((c->>'b_eagle')::numeric, 0.10);
+  e2 numeric := e1 + coalesce((c->>'b_birdie')::numeric, 0.30);
+  e3 numeric := e2 + coalesce((c->>'b_par')::numeric, 0.40);
+  e4 numeric := e3 + coalesce((c->>'b_bogey')::numeric, 0.15);
+  pin text;
+begin
+  select q.rarest_key into pin from questions q where q.id = p_question;
+  return query
+  with base as (
+    select v.key,
+           (k * v.seed_weight / sum(v.seed_weight) over () + coalesce(ac.count, 0)) / (k + sum(coalesce(ac.count, 0)) over ()) as sh,
+           -- labelled "estimated" while the curated estimate contributes more than 10%
+           k / nullif(k + sum(coalesce(ac.count, 0)) over (), 0) > 0.1 as est,
+           sum(coalesce(ac.count, 0)) over () as ss
+      from valid_answers v
+      left join answer_counts ac on ac.question_id = v.question_id and ac.answer_key = v.key
+     where v.question_id = p_question and v.active),
+  ranked as (
+    select b.*, (row_number() over (order by b.sh, md5(p_question || '|' || b.key) collate "C") - 1)::int as r,
+           count(*) over () as n
+      from base b),
+  win as (
+    select least(max(n) - 1, floor(lo * max(n)))::int as w1,
+           least(max(n) - 1, greatest(floor(lo * max(n)), ceil(hi * max(n)) - 1))::int as w2
+      from ranked),
+  des as (
+    select coalesce(
+      (select x.key from ranked x where x.key = pin),
+      (select x.key from ranked x, win w where x.r between w.w1 and w.w2
+        order by md5(p_date::text || '|' || p_question || '|' || x.key) collate "C" limit 1)) as key),
+  rest as (
+    select x.key, (row_number() over (order by x.r) - 1) as i, count(*) over () as m
+      from ranked x where x.key is distinct from (select key from des))
+  select x.key, x.sh, x.est, x.ss::bigint, x.r, x.key = d.key,
+         case when x.key = d.key then 'rarest' else
+           case when (t.i + 0.5) / t.m < e1 then 'eagle'
+                when (t.i + 0.5) / t.m < e2 then 'birdie'
+                when (t.i + 0.5) / t.m < e3 then 'par'
+                when (t.i + 0.5) / t.m < e4 then 'bogey'
+                else 'double' end end
+    from ranked x cross join des d left join rest t on t.key = x.key;
+end $$;
+
 -- Freezes scoring config and answer popularity. Idempotent: once open, never changes.
 create or replace function rw_open_challenge(p_date date) returns bigint
 language plpgsql security definer set search_path = public as $$
-declare cid bigint; st text; c jsonb; k numeric;
+declare cid bigint; st text; c jsonb; h record;
 begin
   cid := rw_schedule_day(p_date);
   select status into st from daily_challenges where id = cid for update;
   if st <> 'scheduled' then return cid; end if;
   select to_jsonb(s) - 'updated_at' - 'updated_by' into c from scoring_config s where id = 1;
-  k := (c->>'smoothing_prior')::numeric;
-  insert into popularity_snapshots (challenge_id, question_id, answer_key, share, is_estimated, sample_size)
-  select cid, v.question_id, v.key,
-         (k * v.seed_weight / sum(v.seed_weight) over (partition by v.question_id) + coalesce(ac.count, 0))
-           / (k + sum(coalesce(ac.count, 0)) over (partition by v.question_id)),
-         -- labelled "estimated" while the curated estimate contributes more than 10%
-         k / nullif(k + sum(coalesce(ac.count, 0)) over (partition by v.question_id), 0) > 0.1,
-         sum(coalesce(ac.count, 0)) over (partition by v.question_id)
-    from valid_answers v
-    left join answer_counts ac on ac.question_id = v.question_id and ac.answer_key = v.key
-   where v.active and v.question_id in (select question_id from daily_challenge_holes where challenge_id = cid);
-  -- Designate exactly ONE rarest answer per question before the day opens:
-  -- an admin-pinned answer if valid, otherwise the least popular, ties broken by a daily hash.
-  update popularity_snapshots p set is_rarest = true
-    from (select distinct on (s.question_id) s.question_id, s.answer_key
-            from popularity_snapshots s join questions q on q.id = s.question_id
-           where s.challenge_id = cid
-           order by s.question_id, (s.answer_key = q.rarest_key) desc nulls last, s.share, md5(p_date::text || '|' || s.question_id || '|' || s.answer_key)) d
-   where p.challenge_id = cid and p.question_id = d.question_id and p.answer_key = d.answer_key;
-  -- Band every other answer by rank (rarest first). An answer belongs to the band that
-  -- contains the midpoint of its slice of the remaining answers' cumulative popularity.
-  update popularity_snapshots p set band = case when p.is_rarest then 'rarest' else
-         case when x.mid < (c->>'b_eagle')::numeric then 'eagle'
-              when x.mid < (c->>'b_eagle')::numeric + (c->>'b_birdie')::numeric then 'birdie'
-              when x.mid < (c->>'b_eagle')::numeric + (c->>'b_birdie')::numeric + (c->>'b_par')::numeric then 'par'
-              when x.mid < (c->>'b_eagle')::numeric + (c->>'b_birdie')::numeric + (c->>'b_par')::numeric + (c->>'b_bogey')::numeric then 'bogey'
-              else 'double' end end
-    from (select s.question_id, s.answer_key,
-                 (sum(s.share) over w - s.share / 2) / nullif(sum(s.share) over (partition by s.question_id), 0) as mid
-            from popularity_snapshots s
-           where s.challenge_id = cid and not s.is_rarest
-          window w as (partition by s.question_id order by s.share, s.answer_key rows between unbounded preceding and current row)
-          union all
-          select s.question_id, s.answer_key, null from popularity_snapshots s where s.challenge_id = cid and s.is_rarest) x
-   where p.challenge_id = cid and p.question_id = x.question_id and p.answer_key = x.answer_key;
+  for h in select distinct question_id from daily_challenge_holes where challenge_id = cid loop
+    insert into popularity_snapshots (challenge_id, question_id, answer_key, share, is_estimated, sample_size, rank_rare, is_rarest, band)
+    select cid, h.question_id, r.answer_key, r.share, r.is_estimated, r.sample_size, r.rank_rare, r.is_rarest, r.band
+      from rw_rank_answers(h.question_id, c, p_date) r;
+  end loop;
   perform rw_validate_challenge(cid);
   update daily_challenges set status = 'open', opened_at = now(), config = c where id = cid;
   return cid;
@@ -269,7 +302,10 @@ begin
     'holes', (select jsonb_agg(jsonb_build_object('par', x.par) order by x.hole_number) from daily_challenge_holes x where x.challenge_id = cid),
     -- Question text is NOT included: each one is released by rw_open_hole, which starts its shot clock.
     'questions', (select jsonb_agg(jsonb_build_object('category', q.category, 'difficulty', q.difficulty) order by x.hole_number)
-                    from daily_challenge_holes x join questions q on q.id = x.question_id where x.challenge_id = cid))
+                    from daily_challenge_holes x join questions q on q.id = x.question_id where x.challenge_id = cid),
+    -- Public, non-secret parts of the frozen config (allocations, clock, animation lengths).
+    'config', jsonb_build_object('bands', jsonb_build_object('eagle', d.config->'b_eagle', 'birdie', d.config->'b_birdie', 'par', d.config->'b_par', 'bogey', d.config->'b_bogey', 'double', d.config->'b_double'),
+                                 'shotClock', d.config->'shot_clock_seconds', 'animation', d.config->'animation', 'scoringVersion', d.config->'scoring_version'))
     into r
     from daily_challenges d join courses c on c.id = d.course_id where d.id = cid;
   return r;
@@ -705,7 +741,12 @@ begin
   update scoring_config set
     b_eagle = coalesce((p->>'b_eagle')::numeric, b_eagle), b_birdie = coalesce((p->>'b_birdie')::numeric, b_birdie),
     b_par = coalesce((p->>'b_par')::numeric, b_par), b_bogey = coalesce((p->>'b_bogey')::numeric, b_bogey),
+    b_double = coalesce((p->>'b_double')::numeric, b_double),
+    best_lo = coalesce((p->>'best_lo')::numeric, best_lo), best_hi = coalesce((p->>'best_hi')::numeric, best_hi),
+    rarity_method = coalesce(p->>'rarity_method', rarity_method),
+    animation = coalesce(animation || (p->'animation'), animation),
     timeout_rel = coalesce((p->>'timeout_rel')::int, timeout_rel),
+    skip_rel = coalesce((p->>'timeout_rel')::int, skip_rel),
     attack_same_penalty = coalesce((p->>'attack_same_penalty')::int, attack_same_penalty),
     mulligan_timeout_penalty = coalesce((p->>'mulligan_timeout_penalty')::int, mulligan_timeout_penalty),
     mulligan_min_rel = coalesce((p->>'mulligan_min_rel')::int, mulligan_min_rel),
@@ -715,6 +756,126 @@ begin
     updated_at = now(), updated_by = auth.uid()
   where id = 1;
   return (select to_jsonb(s) from scoring_config s where id = 1);   -- applies to challenges opened from now on
+end $$;
+
+create or replace function rw_admin_get_config() returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+begin
+  perform rw_require_admin();
+  return (select to_jsonb(s) from scoring_config s where id = 1);
+end $$;
+
+-- Is the signed-in player an admin? (drives the admin page; every admin RPC re-checks)
+create or replace function rw_me() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('id', auth.uid(), 'isAdmin', rw_is_admin()) $$;
+
+-- Preview a question's scoring distribution before publication, under the current
+-- config or a draft (p_config overrides). Never writes anything.
+create or replace function rw_admin_preview(p_question text, p_config jsonb default null, p_date date default null) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare c jsonb; d date := coalesce(p_date, rw_today() + 1);
+begin
+  perform rw_require_admin();
+  select (to_jsonb(s) - 'updated_at' - 'updated_by') || coalesce(p_config, '{}'::jsonb) into c from scoring_config s where id = 1;
+  return (with r as (select x.*, v.canonical from rw_rank_answers(p_question, c, d) x join valid_answers v on v.question_id = p_question and v.key = x.answer_key)
+    select jsonb_build_object(
+      'question', (select jsonb_build_object('id', q.id, 'text', q.text, 'category', q.category, 'difficulty', q.difficulty, 'review', q.review_status, 'pinned', q.rarest_key) from questions q where q.id = p_question),
+      'date', d, 'answers', (select count(*) from r),
+      'counts', (select jsonb_object_agg(band, n) from (select band, count(*) n from r group by band) b),
+      'best', (select jsonb_build_object('key', answer_key, 'canonical', canonical, 'share', share, 'rankFromRarest', round(rank_rare::numeric / greatest(1, (select count(*) from r)), 4)) from r where is_rarest),
+      'perPar', (select jsonb_object_agg(par, t) from (select par, jsonb_object_agg(strokes, n) t from (
+                   select p.par, rw_tier_strokes(p.par, rw_tier(r.band, r.is_rarest, p.par)) strokes, count(*) n
+                     from r cross join (values (3), (4), (5)) p(par) group by 1, 2) y group by par) z),
+      'atMinimum', (select jsonb_object_agg(par, n) from (select p.par, count(*) n from r cross join (values (3), (4), (5)) p(par)
+                     where rw_tier_strokes(p.par, rw_tier(r.band, r.is_rarest, p.par)) = rw_min_strokes(p.par) group by p.par) m),
+      'examples', (select jsonb_object_agg(band, ex) from (select band, jsonb_agg(canonical order by share desc) ex from (
+                     select band, canonical, share, row_number() over (partition by band order by share desc) rn from r) e where rn <= 5 group by band) f),
+      'estimated', (select bool_or(is_estimated) from r)));
+end $$;
+
+-- Question list for the admin dashboard (no answers).
+create or replace function rw_admin_questions() returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+begin
+  perform rw_require_admin();
+  return coalesce((select jsonb_agg(x order by x.publishable desc, x.category, x.id) from (
+    select q.id, q.text, q.category, q.difficulty, q.active, q.review_status, q.source_id, q.rarest_key as pinned,
+           rw_question_publishable(q.id) as publishable,
+           (select count(*) from valid_answers v where v.question_id = q.id and v.active) as answers
+      from questions q) x), '[]'::jsonb);
+end $$;
+
+-- Change a question's difficulty (1 accessible · 2 moderate · 3 difficult · 4 exceptional). Future days only.
+create or replace function rw_admin_set_difficulty(p_question text, p_difficulty int) returns jsonb
+language plpgsql security definer set search_path = public as $$
+begin
+  perform rw_require_admin();
+  update questions set difficulty = p_difficulty, updated_at = now() where id = p_question;
+  if not found then raise exception 'Unknown question %', p_question; end if;
+  return jsonb_build_object('question', p_question, 'difficulty', p_difficulty);
+end $$;
+
+-- Optional satisfaction rating at the end of a finished round.
+create or replace function rw_rate_round(p_round_id uuid, p_rating int, p_comment text default null) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare uid uuid := rw_require_user();
+begin
+  if not exists (select 1 from rounds where id = p_round_id and user_id = uid and finished_at is not null) then
+    raise exception 'Only your own finished rounds can be rated' using errcode = '42501';
+  end if;
+  insert into round_feedback (round_id, user_id, rating, comment) values (p_round_id, uid, p_rating, nullif(left(p_comment, 500), ''))
+    on conflict (round_id) do update set rating = excluded.rating, comment = excluded.comment, created_at = now();
+  return jsonb_build_object('ok', true);
+end $$;
+
+-- Revision 5 analytics: everything the brief asks to track, over a date range.
+-- Player counts and results come from real rounds only (never from estimates).
+create or replace function rw_admin_analytics(p_from date, p_to date) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+begin
+  perform rw_require_admin();
+  return (
+  with sc as (
+    select s.*, (select min(s2.play_date) from scorecards s2 where s2.user_id = s.user_id) as first_date
+      from scorecards s where s.play_date between p_from and p_to),
+  hr as (
+    select h.*, case when h.strokes = 1 then 'hio' when h.best_tier = 'rarest' and h.par = 5 then 'albatross' else
+             case h.strokes - h.par when -3 then 'albatross' when -2 then 'eagle' when -1 then 'birdie' when 0 then 'par'
+                                    when 1 then 'bogey' when 2 then 'double' else 'triple+' end end as code,
+           (select bool_or(sa.status = 'timeout') from submitted_answers sa where sa.round_id = h.round_id and sa.hole_number = h.hole_number and sa.kind = 'initial') as timed_out
+      from round_holes h join rounds r on r.id = h.round_id join daily_challenges d on d.id = r.challenge_id
+     where d.play_date between p_from and p_to and h.status in ('banked', 'done') and r.official),
+  started as (
+    select r.*, d.play_date from rounds r join daily_challenges d on d.id = r.challenge_id where d.play_date between p_from and p_to and r.official),
+  players as (select distinct user_id, play_date from started)
+  select jsonb_build_object(
+    'from', p_from, 'to', p_to,
+    'genuineRounds', (select count(*) from sc),
+    'minimumRoundsBeforeMajorChanges', 100,
+    'averageScore', (select round(avg(to_par), 2) from sc),
+    'medianScore', (select percentile_cont(0.5) within group (order by to_par) from sc),
+    'firstTimeAverage', (select round(avg(to_par), 2) from sc where play_date = first_date),
+    'firstTimeRounds', (select count(*) from sc where play_date = first_date),
+    'breakingParPct', (select round(100.0 * count(*) filter (where to_par < 0) / nullif(count(*), 0), 1) from sc),
+    'fiveUnderPct', (select round(100.0 * count(*) filter (where to_par <= -5) / nullif(count(*), 0), 2) from sc),
+    'tenUnderPct', (select round(100.0 * count(*) filter (where to_par <= -10) / nullif(count(*), 0), 3) from sc),
+    'results', (select jsonb_object_agg(code, n) from (select code, count(*) n from hr group by code) x),
+    'holesPlayed', (select count(*) from hr),
+    'hioAlbatrossPct', (select round(100.0 * count(*) filter (where code in ('hio', 'albatross')) / nullif(count(*), 0), 2) from hr),
+    'timeoutRatePct', (select round(100.0 * count(*) filter (where timed_out) / nullif(count(*), 0), 1) from hr),
+    'unrecognisedPerHole', (select round(avg(practice_swings), 2) from hr),
+    'unrecognisedRatePct', (select round(100.0 * sum(practice_swings) / nullif(sum(practice_swings) + count(*) filter (where best_key is not null), 0), 1) from hr),
+    'completionRatePct', (select round(100.0 * count(*) filter (where finished_at is not null) / nullif(count(*), 0), 1) from started),
+    'nextDayRetentionPct', (select round(100.0 * count(*) filter (where exists (select 1 from players p2 where p2.user_id = p.user_id and p2.play_date = p.play_date + 1))
+                                     / nullif(count(*) filter (where p.play_date + 1 <= least(p_to, rw_today())), 0), 1) from players p),
+    'sevenDayRetentionPct', (select round(100.0 * count(*) filter (where exists (select 1 from started s2 where s2.user_id = p.user_id and s2.play_date between p.play_date + 1 and p.play_date + 7))
+                                     / nullif(count(*) filter (where p.play_date + 7 <= rw_today()), 0), 1)
+                               from (select user_id, min(play_date) play_date from players group by user_id) p),
+    'satisfaction', (select jsonb_build_object('ratings', count(*), 'average', round(avg(f.rating), 2))
+                       from round_feedback f join started s on s.id = f.round_id),
+    'byDay', (select coalesce(jsonb_agg(jsonb_build_object('date', play_date, 'rounds', n, 'average', a) order by play_date), '[]'::jsonb)
+                from (select play_date, count(*) n, round(avg(to_par), 2) a from sc group by play_date) x)));
 end $$;
 
 -- Pin a question's rarest answer (null = automatic). Applies to days not yet opened.
@@ -801,7 +962,8 @@ grant execute on function
   rw_attack(uuid, int, text, int, boolean, boolean), rw_admin_set_rarest(text, text), rw_admin_unrecognised(date, date, int), rw_bank_hole(uuid, int), rw_next_hole(uuid), rw_dispute_answer(uuid, int, text, text),
   rw_leaderboard(date, uuid), rw_round_answers(uuid),
   rw_admin_resolve_dispute(bigint, boolean, text, text), rw_admin_set_config(jsonb), rw_admin_metrics(date, date),
-  rw_admin_question_difficulty(date, date), rw_admin_suspicious(date)
+  rw_admin_question_difficulty(date, date), rw_admin_suspicious(date),
+  rw_admin_get_config(), rw_me(), rw_admin_preview(text, jsonb, date), rw_admin_set_difficulty(text, int), rw_rate_round(uuid, int, text), rw_admin_analytics(date, date), rw_admin_questions()
 to authenticated;
 -- rw_match / rw_normalise are internal; keep them off the public API so answers can't be probed.
-revoke execute on function rw_match(text, text), rw_resolve(text, text, boolean, boolean), rw_timeout_hole(uuid, int), rw_validate_challenge(bigint), rw_reveal(bigint, text), rw_round_json(uuid), rw_finish_round(uuid), rw_schedule_day(date, text), rw_open_challenge(date) from authenticated;
+revoke execute on function rw_match(text, text), rw_resolve(text, text, boolean, boolean), rw_timeout_hole(uuid, int), rw_validate_challenge(bigint), rw_reveal(bigint, text), rw_round_json(uuid), rw_finish_round(uuid), rw_schedule_day(date, text), rw_open_challenge(date), rw_rank_answers(text, jsonb, date) from authenticated;

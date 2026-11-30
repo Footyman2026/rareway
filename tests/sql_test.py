@@ -97,6 +97,22 @@ def main():
     out, _ = psql("select rw_tier_strokes(4, rw_tier(null, false, 4));")
     check('answer added after the freeze scores a bogey', int(out) == 5, out)
 
+    # 3b. Revision 5 allocation by answer count + preview (1,001 answers → 1/100/300/400/150/50)
+    psql("insert into questions (id, text, category, difficulty, review_status) values ('t-1001', 'Test 1001', 'Test', 2, 'approved');"
+         "insert into valid_answers (question_id, key, canonical, seed_weight) select 't-1001', 'k' || lpad(g::text, 4, '0'), 'K' || g, g from generate_series(1, 1001) g;")
+    out, _ = psql("select json_object_agg(band, n) from (select band, count(*) n from rw_rank_answers('t-1001', (select to_jsonb(s) from scoring_config s), '2026-12-01') group by band) x;")
+    check('1,001 answers → 1 / 100 / 300 / 400 / 150 / 50', json.loads(out) == {'rarest': 1, 'eagle': 100, 'birdie': 300, 'par': 400, 'bogey': 150, 'double': 50}, out)
+    out, _ = psql("select rank_rare from rw_rank_answers('t-1001', (select to_jsonb(s) from scoring_config s), '2026-12-01') where is_rarest;")
+    check('exclusive best answer inside the 5–15% window, not the most obscure', 50 <= int(out) <= 150, out)
+    pv = rpc('rw_admin_preview', "'t-1001'", role='service_role')
+    check('admin preview: counts, one answer at the minimum on every par', pv['counts']['eagle'] == 100 and pv['atMinimum'] == {'3': 1, '4': 1, '5': 1} and pv['perPar']['3'].get('2') == 400, json.dumps(pv)[:300])
+    pv2 = rpc('rw_admin_preview', "'t-1001', '{\"b_eagle\":0.2,\"b_birdie\":0.2}'::jsonb", role='service_role')
+    check('admin preview of a draft config never writes', pv2['counts']['eagle'] == 200 and psql("select b_eagle from scoring_config;")[0] == '0.10', pv2['counts'])
+    check('admin preview refused to players', rpc('rw_admin_preview', "'t-1001'", user=str(uuid.uuid4()), ok=False).returncode != 0)
+    rr = psql("update scoring_config set b_double = 0.2;", ok=False)[1]
+    check('allocations must total 100%', rr.returncode != 0)
+    psql("delete from questions where id = 't-1001';")
+
     # 4. Full round through the RPCs
     U1, U2 = str(uuid.uuid4()), str(uuid.uuid4())
     today, _ = psql("select rw_today();")
@@ -122,7 +138,9 @@ def main():
         qh, _ = psql(f"select question_id from daily_challenge_holes where challenge_id = {cid} and hole_number = {hn};")
         sqlb = json.loads(psql(f"select json_object_agg(answer_key, band) from popularity_snapshots where challenge_id = {cid} and question_id = '{qh}';")[0])
         des = next(k for k, b in sqlb.items() if b == 'rarest')
-        jsb = node(f"import {{ QUESTIONS }} from './data/questions.js'; import {{ seedShares }} from './js/engine/bank.js'; import {{ assignBands }} from './js/engine/scoring.js'; import {{ DEFAULT_CONFIG }} from './js/engine/config.js'; const q = QUESTIONS.find(x => x.id === '{qh}'); console.log(JSON.stringify(assignBands(q.answers.map(a => a.key), seedShares(q), '{des}', DEFAULT_CONFIG.bands)));")
+        js = node(f"import {{ QUESTIONS }} from './data/questions.js'; import {{ seedShares }} from './js/engine/bank.js'; import {{ assignBands }} from './js/engine/scoring.js'; import {{ designateRarest }} from './js/engine/rarest.js'; import {{ DEFAULT_CONFIG as C }} from './js/engine/config.js'; const q = QUESTIONS.find(x => x.id === '{qh}'); const sh = seedShares(q); const d = designateRarest(q, sh, '{today}', q.rarest || null, C.bestAnswer); console.log(JSON.stringify({{ d, b: assignBands(q.answers.map(a => a.key), sh, d, C.bands, q.id) }}));")
+        check(f'hole {hn}: SQL exclusive best answer == JS designation', js['d'] == des, f"{js['d']} vs {des}")
+        jsb = js['b']
         diff = [k for k in sqlb if sqlb[k] != jsb.get(k)]
         check(f'hole {hn}: SQL bands match the JS engine', not diff, str(diff[:5]))
     q1, _ = psql(f"select question_id from daily_challenge_holes where challenge_id = {cid} and hole_number = 1;")
@@ -331,6 +349,22 @@ def main():
     check('storage report vs 500 MB free plan', st['limit_bytes'] == 500 * 1048576 and 0 < st['used_pct'] < 100, st['used_pct'])
     check('storage report admin-only', rpc('rw_admin_storage', '', user=str(uuid.uuid4()), ok=False).returncode != 0)
     shutil.rmtree(work, ignore_errors=True)
+
+    # Revision 5: analytics, satisfaction rating, config, frozen challenge
+    an = rpc('rw_admin_analytics', f"'{today}'::date - 7, '{today}'", role='service_role')
+    check('analytics: real rounds, results, rates, retention', an['genuineRounds'] >= 1 and an['holesPlayed'] >= 9 and 'nextDayRetentionPct' in an and 'unrecognisedRatePct' in an, json.dumps(an)[:400])
+    check('analytics admin-only', rpc('rw_admin_analytics', f"'{today}', '{today}'", user=U1, ok=False).returncode != 0)
+    check('rate own finished round', rpc('rw_rate_round', f"'{rid}', 4, 'fun'", user=U1)['ok'])
+    check('cannot rate someone else\'s round', rpc('rw_rate_round', f"'{rid}', 5", user=U2, ok=False).returncode != 0)
+    an = rpc('rw_admin_analytics', f"'{today}'::date - 7, '{today}'", role='service_role')
+    check('satisfaction recorded', an['satisfaction']['ratings'] == 1 and float(an['satisfaction']['average']) == 4.0, an['satisfaction'])
+    check('rw_me reports admin status', rpc('rw_me', '', user=U1)['isAdmin'] is False)
+    before = psql(f"select config->>'b_eagle' from daily_challenges where play_date = '{today}';")[0]
+    rpc('rw_admin_set_config', "'{\"b_eagle\":0.05,\"b_birdie\":0.35,\"animation\":{\"par\":1.4}}'::jsonb", role='service_role')
+    check('config change never touches an open challenge', psql(f"select config->>'b_eagle' from daily_challenges where play_date = '{today}';")[0] == before)
+    check('animation durations editable', psql("select animation->>'par' || '|' || (animation->>'hio') from scoring_config;")[0] == '1.4|3.5')
+    daily = rpc('rw_get_daily', f"'{today}'", user=U1)
+    check('daily exposes public config only', daily['config']['bands']['eagle'] is not None and 'best_lo' not in json.dumps(daily), json.dumps(daily.get('config')))
 
     print(f'\nSQL tests: {PASS} passed, {FAIL} failed')
     sys.exit(1 if FAIL else 0)

@@ -57,11 +57,23 @@ export async function mountGame(root, { service, cfg, mode = 'daily', practiceCa
     if (e.type === 'done') { $('#slowmo', root).classList.remove('on'); lastAnimMs = e.ms; root.dataset.lastAnimMs = Math.round(e.ms); }
     if (e.type === 'celebrate') {
       const el = $('#celebrate', root);
-      el.textContent = e.rarest ? 'The rarest answer!' : e.label; el.className = `celebrate show ${e.rarest ? 'rarest' : e.code}`;
-      setTimeout(() => { el.className = 'celebrate'; }, 2600);
+      // Animated typography for every outcome; the exclusive best answer gets the full treatment.
+      el.innerHTML = e.rarest ? `${esc(e.label)}<small>The exclusive best answer</small>` : esc(e.label);
+      const ms = e.rarest ? 2600 : 1300;
+      el.style.animationDuration = `${ms}ms`;
+      el.className = 'celebrate'; void el.offsetWidth;
+      el.className = `celebrate show ${e.rarest ? 'rarest' : e.code}`;
+      clearTimeout(celebrateTimer); celebrateTimer = setTimeout(() => { el.className = 'celebrate'; }, ms);
     }
   }
-  let lastAnimMs = 0;
+  let lastAnimMs = 0, celebrateTimer = null;
+  // Animation length for each outcome (Revision 5): the frozen server config when online, else local config.
+  const anim = () => ({ ...cfg.animation, ...(session.daily?.config?.animation || {}) });
+  const durationFor = (plan) => {
+    const a = anim();
+    if (plan.rarest || plan.code === 'hio' || plan.code === 'albatross') return a.hio;
+    return a[plan.code] ?? a.triple;
+  };
   function showCaption(text, tone = '') {
     const c = $('#caption', root);
     c.textContent = text; c.className = `caption show ${tone || ''}`;
@@ -200,7 +212,7 @@ export async function mountGame(root, { service, cfg, mode = 'daily', practiceCa
 
     /** Unrecognised answer: no penalty, clock keeps running, try again. */
     function practiceSwing(typed) {
-      view.practiceSwing();
+      view.practiceSwing(anim().practice);
       const hintEl = $('#hint', root);
       hintEl.className = 'hint practice';
       hintEl.innerHTML = `<b>Just a practice swing. Try again.</b> <button type="button" class="link-btn" id="reportBtn">Should “${esc(typed)}” count? Report it</button>`;
@@ -279,7 +291,7 @@ export async function mountGame(root, { service, cfg, mode = 'daily', practiceCa
     const instant = settings.get().reducedMotion || settings.get().autoSkip;
     const key = `${daily.date}:${h.number}:${h.attempts.length}`;
     if (instant) await view.playInstant(plan, key);
-    else { if (!attack) await wait(350); await view.play(plan, key); }
+    else { if (!attack) await wait(250); await view.play(plan, key, { duration: durationFor(plan) }); }
     $('#skipPill', root).hidden = true;
     animating = false;
     renderHud(); renderStrip();
@@ -301,7 +313,7 @@ export async function mountGame(root, { service, cfg, mode = 'daily', practiceCa
         <div class="yours">Your answer</div>
         <div class="answer">${esc(a.status === 'correct' ? a.canonical : shownAnswer(a, res.input))}</div>
         <div class="pop">${a.status === 'correct' ? (a.rarest ? 'The single best answer to this question — nobody can beat it' : `${h.best?.estimated ? 'Estimated answer popularity' : 'Answer popularity'}: <b>${fmtShare(a.share)}</b>`) : a.status === 'timeout' ? 'No accepted answer before the clock ran out' : 'Picked up'}</div>
-        ${isRarest ? `<div class="badge special rarest"><span class="name">The rarest answer!</span><span class="rel">${esc(r.label)} · ${relLabel(r.rel)}</span></div>`
+        ${isRarest ? `<div class="badge special rarest"><span class="name">The exclusive best answer!</span><span class="rel">${esc(r.label)} · ${relLabel(r.rel)}</span></div>`
                    : `<div class="badge ${cls}"><span class="name">${esc(r.label)}</span><span class="rel">${relLabel(r.rel)}</span></div>`}
         <div class="strokes-line">${h.strokes} stroke${h.strokes === 1 ? '' : 's'} on a par ${h.par}${h.best && res.attack && res.result !== 'improved' ? ` · still holding ${esc(h.best.canonical)}` : ''}</div>
         ${can ? `
@@ -321,7 +333,7 @@ export async function mountGame(root, { service, cfg, mode = 'daily', practiceCa
     $('#bankBtn', root)?.addEventListener('click', async () => { sfx.ui(); await session.bank(); afterHole(); });
     $('#contBtn', root)?.addEventListener('click', async () => { sfx.ui(); if (h.status === 'answered') await session.bank(); afterHole(); });
     $('#atkBtn', root)?.addEventListener('click', () => { sfx.ui(); questionPanel({ attack: true }); });
-    if (isRarest && !res.celebrated) { res.celebrated = true; toast('Achievement: The Rarest Answer', { gold: true, ms: 3200 }); }
+    if (isRarest && !res.celebrated) { res.celebrated = true; toast('Achievement: The Exclusive Answer', { gold: true, ms: 3200 }); }
     $('#bankBtn, #contBtn', root)?.focus({ preventScroll: true });
   }
 
@@ -338,7 +350,7 @@ export async function mountGame(root, { service, cfg, mode = 'daily', practiceCa
         ${rv ? `
           <div class="muted" style="font-size:14px">Most common answers${rv.estimated ? ' (estimated)' : ''}</div>
           <ul class="toplist">${rv.top.map(t => `<li class="${t.key === mine ? 'you' : ''}"><span>${esc(t.canonical)}${t.key === mine ? ' · you' : ''}</span><span>${fmtShare(t.share)}</span></li>`).join('')}</ul>
-          <p class="est">${rv.total} accepted answers · the rarest answer is revealed when your round ends${rv.source ? ` · Source: ${esc(rv.source)}` : ''}</p>` : ''}
+          <p class="est">${rv.total} accepted answers · the exclusive best answer is revealed when your round ends${rv.source ? ` · Source: ${esc(rv.source)}` : ''}</p>` : ''}
         <div class="choice" style="grid-template-columns:1fr">
           <button class="btn btn-primary btn-lg" id="nextBtn">${mode !== 'daily' ? 'Next practice hole ›' : last ? 'See your scorecard ›' : `Hole ${h.number + 1} ›`}</button>
         </div>

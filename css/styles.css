@@ -269,3 +269,19 @@ table.admin.ha-table th { top: 0; z-index: 1; }
 .beta-tag { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 999px; font-size: 10px; font-weight: 700;
   letter-spacing: .06em; text-transform: uppercase; line-height: 1.5; vertical-align: middle;
   background: var(--gold, #c9a227); color: var(--charcoal, #1f2a24); }
+
+/* Revision 5: animated typography for every outcome */
+.stage .celebrate { align-content: center; }
+.stage .celebrate small { display: block; font-family: var(--sans, inherit); font-size: .26em; letter-spacing: .24em; margin-top: .5em; opacity: .9; }
+.stage .celebrate.eagle { color: #ffe08a; text-shadow: 0 0 18px rgba(255, 200, 80, .6), 0 4px 30px rgba(0,0,0,.45); }
+.stage .celebrate.birdie { color: #d8f5c8; }
+.stage .celebrate.par { color: #fff; font-size: clamp(28px, 5.5vw, 56px); }
+.stage .celebrate.bogey, .stage .celebrate.double { color: #f3d6c9; font-size: clamp(24px, 4.8vw, 48px); }
+.stage .celebrate.triple, .stage .celebrate.quad { color: #e9c2c2; font-size: clamp(22px, 4.4vw, 44px); letter-spacing: .08em; }
+.rating { display: flex; gap: 6px; justify-content: center; margin: 8px 0 2px; }
+.rating button { font-size: 26px; line-height: 1; background: none; border: 0; cursor: pointer; color: var(--line, #ccc); padding: 2px 4px; }
+.rating button.on, .rating button:hover { color: #c9a24a; }
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+.stats-grid .stat { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+.stats-grid .stat b { display: block; font-size: 20px; }
+.stats-grid .stat span { font-size: 12px; color: var(--muted, #667); }

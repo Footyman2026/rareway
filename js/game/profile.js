@@ -6,11 +6,15 @@ import { computeHandicap } from '../engine/handicap.js';
 import { summarise, resultFor } from '../engine/scoring.js';
 
 export const ACHIEVEMENTS = [
-  { id: 'the-rarest', name: 'The Rarest Answer', desc: 'Find the one answer that makes the best possible score on a hole', test: c => c.round.holes.some(h => h.best?.tier === 'rarest') },
+  { id: 'the-rarest', name: 'The Exclusive Answer', desc: 'Find the one exclusive best answer on a hole — a hole-in-one or albatross', test: c => c.round.holes.some(h => h.best?.tier === 'rarest') },
   { id: 'first-birdie', name: 'First Birdie', desc: 'Score a birdie', test: c => c.codes.has('birdie') },
   { id: 'first-eagle', name: 'First Eagle', desc: 'Score an eagle', test: c => c.codes.has('eagle') },
   { id: 'first-hio', name: 'First Hole-in-One', desc: 'Hole out in one stroke', test: c => c.codes.has('hio') },
   { id: 'first-albatross', name: 'First Albatross', desc: 'Three under par on a hole', test: c => c.codes.has('albatross') },
+  { id: 'under-par', name: 'Under Par', desc: 'Finish a Daily Nine under par', test: c => c.official && c.s.toPar < 0 },
+  { id: 'bounce-back', name: 'Bounce Back', desc: 'Birdie or better straight after a bogey or worse', test: c => c.round.holes.some((h, i) => i > 0 && h.strokes < h.par && c.round.holes[i - 1].strokes > c.round.holes[i - 1].par) },
+  { id: 'birdie-trio', name: 'Birdie Run', desc: 'Three or more holes under par in one round', test: c => c.round.holes.filter(h => h.strokes < h.par).length >= 3 },
+  { id: 'ten-under', name: 'Extraordinary', desc: 'Finish a Daily Nine at −10 or better', test: c => c.official && c.s.toPar <= -10 },
   { id: 'break-36', name: 'Breaking 36', desc: 'Finish a Daily Nine under 36 strokes', test: c => c.official && c.s.strokes < 36 },
   { id: 'break-30', name: 'Breaking 30', desc: 'Finish under 30 strokes', test: c => c.official && c.s.strokes < 30 },
   { id: 'break-25', name: 'Breaking 25', desc: 'Finish under 25 strokes', test: c => c.official && c.s.strokes < 25 },
@@ -21,6 +25,19 @@ export const ACHIEVEMENTS = [
   { id: 'club-champion', name: 'Club Champion', desc: 'Win a Private Clubhouse championship', online: true, test: () => false },
   { id: 'weekly-open', name: 'Weekly Open Winner', desc: 'Win the Weekly Open', online: true, test: () => false },
 ];
+
+/** Career statistics from the round history: how often each result happened. */
+export function careerStats(history) {
+  const holes = history.flatMap(r => r.holes || []);
+  const out = { holes: holes.length, hio: 0, albatross: 0, eagle: 0, birdie: 0, par: 0, bogey: 0, double: 0, triple: 0, exclusive: 0, underParRounds: history.filter(r => r.toPar < 0).length };
+  for (const h of holes) {
+    const code = resultFor(h.par, h.strokes).code;
+    if (h.rarest) out.exclusive++;
+    out[['triple', 'quad'].includes(code) ? 'triple' : code]++;
+  }
+  out.bestToPar = history.length ? Math.min(...history.map(r => r.toPar)) : null;
+  return out;
+}
 
 export const profile = {
   history() { return store.get('rareway:history', []); },
@@ -40,7 +57,8 @@ export const profile = {
         date: round.date, number: round.number, official: round.mode === 'daily', strokes: s.strokes, coursePar: s.coursePar,
         toPar: s.toPar, underPar: s.underPar, combinedPopularity: s.combinedPopularity,
         attacksUsed: s.attacksUsed, attacksImproved: s.attacksImproved, rarest: s.rarest ? { canonical: s.rarest.canonical, share: s.rarest.share } : null,
-        holes: round.holes.map(h => ({ par: h.par, strokes: h.strokes })),
+        holes: round.holes.map(h => ({ par: h.par, strokes: h.strokes, rarest: h.best?.tier === 'rarest', practice: h.practice || 0,
+          timeout: h.attempts[0]?.status === 'timeout', skip: h.attempts[0]?.status === 'skip' })),
       });
       store.set('rareway:history', history);
       for (const h of round.holes) for (const a of h.attempts) if (a.type === 'attack') p.attackStreak = a.result === 'improved' ? p.attackStreak + 1 : 0;

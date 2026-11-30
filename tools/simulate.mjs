@@ -53,8 +53,8 @@ export function simulate({ rounds = N, seed = SEED, cfg = DEFAULT_CONFIG, player
     const course = buildDailyCourse(QUESTIONS, date, cfg);
     courses.push({ date, holes: course.holes.map(h => {
       const q = byId.get(h.questionId), sh = seedShares(q);
-      const des = designateRarest(q, sh, date, q.rarest || null);
-      const band = assignBands(q.answers.map(a => a.key), sh, des, cfg.bands);
+      const des = designateRarest(q, sh, date, q.rarest || null, cfg.bestAnswer);
+      const band = assignBands(q.answers.map(a => a.key), sh, des, cfg.bands, q.id);
       return { ...h, q, sh, des, band, keys: q.answers.map(a => a.key) };
     }) });
   }
@@ -126,7 +126,22 @@ function report(results, players) {
   return { overall: stats(results), byType: Object.fromEntries(players.map(p => [p.name, stats(results.filter(r => r.type === p.name))])) };
 }
 
-export const TARGETS = { average: [3, 7], breakingPar: [10, 15], fiveUnderOrBetter: [1, 3], tenUnderOrBetter: [0, 0.1] };
+// Revision 5 initial balancing targets (testing targets, not predetermined outcomes).
+// -5 and -10 have no numeric target in the brief: -10 should stay "extraordinary" (we flag above 0.5%).
+export const TARGETS = { average: [0, 3], breakingPar: [40, 50], tenUnderOrBetter: [0, 0.5] };
+
+// How much the result depends on the player model (the model is a guess until 100+ real rounds exist).
+export function sensitivity(rounds = 12000) {
+  const half = (b) => Object.fromEntries(Object.entries(b).map(([k, v]) => [k, v / 2]));
+  const variants = {
+    'Model as is': PLAYERS,
+    'Time-outs halved': PLAYERS.map(p => ({ ...p, blank: half(p.blank) })),
+    'Players avoid the obvious answers': PLAYERS.map(p => ({ ...p, focus: p.focus - 0.3 })),
+    'Both of the above': PLAYERS.map(p => ({ ...p, focus: p.focus - 0.3, blank: half(p.blank) })),
+    'Both, and recall one more answer': PLAYERS.map(p => ({ ...p, recall: p.recall + 1, focus: p.focus - 0.3, blank: half(p.blank) })),
+  };
+  return Object.fromEntries(Object.entries(variants).map(([k, players]) => [k, simulate({ rounds, players }).overall]));
+}
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const t0 = Date.now();
@@ -136,7 +151,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const o = r.overall;
   const sgn = (x) => (x > 0 ? '+' : '') + f(x, 2);
   console.log(`Rareway balance simulation · ${o.rounds.toLocaleString('en-GB')} rounds · seed ${SEED} · ${((Date.now() - t0) / 1000).toFixed(1)}s\n`);
-  const chk = (k, v) => { const [lo, hi] = TARGETS[k]; return v >= lo && v <= hi ? 'on target' : `target ${lo}–${hi}`; };
+  const chk = (k, v) => { if (!TARGETS[k]) return 'no numeric target'; const [lo, hi] = TARGETS[k]; return v >= lo && v <= hi ? 'on target' : `target ${lo}–${hi}`; };
   console.log(`Average score        ${sgn(o.average)}   (${chk('average', o.average)})`);
   console.log(`Median score         ${sgn(o.median)}    p10 ${sgn(o.p10)}  p90 ${sgn(o.p90)}  best ${sgn(o.best)}`);
   console.log(`Breaking par         ${f(o.breakingPar, 2)}%  (${chk('breakingPar', o.breakingPar)})`);
@@ -146,5 +161,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   console.log(`Per hole: HIO/alb ${f(o.holes.hioOrAlbatross, 2)}% · eagle ${f(o.holes.eagle, 2)}% · birdie ${f(o.holes.birdie)}% · par ${f(o.holes.par)}% · bogey ${f(o.holes.bogey)}% · double ${f(o.holes.double)}% · triple+ ${f(o.holes.triplePlus)}%`);
   console.log(`Mulligans: ${f(o.mulligansPerRound, 2)} per round, ${f(o.mulliganSuccess)}% successful\n`);
   console.log('Type       Rounds   Avg    Median  <Par%   ≤-5%   ≤-10%   Mull.succ%');
+  if (args.includes('--sensitivity')) {
+    console.log('\nSensitivity to the player model:');
+    for (const [k, v] of Object.entries(sensitivity())) console.log(`  ${k.padEnd(36)} avg ${sgn(v.average)}  under par ${f(v.breakingPar)}%  ≤-5 ${f(v.fiveUnderOrBetter, 2)}%  ≤-10 ${f(v.tenUnderOrBetter, 3)}%`);
+    console.log('');
+  }
   for (const [name, s] of Object.entries(r.byType)) console.log(`${name.padEnd(9)} ${String(s.rounds).padStart(6)}  ${sgn(s.average).padStart(6)}  ${sgn(s.median).padStart(6)}  ${f(s.breakingPar).padStart(5)}  ${f(s.fiveUnderOrBetter, 2).padStart(5)}  ${f(s.tenUnderOrBetter, 3).padStart(6)}   ${f(s.mulliganSuccess).padStart(5)}`);
 }

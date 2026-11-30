@@ -131,10 +131,16 @@ export class CourseView {
   // ───────────────────────── Animation primitives ─────────────────────────
 
   animate(seconds, fn) {
+    if (this.measuring) {   // dry run: accumulate the real time this tween would take
+      for (let i = 1; i <= 10; i++) { fn(i / 10); this.measured += (seconds / 10) / (this.timeScale || 1); }
+      return Promise.resolve();
+    }
     if (this.skipping || this.reducedMotion) { fn(1); return Promise.resolve(); }
     return new Promise(res => this.tweens.push({ dur: Math.max(0.001, seconds / (this.speed * (this.boost || 1))), t: 0, fn, res }));
   }
   wait(seconds) { return this.animate(seconds, () => {}); }
+  /** Real seconds for an animation-time span (sound lengths follow the boosted pace). */
+  rt(seconds) { return seconds / ((this.speed || 1) * (this.boost || 1)); }
   skip() { this.skipping = true; for (const tw of this.tweens) { tw.fn(1); tw.res(); } this.tweens = []; this.timeScale = 1; }
 
   _loop(now) {
@@ -149,7 +155,7 @@ export class CourseView {
       tw.fn(k);
       if (k >= 1) { this.tweens.splice(this.tweens.indexOf(tw), 1); tw.res(); }
     }
-    const a = 1 - Math.exp(-dt * this.camK * (this.reducedMotion ? 10 : 1));
+    const a = 1 - Math.exp(-dt * this.camK * (this.reducedMotion ? 10 : 1) * Math.max(1, this.boost || 1));
     for (const k of ['x', 'y', 'dist', 'height', 'lookZ']) this.cam[k] = lerp(this.cam[k], this.camT[k], a);
     this.cam.yaw = angLerp(this.cam.yaw, this.camT.yaw, a);
     if (this.mode === 'preview' && !this.reducedMotion) this.camT.yaw += Math.sin(this.t * 0.25) * 0.0004;
@@ -161,6 +167,7 @@ export class CourseView {
 
   /** Sound only while actually animating; skips and reduced motion stay quiet apart from the finish. */
   sfx(name, ...args) {
+    if (this.measuring) return () => {};
     const finish = name === 'cup' || name === 'crowd';
     if ((this.skipping || this.reducedMotion) && !finish) return () => {};
     if (this.skipping && this._quietFinish) return () => {};
@@ -171,7 +178,32 @@ export class CourseView {
    * Illustrate a predetermined score. plan.shots.length === strokes (one hero shot,
    * the rest a quick montage). Resolves when the ball is in the hole.
    */
-  async play(plan, seedKey, { instant = false } = {}) {
+  async play(plan, seedKey, { instant = false, duration = null } = {}) {
+    // Revision 5: every outcome has its own length (config.animation). Measure the
+    // natural length of this hole's sequence with a silent dry run, then play it at
+    // the pace that lands the outcome exactly on time.
+    this.boost = 1;
+    if (duration && !instant && !this.skipping && !this.reducedMotion) {
+      const natural = await this.measure(plan, seedKey);
+      if (natural > 0) this.boost = natural / duration;
+    }
+    try { await this._play(plan, seedKey, { instant }); } finally { this.boost = 1; }
+  }
+
+  /** Natural length (s) of a hole sequence. Restores the scene afterwards. */
+  async measure(plan, seedKey) {
+    const keys = ['ball', 'golfer', 'cam', 'camT', 'camK', 'trails', 'live', 'splash', 'flagShake', 'mode', 'timeScale', 'flightAngle', 'plan', 't0'];
+    const saved = Object.fromEntries(keys.map(k => [k, structuredClone(this[k])]));
+    const onEvent = this.onEvent;
+    this.onEvent = () => {}; this.measuring = true; this.measured = 0;
+    try { await this._play(plan, seedKey, {}); } finally {
+      this.measuring = false; this.onEvent = onEvent;
+      for (const k of keys) this[k] = saved[k];
+    }
+    return this.measured;
+  }
+
+  async _play(plan, seedKey, { instant = false } = {}) {
     const h = this.hole;
     const rng = rngFor('shots', seedKey);
     this.mode = 'play';
@@ -199,6 +231,7 @@ export class CourseView {
       if (target.holed) break;
     }
     if (plan.cause === 'skip') { this.onEvent({ type: 'caption', caption: 'Picked up', tone: 'bad' }); await this.wait(0.45); }
+    if (!plan.rarest && !instant) this.onEvent({ type: 'celebrate', label: plan.label, code: plan.code, rarest: false });
     this.timeScale = 1;
     this.mode = 'summary';
     this.summaryCamera();
@@ -280,7 +313,7 @@ export class CourseView {
       if (P.crowd === 'roar') { this.sfx('crowd', 'roar', P.roar || 1); this.burst('confetti', h.cup.x, h.cup.y); this.golfer.pose = 'celebrate'; }
       else if (P.crowd === 'applause') this.sfx('crowd', 'applause', 1);
       if (P.fanfare) this.sfx('fanfare');
-      if (P.fireworks) [0, 0.35, 0.75, 1.1].forEach((d, i) => setTimeout(() => this.burst('firework', h.cup.x + (i - 1.5) * 6, h.cup.y + (i % 2 ? 4 : -4)), d * 1000));
+      if (P.fireworks && !this.measuring) [0, 0.35, 0.75, 1.1].forEach((d, i) => setTimeout(() => this.burst('firework', h.cup.x + (i - 1.5) * 6, h.cup.y + (i % 2 ? 4 : -4)), d * 1000));
       if (plan.rarest) this.onEvent({ type: 'celebrate', label: plan.label, code: plan.code, rarest: true });
       this.onEvent({ type: 'caption', caption: this.caption(shot, club, from, target, d), tone: 'good' });
       await this.wait((P.celebrate || 0.4) + (shot.land === 'dunk' && P.greenCam ? 0.7 : 0));
@@ -319,7 +352,7 @@ export class CourseView {
     this.flightAngle = carryD > 40 ? (h.side > 0 ? -0.42 : 0.42) : 0;
     this.live = { pts: [], gold };
     const rec = (x, y, z) => { this.live.pts.push({ x, y, z }); if (this.live.pts.length > 500) this.live.pts.shift(); };
-    const stopWhistle = carryD > 25 ? this.sfx('whistle', T * (P.slow ? 1.5 : 1), P.whistle || 'normal') : () => {};
+    const stopWhistle = carryD > 25 ? this.sfx('whistle', this.rt(T * (P.slow ? 1.5 : 1)), P.whistle || 'normal') : () => {};
     let stopMurmur = () => {};
     let slowed = false, greenCut = false, murmured = false;
 
@@ -361,7 +394,7 @@ export class CourseView {
     for (const seg of after) {
       const a = { ...cur };
       if (seg.roll) {
-        this.sfx('roll', seg.t);
+        this.sfx('roll', this.rt(seg.t));
         await this.animate(seg.t, k => { const e = ease.out3(k); const x = lerp(a.x, seg.to.x, e), y = lerp(a.y, seg.to.y, e); Object.assign(this.ball, { x, y, z: 0 }); rec(x, y, 0.05); });
       } else {
         await this.animate(seg.t, k => { const x = lerp(a.x, seg.to.x, k), y = lerp(a.y, seg.to.y, k), z = 4 * seg.hop * k * (1 - k); Object.assign(this.ball, { x, y, z }); rec(x, y, z); });
@@ -380,7 +413,7 @@ export class CourseView {
     const L = dist(from, to) || 1, nx = -(to.y - from.y) / L, ny = (to.x - from.x) / L;
     const brk = Math.min(0.6, L * 0.05) * (Math.random() < 0.5 ? -1 : 1);
     this.live = { pts: [], gold: false };
-    this.sfx('roll', P.roll);
+    this.sfx('roll', this.rt(P.roll));
     let murmured = false, stopMurmur = () => {};
     await this.animate(P.roll, k => {
       const e = 1 - (1 - k) ** 2.2;
@@ -395,19 +428,20 @@ export class CourseView {
   }
 
   /** "Just a practice swing": the golfer rehearses without the ball. Purely cosmetic. */
-  practiceSwing() {
+  practiceSwing(seconds = 0.25) {
+    sfx.practiceSwoosh();   // subtle swoosh, no ball impact
     if (this.mode !== 'preview' || this.reducedMotion || !this.golfer) return;
     Object.assign(this.golfer, { visible: true, putt: false, pose: 'swing' });
-    sfx.swing();
-    this.animate(0.35, k => { this.golfer.swing = ease.inOut(k) * 0.4; })
-      .then(() => this.animate(0.3, k => { this.golfer.swing = 0.4 - k * 0.4; }));
+    const half = seconds / 2 / (this.speed || 1);
+    // tweens are not scaled by boost here: the practice swing has its own fixed length
+    this.tweens.push({ dur: half, t: 0, fn: k => { this.golfer.swing = ease.inOut(k) * 0.4; }, res: () => this.tweens.push({ dur: half, t: 0, fn: k => { this.golfer.swing = 0.4 - k * 0.4; }, res: () => {} }) });
   }
 
   finishTrail() { if (this.live && this.live.pts.length > 1) this.trails.push(this.live); this.live = null; }
 
   // ───────────────────────── Particles ─────────────────────────
   burst(kind, x, y) {
-    if (this.skipping || this.reducedMotion) return;
+    if (this.skipping || this.reducedMotion || this.measuring) return;
     const N = { sand: 34, water: 46, divot: 14, confetti: 110, firework: 70 }[kind] || 20;
     const cols = { sand: ['#e9dcb5', '#d8c796', '#f3ead0'], water: ['#ffffff', '#cfe6ee', '#9cc3c9'], divot: ['#5b4a2f', '#4f8a43', '#6a5638'], confetti: ['#c9a24a', '#e3cf98', '#f4efe3', '#ffffff', '#123a2c'], firework: ['#ffe9a8', '#f6d36b', '#ffffff', '#c9a24a'] }[kind];
     if (kind === 'firework') { // golden starburst high above the green

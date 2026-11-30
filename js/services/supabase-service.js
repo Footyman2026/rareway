@@ -53,4 +53,16 @@ export class SupabaseService {
   /** Full accepted-answer lists for a finished round (server refuses before the round ends). */
   roundAnswers(roundId) { return this.rpc('rw_round_answers', { p_round_id: roundId }); }
   leaderboard(dateKey) { return this.rpc('rw_leaderboard', { p_date: dateKey }); }
+  /** Optional 1–5 satisfaction rating for a finished round. */
+  rateRound(round, rating) { return this.rpc('rw_rate_round', { p_round_id: round.id, p_rating: rating, p_comment: null }); }
+
+  // Administration (each RPC re-checks admin rights on the server)
+  me() { return this.rpc('rw_me', {}); }
+  adminGetConfig() { return this.rpc('rw_admin_get_config', {}); }
+  adminSetConfig(p) { return this.rpc('rw_admin_set_config', { p }); }
+  adminPreview(questionId, draft = null) { return this.rpc('rw_admin_preview', { p_question: questionId, p_config: draft, p_date: null }); }
+  adminAnalytics(from, to) { return this.rpc('rw_admin_analytics', { p_from: from, p_to: to }); }
+  adminQuestions() { return this.rpc('rw_admin_questions', {}); }
+  adminSetDifficulty(questionId, d) { return this.rpc('rw_admin_set_difficulty', { p_question: questionId, p_difficulty: d }); }
+  adminSetRarest(questionId, key) { return this.rpc('rw_admin_set_rarest', { p_question: questionId, p_key: key }); }
 }

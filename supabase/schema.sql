@@ -53,6 +53,29 @@ alter table scoring_config add column if not exists scoring_version int not null
 alter table scoring_config drop constraint if exists bands_valid;
 alter table scoring_config add constraint bands_valid check (b_eagle >= 0 and b_birdie >= 0 and b_par >= 0 and b_bogey >= 0 and b_eagle + b_birdie + b_par + b_bogey <= 1);
 update scoring_config set timeout_rel = 3, skip_rel = 3, scoring_version = 4 where scoring_version < 4;
+-- Revision 5: final scoring system. Allocation is by ANSWER COUNT (rarest first, after the
+-- exclusive best answer is reserved): eagle 10 · birdie 30 · par 40 · bogey 15 · double 5.
+-- Already-open challenges keep the config frozen in daily_challenges.config.
+alter table scoring_config add column if not exists b_double numeric not null default 0.05;
+alter table scoring_config add column if not exists best_lo numeric not null default 0.05;   -- exclusive best answer window
+alter table scoring_config add column if not exists best_hi numeric not null default 0.15;   -- (fractions of the rarest-first ranking)
+alter table scoring_config add column if not exists rarity_method text not null default 'blended';
+alter table scoring_config add column if not exists animation jsonb not null
+  default '{"practice":0.25,"triple":0.8,"double":1.0,"bogey":1.2,"par":1.5,"birdie":1.8,"eagle":2.2,"hio":3.5}';
+alter table scoring_config drop constraint if exists bands_valid;
+update scoring_config set b_eagle = 0.10, b_birdie = 0.30, b_par = 0.40, b_bogey = 0.15, b_double = 0.05,
+       best_lo = 0.05, best_hi = 0.15, scoring_version = 5 where scoring_version < 5;
+alter table scoring_config alter column b_eagle set default 0.10;
+alter table scoring_config alter column b_birdie set default 0.30;
+alter table scoring_config alter column b_par set default 0.40;
+alter table scoring_config alter column b_bogey set default 0.15;
+alter table scoring_config alter column scoring_version set default 5;
+alter table scoring_config add constraint bands_valid check (b_eagle >= 0 and b_birdie >= 0 and b_par >= 0 and b_bogey >= 0 and b_double >= 0
+  and abs(b_eagle + b_birdie + b_par + b_bogey + b_double - 1) <= 0.0005);
+alter table scoring_config drop constraint if exists best_window_valid;
+alter table scoring_config add constraint best_window_valid check (best_lo >= 0 and best_hi >= best_lo and best_hi <= 1);
+alter table scoring_config drop constraint if exists rarity_method_valid;
+alter table scoring_config add constraint rarity_method_valid check (rarity_method in ('blended', 'estimate', 'player-led'));
 
 -- ───────────────────────── Players ─────────────────────────
 create table if not exists profiles (
@@ -170,6 +193,7 @@ create table if not exists popularity_snapshots (
 );
 alter table questions add column if not exists rarest_key text;
 alter table popularity_snapshots add column if not exists is_rarest boolean not null default false;
+alter table popularity_snapshots add column if not exists rank_rare int;   -- 0 = rarest (Revision 5)
 alter table popularity_snapshots add column if not exists band text check (band in ('rarest', 'eagle', 'birdie', 'par', 'bogey', 'double'));
 create unique index if not exists one_rarest_per_question on popularity_snapshots (challenge_id, question_id) where is_rarest;
 
@@ -349,6 +373,16 @@ create table if not exists unrecognised_answers (
   primary key (challenge_id, question_id, input_norm)
 );
 alter table unrecognised_answers enable row level security;
+
+-- Revision 5: one optional satisfaction rating (1–5) per finished round.
+create table if not exists round_feedback (
+  round_id    uuid primary key references rounds(id) on delete cascade,
+  user_id     uuid not null references profiles(id) on delete cascade,
+  rating      smallint not null check (rating between 1 and 5),
+  comment     text check (char_length(comment) <= 500),
+  created_at  timestamptz not null default now()
+);
+alter table round_feedback enable row level security;
 create table if not exists rate_limits (
   user_id       uuid not null,
   window_start  timestamptz not null,

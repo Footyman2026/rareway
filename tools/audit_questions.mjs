@@ -35,10 +35,10 @@ for (const q of QUESTIONS) {
   for (const r of q.reject) if (variantOwner.has(normalise(r))) errors.push(`${q.id}: reject "${r}" is also a valid answer`);
 
   const shares = seedShares(q);
-  const des = designateRarest(q, shares, '2026-12-01', q.rarest || null);
+  const des = designateRarest(q, shares, '2026-12-01', q.rarest || null, cfg.bestAnswer);
   errors.push(...validateExclusive(q, shares, des, cfg.bands));      // exactly one minimum-score answer
   const par = 4;
-  const band = assignBands(q.answers.map(a => a.key), shares, des, cfg.bands);
+  const band = assignBands(q.answers.map(a => a.key), shares, des, cfg.bands, q.id);
   const tiers = q.answers.map(a => tierFor(band[a.key], a.key === des, par));
   const expected = q.answers.reduce((s, a, i) => s + shares[a.key] * (strokesForTier(par, tiers[i]) - par), 0);
   const tierCounts = {};

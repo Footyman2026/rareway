@@ -91,9 +91,10 @@ def validate_all(questions: list[Question]) -> list[Question]:
         q.checks = check(q, existing)
         e = eng.get(q.id, {})
         q.checks['exclusive_minimum'] = {'ok': not e.get('problems'), 'detail': '; '.join(e.get('problems', [])) or f"rarest: {e.get('rarest')}"}
-        ebm = (e.get('bands') or {}).get('eagle_birdie_mass')
-        q.checks['bands'] = {'ok': isinstance(ebm, (int, float)) and ebm <= 0.06,
-                             'detail': json.dumps(e.get('bands', {}))}
+        # Revision 5: allocation is by answer count, so the check is that every band
+        # (eagle 10 · birdie 30 · par 40 · bogey 15 · double 5) actually has answers.
+        q.checks['bands'] = {'ok': bool((e.get('bands') or {}).get('all_bands')),
+                             'detail': json.dumps({**e.get('bands', {}), 'best': e.get('best')})}
     # near-duplicates: same answers under different wording → keep the larger
     ok = [q for q in questions if all(c['ok'] for c in q.checks.values())]
     ok.sort(key=lambda q: -len(q.answers))

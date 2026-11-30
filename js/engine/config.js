@@ -3,13 +3,28 @@
 // admin panel (stored locally in the prototype, in `scoring_config` on the server).
 
 export const DEFAULT_CONFIG = Object.freeze({
-  version: 4,
+  version: 5,
 
-  // The minimum score on each hole belongs to ONE designated rarest answer.
-  // Every other accepted answer is ranked rarest → most common and banded by the
-  // share of player responses it covers (see engine/scoring.js assignBands):
-  //   eagle 0.5% · birdie 4.5% · par 25% · bogey 45% · double bogey = the rest
-  bands: { eagle: 0.005, birdie: 0.045, par: 0.25, bogey: 0.45 },
+  // Revision 5 — official scoring distribution. The minimum score on each hole
+  // belongs to ONE exclusive best answer. Every other unique accepted answer is
+  // ranked rarest → most common and allocated BY ANSWER COUNT (engine/scoring.js):
+  //   eagle 10% · birdie 30% · par 40% · bogey 15% · double bogey 5%
+  // (par 3: eagle merges into birdie → 40% birdie)
+  bands: { eagle: 0.10, birdie: 0.30, par: 0.40, bogey: 0.15, double: 0.05 },
+
+  // Exclusive best answer: chosen from the answers ranked between the rarest `lo`
+  // and the rarest `hi` (fractions of the ranked list), never the obscure tail.
+  bestAnswer: { lo: 0.05, hi: 0.15 },
+
+  // Rarity ranking methodology:
+  //   'blended'    curated familiarity estimates + real player submissions (smoothingPrior)
+  //   'estimate'   curated familiarity estimates only
+  //   'player-led' player submissions dominate once a few dozen rounds exist (prior capped at 20)
+  rarityMethod: 'blended',
+
+  // Animation length (seconds) for each outcome. The score is never shown before
+  // the animation delivers it. Hole-in-one / albatross: 3–4 s.
+  animation: { practice: 0.25, triple: 0.8, double: 1.0, bogey: 1.2, par: 1.5, birdie: 1.8, eagle: 2.2, hio: 3.5 },
 
   timeoutRel: 3,   // no accepted answer before the clock ran out → triple bogey
   skipRel: 3,      // picked up → triple bogey
@@ -48,7 +63,8 @@ export function loadConfig() {
     if (!raw) return structuredClone(DEFAULT_CONFIG);
     const saved = JSON.parse(raw);
     if ((saved.version || 1) < DEFAULT_CONFIG.version) return structuredClone(DEFAULT_CONFIG); // settings from an older scoring model
-    return { ...structuredClone(DEFAULT_CONFIG), ...saved, bands: { ...DEFAULT_CONFIG.bands, ...(saved.bands || {}) } };
+    return { ...structuredClone(DEFAULT_CONFIG), ...saved, bands: { ...DEFAULT_CONFIG.bands, ...(saved.bands || {}) },
+      bestAnswer: { ...DEFAULT_CONFIG.bestAnswer, ...(saved.bestAnswer || {}) }, animation: { ...DEFAULT_CONFIG.animation, ...(saved.animation || {}) } };
   } catch {
     return structuredClone(DEFAULT_CONFIG);
   }
@@ -64,8 +80,7 @@ export function resetConfig() {
 
 export { validateBands } from './scoring.js';
 
-// Band presets for the admin panel (see docs/BALANCE.md for the simulation results).
+// Allocation presets for the admin panel (see docs/BALANCE.md for the simulation results).
 export const BAND_PRESETS = {
-  brief: { label: 'Revision 4 brief (default)', bands: { eagle: 0.005, birdie: 0.045, par: 0.25, bogey: 0.45 } },
-  tuned: { label: 'Simulation-tuned to the balancing targets', bands: { eagle: 0.005, birdie: 0.08, par: 0.45, bogey: 0.40 } },
+  official: { label: 'Revision 5 official (default)', bands: { eagle: 0.10, birdie: 0.30, par: 0.40, bogey: 0.15, double: 0.05 } },
 };

@@ -1,52 +1,72 @@
 // Rareway scoring engine — pure functions, no DOM, no storage.
+import { md5 } from './md5.js';
 // Mirrored server-side in supabase/functions.sql. Covered by tests/engine.test.mjs.
 //
-// One designated RAREST answer per question (chosen and frozen before the day
-// opens) is the only answer that can make the minimum score:
+// Revision 5 — final scoring system.
+// One EXCLUSIVE BEST answer per question (chosen and frozen before the day opens —
+// see engine/rarest.js) is the only answer that can make the minimum score:
 //   par 3 → 1 (hole-in-one) · par 4 → 1 (hole-in-one) · par 5 → 2 (albatross).
 //
-// Every other accepted answer is placed in a BAND by rank. Answers are ranked
-// rarest → most common and the bands share out the popularity (the fraction of
-// player responses) of those remaining answers:
-//   eagle   rarest 0.5%    par 4 → 2, par 5 → 3 (par 3: no eagle, scores a birdie)
-//   birdie  next 4.5%      par − 1
-//   par     next 25%       par
-//   bogey   next 45%       par + 1
-//   double  remaining 25%  par + 2
-// Rounding (deterministic, any size of answer list): an answer belongs to the
-// band containing the MIDPOINT of its slice of the cumulative popularity.
-// Ties in popularity are ranked by answer key. Bands can be empty.
-// No accepted answer before the clock runs out → triple bogey (+3).
-// Unrecognised answers are a free "practice swing": no penalty, keep trying.
+// It is reserved first. Every other unique accepted answer is ranked rarest → most
+// common and shared out BY ANSWER COUNT (aliases inherit their canonical answer and
+// are never counted separately):
+//   eagle   rarest 10%    par 4 → 2, par 5 → 3 (par 3: merged into birdie → 40% birdie)
+//   birdie  next 30%      par − 1
+//   par     next 40%      par
+//   bogey   next 15%      par + 1
+//   double  remaining 5%  par + 2
+// Deterministic cumulative rounding: with m ranked answers, the answer at rank i
+// (0 = rarest) belongs to the band whose cumulative edge contains (i + ½) / m.
+// For 1,000 ranked answers that gives exactly 100 / 300 / 400 / 150 / 50.
+// Ranking is by estimated popularity (familiarity data blended with real player
+// submissions). Equal popularity is ordered by md5(question|answer) — stable and
+// never alphabetical. No accepted answer before the clock runs out, or a skip →
+// triple bogey (+3). Unrecognised answers are a free "practice swing".
 
 export const TIERS = ['rarest', 'eagle', 'birdie', 'par', 'bogey', 'double'];
 export const BANDS = ['eagle', 'birdie', 'par', 'bogey', 'double'];
 
 export const minStrokes = (par) => Math.max(1, par - 3);
 
+/** Answer keys ranked rarest → most common (popularity, then md5(qid|key)). */
+export function rankRarest(keys, shares, qid = '') {
+  const h = new Map(keys.map(k => [k, md5(`${qid}|${k}`)]));
+  return [...keys].sort((a, b) => shares[a] - shares[b] || (h.get(a) < h.get(b) ? -1 : h.get(a) > h.get(b) ? 1 : 0));
+}
+
 /**
- * Band for every non-designated answer of a question.
- * shares: {key: share}; bands: {eagle, birdie, par, bogey} fractions (double = rest).
+ * Band for every non-designated answer of a question, by answer count.
+ * shares: {key: share} (ranking only); bands: {eagle, birdie, par, bogey[, double]} fractions.
  */
-export function assignBands(keys, shares, designated, bands) {
-  const rest = keys.filter(k => k !== designated).sort((a, b) => shares[a] - shares[b] || (a < b ? -1 : a > b ? 1 : 0));
-  const total = rest.reduce((s, k) => s + shares[k], 0);
+export function assignBands(keys, shares, designated, bands, qid = '') {
+  const rest = rankRarest(keys.filter(k => k !== designated), shares, qid);
   const edges = []; let acc = 0;
   for (const b of ['eagle', 'birdie', 'par', 'bogey']) { acc += bands[b]; edges.push([b, acc]); }
-  const out = {}; let cum = 0;
-  for (const k of rest) {
-    const mid = total > 0 ? (cum + shares[k] / 2) / total : 1;
+  const out = {}, m = rest.length;
+  rest.forEach((k, i) => {
+    const mid = (i + 0.5) / m;
     out[k] = (edges.find(([, e]) => mid < e - 1e-12) || ['double'])[0];
-    cum += shares[k];
-  }
+  });
   if (designated != null) out[designated] = 'rarest';
+  return out;
+}
+
+/** Answers per band for m ranked answers (preview helper). */
+export function bandCounts(m, bands) {
+  const fake = Array.from({ length: m }, (_, i) => `a${String(i).padStart(6, '0')}`);
+  const shares = Object.fromEntries(fake.map((k, i) => [k, i]));
+  const b = assignBands(fake, shares, null, bands);
+  const out = { eagle: 0, birdie: 0, par: 0, bogey: 0, double: 0 };
+  for (const k of fake) out[b[k]]++;
   return out;
 }
 
 export function validateBands(b) {
   const v = ['eagle', 'birdie', 'par', 'bogey'].map(k => b?.[k]);
-  if (v.some(x => !(x >= 0))) return 'Every band must be zero or more';
-  if (v.reduce((s, x) => s + x, 0) > 1 + 1e-9) return 'Eagle + birdie + par + bogey cannot exceed 100%';
+  if (v.some(x => !(x >= 0))) return 'Every allocation must be zero or more';
+  const sum = v.reduce((s, x) => s + x, 0);
+  if (sum > 1 + 1e-9) return 'Eagle + birdie + par + bogey cannot exceed 100%';
+  if (b.double != null && (!(b.double >= 0) || Math.abs(sum + b.double - 1) > 5e-4)) return 'The five allocations must add up to 100%';
   return null;
 }
 

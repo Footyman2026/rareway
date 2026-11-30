@@ -6,9 +6,10 @@ import { DEFAULT_CONFIG } from '../js/engine/config.js';
 import { normalise, answerKey, matchAnswer } from '../js/engine/match.js';
 import {
   tierFor, strokesForTier, minStrokes, resultFor, newRound, applyInitial, applyAttack, applyAttackTimeout,
-  canAttack, assignBands, bankHole, advance, summarise, compareForLeaderboard,
+  canAttack, assignBands, bandCounts, rankRarest, validateBands, bankHole, advance, summarise, compareForLeaderboard,
 } from '../js/engine/scoring.js';
-import { designateRarest, validateExclusive } from '../js/engine/rarest.js';
+import { designateRarest, validateExclusive, bestWindow } from '../js/engine/rarest.js';
+import { md5 } from '../js/engine/md5.js';
 import { seedShares } from '../js/engine/bank.js';
 import { QUESTIONS } from '../data/questions.js';
 import { planHole, countStrokes } from '../js/engine/shots.js';
@@ -38,24 +39,50 @@ test('match vectors', () => {
   }
 });
 
-test('bands: rank-based, deterministic midpoint rounding, rarest excluded', () => {
+test('Revision 5 allocation: by answer count, 1,001 answers → 1 / 100 / 300 / 400 / 150 / 50', () => {
   const B = DEFAULT_CONFIG.bands;
-  // 1000 equal answers: band sizes follow the percentages exactly
+  assert.deepEqual(B, { eagle: 0.10, birdie: 0.30, par: 0.40, bogey: 0.15, double: 0.05 });
   const keys = Array.from({ length: 1001 }, (_, i) => 'k' + String(i).padStart(4, '0'));
-  const sh = Object.fromEntries(keys.map(k => [k, 1 / 1001]));
-  const m = assignBands(keys, sh, 'k0000', B);
+  const sh = Object.fromEntries(keys.map((k, i) => [k, (i + 1) / 501501]));   // k0000 rarest … k1000 most common
+  const m = assignBands(keys, sh, 'k0050', B, 'q');
   const n = (b) => Object.values(m).filter(x => x === b).length;
-  assert.deepEqual([n('rarest'), n('eagle'), n('birdie'), n('par'), n('bogey'), n('double')], [1, 5, 45, 250, 450, 250]);
-  // the eagle band is the RAREST answers
-  assert.ok(Object.entries(m).filter(([, b]) => b === 'eagle').every(([k]) => k <= 'k0006'));
-  // Skewed small list: midpoint of each answer's slice decides
-  const sk = { a: 0.50, b: 0.30, c: 0.15, d: 0.04, e: 0.009, f: 0.001 };
-  const mb = assignBands(Object.keys(sk), sk, 'f', B);
-  // rest total 0.999: e mid ≈ 0.45% → eagle; d mid ≈ 2.9% → birdie; c mid ≈ 12.9% → par; b mid ≈ 35.4% → bogey; a mid ≈ 74.9% → bogey
-  assert.deepEqual(mb, { f: 'rarest', e: 'eagle', d: 'birdie', c: 'par', b: 'bogey', a: 'bogey' });
-  // ties are ranked by key, so the result never depends on input order
-  const t = { z: 0.2, y: 0.2, x: 0.2, w: 0.2, v: 0.2 };
-  assert.deepEqual(assignBands(['z', 'y', 'x', 'w', 'v'], t, null, B), assignBands(['v', 'w', 'x', 'y', 'z'], t, null, B));
+  assert.deepEqual([n('rarest'), n('eagle'), n('birdie'), n('par'), n('bogey'), n('double')], [1, 100, 300, 400, 150, 50]);
+  // the eagle allocation is the RAREST answers, double bogey the most common
+  assert.ok(keys.slice(0, 101).filter(k => k !== 'k0050').every(k => m[k] === 'eagle'));
+  assert.ok(keys.slice(951).every(k => m[k] === 'double'));
+  // par 3: eagle merges into birdie → 40% birdie, still exactly one hole-in-one
+  const t3 = Object.entries(m).map(([k, b]) => tierFor(b, k === 'k0050', 3));
+  assert.equal(t3.filter(t => t === 'birdie').length, 400);
+  assert.equal(t3.filter(t => t === 'rarest').length, 1);
+  assert.deepEqual(bandCounts(1000, B), { eagle: 100, birdie: 300, par: 400, bogey: 150, double: 50 });
+  // every answer gets exactly one band for every size of list (deterministic cumulative rounding)
+  for (let size = 1; size <= 300; size++) { const c = bandCounts(size, B); assert.equal(Object.values(c).reduce((s, x) => s + x, 0), size); }
+  // equal popularity is ordered by md5(question|answer): input order never matters, and it is not alphabetical
+  const t = Object.fromEntries('abcdefghijklmnopqrst'.split('').map(k => [k, 0.05]));
+  const k1 = Object.keys(t);
+  assert.deepEqual(assignBands(k1, t, null, B, 'q1'), assignBands([...k1].reverse(), t, null, B, 'q1'));
+  assert.notDeepEqual(rankRarest(k1, t, 'q1'), [...k1].sort());
+  assert.equal(validateBands({ eagle: 0.1, birdie: 0.3, par: 0.4, bogey: 0.15, double: 0.05 }), null);
+  assert.ok(validateBands({ eagle: 0.1, birdie: 0.3, par: 0.4, bogey: 0.15, double: 0.10 }));
+});
+
+test('md5 matches PostgreSQL md5()', () => {
+  assert.equal(md5(''), 'd41d8cd98f00b204e9800998ecf8427e');
+  assert.equal(md5('2026-12-01|geo-x|paris'), 'f164a926000ffe7d5b1f3267fd0f0a81');
+});
+
+test('exclusive best answer: recognisable window, not the most obscure answer', () => {
+  const keys = Array.from({ length: 200 }, (_, i) => 'a' + String(i).padStart(3, '0'));
+  const q = { id: 'w', answers: keys.map(k => ({ key: k, c: k, al: [] })) };
+  const sh = Object.fromEntries(keys.map((k, i) => [k, (i + 1) / 20100]));
+  assert.deepEqual(bestWindow(200, DEFAULT_CONFIG.bestAnswer), [10, 29]);
+  for (let d = 1; d <= 28; d++) {
+    const des = designateRarest(q, sh, `2026-12-${String(d).padStart(2, '0')}`, null, DEFAULT_CONFIG.bestAnswer);
+    const r = keys.indexOf(des);
+    assert.ok(r >= 10 && r <= 29, `rank ${r}`);
+  }
+  assert.equal(designateRarest(q, sh, '2026-12-01', null, { lo: 0, hi: 0 }), 'a000');   // old rule available
+  assert.deepEqual(bestWindow(3, DEFAULT_CONFIG.bestAnswer), [0, 0]);
 });
 
 test('scoring table: exclusive rarest + rank bands, every par', () => {
@@ -147,7 +174,7 @@ test('VALIDATION: every question has exactly one answer that can make the minimu
   for (const q of QUESTIONS) {
     const sh = seedShares(q);
     for (const date of ['2026-11-30', '2026-12-01', '2026-12-25', 'practice']) {
-      const des = designateRarest(q, sh, date, q.rarest || null);
+      const des = designateRarest(q, sh, date, q.rarest || null, cfg.bestAnswer);
       problems.push(...validateExclusive(q, sh, des, cfg.bands));
     }
     // aliases of the designated answer score identically (they resolve to the same key)
@@ -258,6 +285,8 @@ test('balance simulation runs 10,000 rounds through the real engine', async () =
   const r = simulate({ rounds: 10000, seed: 3, days: 60 });
   assert.equal(r.overall.rounds, 10000);
   assert.ok(r.overall.tenUnderOrBetter < 0.5, '-10 or better stays extraordinary');
-  assert.ok(r.overall.average > 2, 'an average round is over par');
-  assert.ok(r.byType.Expert.average < r.byType.Novice.average, 'knowledge is rewarded');
+  assert.ok(r.byType.Expert.average < r.byType.Strong.average && r.byType.Strong.average < r.byType.Novice.average, 'knowledge is rewarded');
+  const h = r.overall.holes;
+  assert.ok(h.hioOrAlbatross < h.eagle && h.eagle < h.birdie, 'hole-in-one rarer than eagle, eagle rarer than birdie');
+  assert.ok(r.overall.roundsWithBirdieOrBetter > 50, 'birdies are regularly achievable');
 });

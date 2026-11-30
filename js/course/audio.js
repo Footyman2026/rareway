@@ -188,6 +188,7 @@ export const sfx = {
   slideWhistle() { const c = ac(); if (c) { tone(c, { f0: 1100, f1: 260, dur: 0.55, gain: 0.12, attack: 0.02 }); } },
   boing() { const c = ac(); if (c) tone(c, { f0: 160, f1: 520, dur: 0.25, gain: 0.12, type: 'triangle' }); },
   swing() { const c = ac(); if (c) noise(c, { dur: 0.2, f0: 500, f1: 2600, q: 0.8, gain: 0.18, attack: 0.12 }); },
+  practiceSwoosh() { const c = ac(); if (c) noise(c, { dur: 0.22, f0: 700, f1: 2200, q: 0.9, gain: 0.07, attack: 0.09 }); },   // quieter, no strike
   tick(urgent = false) { const c = ac(); if (c) tone(c, { f0: urgent ? 1500 : 1000, dur: 0.03, gain: urgent ? 0.08 : 0.04 }); },
   buzzer() { const c = ac(); if (c) { tone(c, { f0: 220, dur: 0.35, gain: 0.12, type: 'square' }); } },
   ui() { const c = ac(); if (c) tone(c, { f0: 880, f1: 1320, dur: 0.08, gain: 0.06 }); },
