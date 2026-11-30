@@ -42,6 +42,7 @@ alter table questions add column if not exists review_notes text;
 alter table questions add column if not exists checks jsonb;             -- automated validation report
 alter table questions add column if not exists reviewed_at timestamptz;
 alter table valid_answers add column if not exists source_ref text;      -- e.g. GeoNames id, WordNet synset
+alter table valid_answers add column if not exists source_signal numeric;   -- raw prominence signal; seed_weight is the Zipf estimate (emit.zipf_estimate)
 
 -- A generated question can only be scheduled once it is approved and its source is clean.
 create or replace function rw_question_publishable(p_id text) returns boolean

@@ -24,6 +24,26 @@ STORAGE_LIMIT_MB = 500          # Supabase free plan
 STORAGE_MAX_PCT = 80
 
 
+ZIPF_S = 1.1
+
+
+def zipf_estimate(weights: list[float], s: float = ZIPF_S) -> list[float]:
+    """Turn source prominence signals (population, occurrence counts, word frequency…)
+    into an estimate of how often players would GIVE each answer. People's answers to
+    open questions concentrate heavily on the best-known items, so the estimate follows
+    a Zipf curve by prominence rank: share ∝ 1 / rank^1.1 (top answer ≈ 15% of a
+    6,000-answer list). Equal signals share a rank, so the ranking — and therefore every
+    score — is exactly the same as the raw signal's; only the displayed estimate changes.
+    It is always labelled 'estimated' in the game and is replaced by real player data."""
+    order = sorted(range(len(weights)), key=lambda i: -weights[i])
+    rank, out, prev = 0, [0.0] * len(weights), None
+    for pos, i in enumerate(order):
+        if weights[i] != prev:
+            rank, prev = pos + 1, weights[i]
+        out[i] = round(1e6 * rank ** -s, 4)
+    return out
+
+
 def estimate_bytes(qs: list[Question]) -> int:
     return sum(len(q.answers) * BYTES_PER_ANSWER + sum(len(a.aliases) + 1 for a in q.answers) * BYTES_PER_ALIAS for q in qs)
 
@@ -53,12 +73,13 @@ def write(qs: list[Question], out: Path, run_note: str = '', log: list | None = 
         wa, wl = csv.writer(fa), csv.writer(fl)
         for q in qs:
             keys = set()
-            for a in q.answers:
+            est = zipf_estimate([a.weight for a in q.answers])
+            for a, w in zip(q.answers, est):
                 k = answer_key(a.canonical)
                 if not k or k in keys:
                     continue
                 keys.add(k)
-                wa.writerow([q.id, k, a.canonical, round(a.weight, 4), a.ref or '']); na += 1
+                wa.writerow([q.id, k, a.canonical, w, a.ref or '', round(a.weight, 4)]); na += 1
                 for al in [a.canonical] + a.aliases:
                     wl.writerow([q.id, k, al]); nal += 1
     est = estimate_bytes(qs)
@@ -86,7 +107,7 @@ end $$;
 create temp table f_sources (id text, name text, homepage text, urls text[], licence text, licence_url text, commercial_ok boolean,
   attribution text, licence_verified boolean, licence_notes text, status text) on commit drop;
 create temp table f_questions (id text, text text, category text, difficulty int, source_id text, generator text, family text, checks jsonb, notes text) on commit drop;
-create temp table f_answers (question_id text, key text, canonical text, weight numeric, ref text) on commit drop;
+create temp table f_answers (question_id text, key text, canonical text, weight numeric, ref text, signal numeric) on commit drop;
 create temp table f_aliases (question_id text, key text, alias text) on commit drop;
 create temp table f_imports (source_id text, files jsonb, generated int, published int, status text, notes text) on commit drop;
 \copy f_sources from 'sources.csv' csv
@@ -119,8 +140,8 @@ on conflict (id) do update set checks = excluded.checks,
 -- 4. Answers: pending questions are replaced wholesale; approved ones only gain answers
 delete from answer_aliases a using questions q where a.question_id = q.id and q.review_status = 'pending' and q.id in (select id from f_questions);
 delete from valid_answers v using questions q where v.question_id = q.id and q.review_status = 'pending' and q.id in (select id from f_questions);
-insert into valid_answers (question_id, key, canonical, seed_weight, source_ref)
-select question_id, key, canonical, weight, nullif(ref, '') from f_answers
+insert into valid_answers (question_id, key, canonical, seed_weight, source_ref, source_signal)
+select question_id, key, canonical, weight, nullif(ref, ''), signal from f_answers
 on conflict (question_id, key) do nothing;
 insert into answer_aliases (question_id, answer_key, alias, alias_norm)
 select question_id, key, alias, rw_normalise(alias) from f_aliases where rw_normalise(alias) <> ''

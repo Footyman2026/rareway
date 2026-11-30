@@ -69,6 +69,15 @@ ROOTS = [
     ('aircraft', 1, 'fly', 'hypo', 'Name a type of aircraft', 'Technology'),
     ('hand_tool', 1, 'hand', 'hypo', 'Name a hand tool', 'Technology'),
     ('ball_game', 1, 'ball', 'hypo', 'Name a ball game or sport played with a ball', 'Sport'),
+    # Context lists (Ethan, 30 Nov): "a device you'd find in…" reads better than one huge
+    # "device, machine or gadget" list whose top answers were anode and bullet.
+    ('home_appliance', 1, 'home', 'hypo', 'Name a household appliance', 'Technology'),
+    ('kitchen_utensil', 1, 'food', 'hypo', 'Name something you would find in a kitchen drawer or cupboard (a kitchen utensil)', 'Food & Drink'),
+    ('vehicle', 1, 'transport', 'hypo', 'Name a vehicle (anything that carries people or goods)', 'Technology'),
+    ('garment', 1, 'cloth', 'hypo', 'Name an item of clothing', 'General Culture'),
+    ('furniture', 1, 'room', 'hypo', 'Name a piece of furniture', 'General Culture'),
+    ('toy', 1, 'play', 'hypo', 'Name a toy', 'General Culture'),
+    ('medical_instrument', 1, 'medic', 'hypo', 'Name something a doctor or nurse would use (a medical instrument)', 'Science'),
 ]
 
 
