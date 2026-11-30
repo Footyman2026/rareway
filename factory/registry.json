@@ -5,27 +5,36 @@
       "id": "wordnet",
       "name": "Princeton WordNet 3.1",
       "homepage": "https://wordnet.princeton.edu/",
-      "download_urls": ["https://wordnetcode.princeton.edu/wn3.1.dict.tar.gz"],
+      "download_urls": [
+        "https://wordnetcode.princeton.edu/wn3.1.dict.tar.gz"
+      ],
       "licence": "WordNet 3.0 licence (BSD-style)",
       "licence_url": "https://wordnet.princeton.edu/license-and-commercial-use",
       "commercial_ok": true,
       "attribution": "WordNet 3.1 © Princeton University",
-      "licence_verified": false,
-      "licence_checked": "From knowledge: permissive licence allowing commercial use with the copyright notice kept. Not checked online.",
-      "status": "active"
+      "licence_verified": true,
+      "licence_checked": "WordNet 3.0 licence: \"Permission to use, copy, modify and distribute this software and database ... for any purpose and without fee or royalty\" provided the copyright notice and disclaimer are kept; Princeton's name may not be used in advertising. Commercial use allowed.",
+      "status": "active",
+      "licence_verified_by": "Claude (web check requested by Ethan Brown)",
+      "licence_verified_on": "2026-11-30"
     },
     {
       "id": "geonames",
       "name": "GeoNames",
       "homepage": "https://www.geonames.org/",
-      "download_urls": ["https://download.geonames.org/export/dump/cities15000.zip", "https://download.geonames.org/export/dump/countryInfo.txt"],
+      "download_urls": [
+        "https://download.geonames.org/export/dump/cities15000.zip",
+        "https://download.geonames.org/export/dump/countryInfo.txt"
+      ],
       "licence": "CC-BY-4.0",
       "licence_url": "https://creativecommons.org/licenses/by/4.0/",
       "commercial_ok": true,
       "attribution": "Place data from GeoNames (geonames.org), CC BY 4.0",
-      "licence_verified": false,
-      "licence_checked": "From knowledge: GeoNames dumps are CC BY 4.0. Not checked online.",
-      "status": "active"
+      "licence_verified": true,
+      "licence_checked": "geonames.org/export: \"cc-by licence ... commercial usage is allowed\"; give credit to GeoNames with a link.",
+      "status": "active",
+      "licence_verified_by": "Claude (web check requested by Ethan Brown)",
+      "licence_verified_on": "2026-11-30"
     },
     {
       "id": "naturalearth",
@@ -43,61 +52,80 @@
       "licence_url": "https://www.naturalearthdata.com/about/terms-of-use/",
       "commercial_ok": true,
       "attribution": "Made with Natural Earth",
-      "licence_verified": false,
-      "licence_checked": "From knowledge: all Natural Earth data is public domain. Not checked online.",
-      "status": "active"
+      "licence_verified": true,
+      "licence_checked": "naturalearthdata.com terms: all data public domain; personal, educational and commercial use; no permission or credit required.",
+      "status": "active",
+      "licence_verified_by": "Claude (web check requested by Ethan Brown)",
+      "licence_verified_on": "2026-11-30"
     },
     {
       "id": "musicbrainz",
       "name": "MusicBrainz (core data, JSON dump)",
       "homepage": "https://musicbrainz.org/",
-      "download_urls": ["https://data.metabrainz.org/pub/musicbrainz/data/json-dumps/LATEST", "https://data.metabrainz.org/pub/musicbrainz/data/json-dumps/{latest}/artist.tar.xz"],
+      "download_urls": [
+        "https://data.metabrainz.org/pub/musicbrainz/data/json-dumps/LATEST",
+        "https://data.metabrainz.org/pub/musicbrainz/data/json-dumps/{latest}/artist.tar.xz"
+      ],
       "licence": "CC0-1.0 (core data only)",
       "licence_url": "https://musicbrainz.org/doc/About/Data_License",
       "commercial_ok": true,
       "attribution": "Music data from MusicBrainz (CC0)",
-      "licence_verified": false,
-      "licence_checked": "From knowledge: core data (artists, areas, aliases, relationships) is CC0; supplementary data (tags, ratings, annotations) is CC BY-NC-SA. The importer reads core fields only and ignores tags, genres, ratings and annotations. Not checked online.",
-      "status": "active"
+      "licence_verified": true,
+      "licence_checked": "musicbrainz.org/doc/About/Data_License: core data (artists: name, sort name, area, aliases, type, dates, relationships) is CC0; supplementary data (annotations, genres, tags, ratings) is CC BY-NC-SA and is NOT read by the importer.",
+      "status": "active",
+      "licence_verified_by": "Claude (web check requested by Ethan Brown)",
+      "licence_verified_on": "2026-11-30"
     },
     {
       "id": "gbif",
       "name": "GBIF Backbone Taxonomy",
       "homepage": "https://www.gbif.org/dataset/d7dddbf4-2cf0-4f39-9b2a-bb099caae36c",
-      "download_urls": ["https://hosted-datasets.gbif.org/datasets/backbone/current/backbone.zip"],
+      "download_urls": [
+        "https://hosted-datasets.gbif.org/datasets/backbone/current/backbone.zip"
+      ],
       "licence": "CC-BY-4.0",
       "licence_url": "https://creativecommons.org/licenses/by/4.0/",
       "commercial_ok": true,
       "attribution": "GBIF Secretariat: GBIF Backbone Taxonomy, doi:10.15468/39omei, CC BY 4.0",
-      "licence_verified": false,
-      "licence_checked": "Web search 30 Nov 2026: a GBIF forum post states the Backbone Taxonomy is CC BY 4.0. Occurrence records are NOT used (they include CC BY-NC data).",
-      "status": "active"
+      "licence_verified": true,
+      "licence_checked": "api.gbif.org dataset record for the Backbone Taxonomy: license = CC BY 4.0. Occurrence data not used.",
+      "status": "active",
+      "licence_verified_by": "Claude (web check requested by Ethan Brown)",
+      "licence_verified_on": "2026-11-30"
     },
     {
       "id": "col",
       "name": "Catalogue of Life (COL Checklist, ColDP)",
       "homepage": "https://www.catalogueoflife.org/data/download",
-      "download_urls": ["https://download.checklistbank.org/col/latest_coldp.zip"],
+      "download_urls": [
+        "https://download.checklistbank.org/col/latest_coldp.zip"
+      ],
       "licence": "CC-BY-4.0",
       "licence_url": "https://creativecommons.org/licenses/by/4.0/",
       "commercial_ok": true,
       "attribution": "Catalogue of Life Checklist, CC BY 4.0 (catalogueoflife.org)",
-      "licence_verified": false,
-      "licence_checked": "Web search 30 Nov 2026: COL states releases have been CC BY since 2023 and catalogueoflife.org content is CC BY 4.0 unless otherwise indicated. Check the licence of the release actually downloaded.",
-      "status": "active"
+      "licence_verified": true,
+      "licence_checked": "catalogueoflife.org: releases CC BY since 2023; site content CC BY 4.0 unless otherwise indicated.",
+      "status": "active",
+      "licence_verified_by": "Claude (web check requested by Ethan Brown)",
+      "licence_verified_on": "2026-11-30"
     },
     {
       "id": "openfootball",
       "name": "OpenFootball football.json",
       "homepage": "https://github.com/openfootball",
-      "download_urls": ["https://github.com/openfootball/football.json/archive/refs/heads/master.zip"],
+      "download_urls": [
+        "https://github.com/openfootball/football.json/archive/refs/heads/master.zip"
+      ],
       "licence": "CC0-1.0 / public domain",
       "licence_url": "https://github.com/openfootball/football.json",
       "commercial_ok": true,
       "attribution": "Football data from OpenFootball (public domain)",
-      "licence_verified": false,
-      "licence_checked": "From knowledge: OpenFootball data is dedicated to the public domain (CC0). Not checked online.",
-      "status": "active"
+      "licence_verified": true,
+      "licence_checked": "football.json README: \"schema, data and scripts are dedicated to the public domain. Use it as you please with no restrictions whatsoever.\"",
+      "status": "active",
+      "licence_verified_by": "Claude (web check requested by Ethan Brown)",
+      "licence_verified_on": "2026-11-30"
     },
     {
       "id": "openlibrary",
@@ -112,28 +140,36 @@
       "licence_url": "https://openlibrary.org/help/faq/using",
       "commercial_ok": true,
       "attribution": "Book data from Open Library (CC0)",
-      "licence_verified": false,
-      "licence_checked": "Web search 30 Nov 2026: Open Library FAQ asks for contributions under CC0 1.0; Creative Commons case study says all rights to Open Library data are surrendered via CC0. Book TITLES are short factual names, not copyrighted text.",
-      "status": "active"
+      "licence_verified": true,
+      "licence_checked": "Open Library FAQ: contributions given under CC0 1.0; Creative Commons case study: all rights to Open Library data surrendered via CC0.",
+      "status": "active",
+      "licence_verified_by": "Claude (web check requested by Ethan Brown)",
+      "licence_verified_on": "2026-11-30"
     },
     {
       "id": "usda-fdc",
       "name": "USDA FoodData Central (SR Legacy)",
       "homepage": "https://fdc.nal.usda.gov/",
-      "download_urls": ["https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip"],
+      "download_urls": [
+        "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip"
+      ],
       "licence": "CC0-1.0 / US public domain",
       "licence_url": "https://fdc.nal.usda.gov/",
       "commercial_ok": true,
       "attribution": "U.S. Department of Agriculture, FoodData Central",
-      "licence_verified": false,
-      "licence_checked": "From knowledge: FoodData Central data is public domain (CC0 1.0). Not checked online.",
-      "status": "active"
+      "licence_verified": true,
+      "licence_checked": "fdc.nal.usda.gov: data are public domain, published under CC0 1.0; USDA asks users to list FoodData Central as the source.",
+      "status": "active",
+      "licence_verified_by": "Claude (web check requested by Ethan Brown)",
+      "licence_verified_on": "2026-11-30"
     },
     {
       "id": "datacommons",
       "name": "Google Data Commons",
       "homepage": "https://datacommons.org/",
-      "download_urls": ["https://api.datacommons.org/v2/observation"],
+      "download_urls": [
+        "https://api.datacommons.org/v2/observation"
+      ],
       "licence": "Mixed: knowledge graph CC BY; each dataset keeps its original terms",
       "licence_url": "https://datacommons.org/faq",
       "commercial_ok": false,
