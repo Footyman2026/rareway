@@ -1,0 +1,131 @@
+# Rareway Question Factory
+#
+# Actions → "Question Factory" → Run workflow.
+#   setup_database: first time only — creates the tables and loads the built-in question bank.
+#   load:           send the selected questions to Supabase (as 'pending' — approve them in the review queue).
+# Needs the repository secret SUPABASE_DB_URL (Supabase → Project Settings → Database →
+# Connection string → URI, session pooler, with your database password filled in).
+# Optional secrets: DATACOMMONS_API_KEY, KAGGLE_USERNAME, KAGGLE_KEY (those sources are off by default).
+
+name: Question Factory
+
+on:
+  workflow_dispatch:
+    inputs:
+      sources:
+        description: 'Sources (comma-separated ids, or "all")'
+        default: all
+      target:
+        description: 'Questions to select'
+        default: '500'
+      load:
+        description: 'Load the selected questions into Supabase'
+        type: boolean
+        default: false
+      setup_database:
+        description: 'First run: create tables and load the built-in question bank'
+        type: boolean
+        default: false
+  schedule:
+    - cron: '17 3 2 * *'        # 03:17 UTC on the 2nd of each month: refresh candidates (no load)
+
+permissions:
+  contents: read
+
+jobs:
+  setup-database:
+    if: github.event_name == 'workflow_dispatch' && inputs.setup_database
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Apply schema, functions, factory tables and the built-in bank
+        env: { SUPABASE_DB_URL: '${{ secrets.SUPABASE_DB_URL }}' }
+        run: |
+          test -n "$SUPABASE_DB_URL" || { echo "::error::Add the SUPABASE_DB_URL repository secret first"; exit 1; }
+          node tools/make_seed_sql.mjs > /tmp/seed.sql
+          for f in supabase/schema.sql supabase/functions.sql supabase/factory.sql /tmp/seed.sql; do
+            echo "→ $f"; psql "$SUPABASE_DB_URL" -X -q -v ON_ERROR_STOP=1 -f "$f"
+          done
+          psql "$SUPABASE_DB_URL" -X -At -c "select rw_storage_report()" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      sources: ${{ steps.p.outputs.sources }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          want="${{ inputs.sources || 'all' }}"
+          if [ "$want" = "all" ]; then
+            want=$(python3 -c "import json;print(','.join(s['id'] for s in json.load(open('factory/registry.json'))['sources'] if s['status']=='active'))")
+          fi
+          echo "sources=$(python3 -c "import json,sys;print(json.dumps(sys.argv[1].split(',')))" "$want")" >> "$GITHUB_OUTPUT"
+
+  import:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        source: ${{ fromJson(needs.plan.outputs.sources) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Free disk space for large dumps
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
+      - name: Download, import and generate (${{ matrix.source }})
+        env:
+          RAREWAY_WORK: ${{ runner.temp }}/factory
+          DATACOMMONS_API_KEY: ${{ secrets.DATACOMMONS_API_KEY }}
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: python -m factory import --sources ${{ matrix.source }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: candidates-${{ matrix.source }}
+          path: ${{ runner.temp }}/factory/out/candidates
+          retention-days: 30
+
+  build:
+    needs: import
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: candidates-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/factory/out/candidates
+      - name: Unit tests
+        run: python -m unittest tests/factory_test.py && node --test tests/*.test.mjs
+      - name: Validate, select and write load files
+        env: { RAREWAY_WORK: '${{ runner.temp }}/factory' }
+        run: |
+          python -m factory build --target ${{ inputs.target || '500' }}
+          cat "$RAREWAY_WORK/out/report.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: factory-output
+          path: |
+            ${{ runner.temp }}/factory/out/report.md
+            ${{ runner.temp }}/factory/out/load
+            ${{ runner.temp }}/factory/out/candidates.jsonl
+          retention-days: 90
+      - name: Load into Supabase (pending review)
+        if: github.event_name == 'workflow_dispatch' && inputs.load
+        env: { SUPABASE_DB_URL: '${{ secrets.SUPABASE_DB_URL }}' }
+        working-directory: ${{ runner.temp }}/factory/out/load
+        run: |
+          test -n "$SUPABASE_DB_URL" || { echo "::error::Add the SUPABASE_DB_URL repository secret first"; exit 1; }
+          psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f load.sql | tee -a "$GITHUB_STEP_SUMMARY"
