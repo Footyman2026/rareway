@@ -47,7 +47,7 @@ def check(name, cond, detail=''):
         FAIL += 1; print(f'  ✗ {name} {detail}')
 
 def node(js):
-    r = subprocess.run(['node', '--input-type=module', '-e', js], capture_output=True, text=True, cwd=ROOT)
+    r = subprocess.run(['node', '--input-type=module'], input=js, capture_output=True, text=True, cwd=ROOT)   # stdin: no argv size limit
     if r.returncode: raise RuntimeError(r.stderr)
     return json.loads(r.stdout)
 

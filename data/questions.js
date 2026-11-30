@@ -12,6 +12,7 @@
 import { q, parseAnswers } from '../js/engine/bank.js';
 import { LEX } from './lexicons.js';
 import { HARD_QUESTIONS } from './questions_hard.js';
+import { EVERYDAY_QUESTIONS } from './questions_everyday.js';
 
 export const QUESTIONS = [
   // ───────────────────────── GEOGRAPHY ─────────────────────────
@@ -531,6 +532,7 @@ for (const [id, cat, , text, lex] of OPEN) {
 // Revision 4 versions supersede older questions with the same id.
 for (const h of HARD_QUESTIONS) { const i = QUESTIONS.findIndex(x => x.id === h.id); if (i >= 0) QUESTIONS.splice(i, 1); }
 QUESTIONS.push(...HARD_QUESTIONS);
+QUESTIONS.push(...EVERYDAY_QUESTIONS);
 
 // Revision 4 difficulty review: recall-heavy sets moved up to exceptional.
 const REGRADE = { 'geo-us-states': 1, 'sci-elements': 1, 'his-thirteen-colonies': 4, 'fod-champagne-sizes': 4, 'his-apollo-moonwalkers': 4, 'mus-mozart-operas': 4, 'sci-saturn-moons': 4 };
