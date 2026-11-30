@@ -3,7 +3,7 @@
 ## Revision 5 (30 Nov 2026) — final scoring system and reward balance
 
 - **Allocation by answer count**, after the exclusive best answer is reserved: eagle 10 · birdie 30 · par 40 · bogey 15 · double 5. Par 3 merges eagle into birdie. Deterministic cumulative rounding: rank i of m belongs to the band containing (i + ½)/m. Ties in popularity are ordered by md5(question|answer) — never alphabetical. JS (`assignBands`) and SQL (`rw_rank_answers`) give identical results; tested.
-- **Exclusive best answer is recognisable, not the most obscure**: chosen inside a window of the rarest-first ranking (default 5%–15%), rotated daily by md5(date|question|answer); an admin pin wins. Window `{0, 0}` restores the old rule.
+- **Exclusive best answer is recognisable, not the most obscure**: chosen from the 150 most popular answers, 5%–15% of the way up that pool ranked rarest first (so big data lists never offer an obscure tail entry), rotated daily by md5(date|question|answer); an admin pin wins. Window `{0, 0}` restores the old rule.
 - **Rarity methodology** is configurable: blended (default), estimates only, player-led. Estimated rarity is always labelled “estimated”.
 - **Animations** have a configured length per outcome (practice 0.25 s → hole-in-one 3.5 s). The renderer measures each hole's sequence with a silent dry run and plays it at the pace that lands on time; measured in Chrome within ±0.15 s. Every outcome ends with its own animated typography; the score panel only appears after the animation.
 - **Practice swing**: “Just a practice swing. Try again.”, 0.25 s swing, quiet swoosh with no impact, unlimited attempts, focus kept, logged for review.

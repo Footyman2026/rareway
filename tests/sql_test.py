@@ -103,7 +103,7 @@ def main():
     out, _ = psql("select json_object_agg(band, n) from (select band, count(*) n from rw_rank_answers('t-1001', (select to_jsonb(s) from scoring_config s), '2026-12-01') group by band) x;")
     check('1,001 answers → 1 / 100 / 300 / 400 / 150 / 50', json.loads(out) == {'rarest': 1, 'eagle': 100, 'birdie': 300, 'par': 400, 'bogey': 150, 'double': 50}, out)
     out, _ = psql("select rank_rare from rw_rank_answers('t-1001', (select to_jsonb(s) from scoring_config s), '2026-12-01') where is_rarest;")
-    check('exclusive best answer inside the 5–15% window, not the most obscure', 50 <= int(out) <= 150, out)
+    check('exclusive best answer from the 150 most popular, 5–15% up that pool', 858 <= int(out) <= 873, out)
     pv = rpc('rw_admin_preview', "'t-1001'", role='service_role')
     check('admin preview: counts, one answer at the minimum on every par', pv['counts']['eagle'] == 100 and pv['atMinimum'] == {'3': 1, '4': 1, '5': 1} and pv['perPar']['3'].get('2') == 400, json.dumps(pv)[:300])
     pv2 = rpc('rw_admin_preview', "'t-1001', '{\"b_eagle\":0.2,\"b_birdie\":0.2}'::jsonb", role='service_role')

@@ -59,6 +59,7 @@ update scoring_config set timeout_rel = 3, skip_rel = 3, scoring_version = 4 whe
 alter table scoring_config add column if not exists b_double numeric not null default 0.05;
 alter table scoring_config add column if not exists best_lo numeric not null default 0.05;   -- exclusive best answer window
 alter table scoring_config add column if not exists best_hi numeric not null default 0.15;   -- (fractions of the rarest-first ranking)
+alter table scoring_config add column if not exists best_pool int not null default 150;    -- only the 150 most popular answers are eligible
 alter table scoring_config add column if not exists rarity_method text not null default 'blended';
 alter table scoring_config add column if not exists animation jsonb not null
   default '{"practice":0.25,"triple":0.8,"double":1.0,"bogey":1.2,"par":1.5,"birdie":1.8,"eagle":2.2,"hio":3.5}';

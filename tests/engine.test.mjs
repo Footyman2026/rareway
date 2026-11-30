@@ -75,13 +75,15 @@ test('exclusive best answer: recognisable window, not the most obscure answer', 
   const keys = Array.from({ length: 200 }, (_, i) => 'a' + String(i).padStart(3, '0'));
   const q = { id: 'w', answers: keys.map(k => ({ key: k, c: k, al: [] })) };
   const sh = Object.fromEntries(keys.map((k, i) => [k, (i + 1) / 20100]));
-  assert.deepEqual(bestWindow(200, DEFAULT_CONFIG.bestAnswer), [10, 29]);
+  // 200 answers, pool 150: only the 150 most popular are eligible (ranks 50–199); window 5–15% of the pool
+  assert.deepEqual(bestWindow(200, DEFAULT_CONFIG.bestAnswer), [57, 72]);
   for (let d = 1; d <= 28; d++) {
     const des = designateRarest(q, sh, `2026-12-${String(d).padStart(2, '0')}`, null, DEFAULT_CONFIG.bestAnswer);
     const r = keys.indexOf(des);
-    assert.ok(r >= 10 && r <= 29, `rank ${r}`);
+    assert.ok(r >= 57 && r <= 72, `rank ${r}`);
   }
-  assert.equal(designateRarest(q, sh, '2026-12-01', null, { lo: 0, hi: 0 }), 'a000');   // old rule available
+  assert.deepEqual(bestWindow(20, DEFAULT_CONFIG.bestAnswer), [1, 2]);                    // small list: whole list is the pool
+  assert.equal(designateRarest(q, sh, '2026-12-01', null, { lo: 0, hi: 0, pool: 0 }), 'a000');   // old rule available
   assert.deepEqual(bestWindow(3, DEFAULT_CONFIG.bestAnswer), [0, 0]);
 });
 

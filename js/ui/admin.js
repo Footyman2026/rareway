@@ -20,13 +20,13 @@ const addDays = (d, n) => { const t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t
 // Engine-shaped config ⇄ server scoring_config columns
 export const toServer = (c) => ({
   b_eagle: c.bands.eagle, b_birdie: c.bands.birdie, b_par: c.bands.par, b_bogey: c.bands.bogey, b_double: c.bands.double,
-  best_lo: c.bestAnswer.lo, best_hi: c.bestAnswer.hi, rarity_method: c.rarityMethod, animation: c.animation,
+  best_lo: c.bestAnswer.lo, best_hi: c.bestAnswer.hi, best_pool: c.bestAnswer.pool, rarity_method: c.rarityMethod, animation: c.animation,
   shot_clock_seconds: c.shotClock, timeout_rel: c.timeoutRel, attack_same_penalty: c.attackSameOrWorsePenalty,
   mulligan_timeout_penalty: c.mulliganTimeoutPenalty, mulligan_min_rel: c.mulliganMinRel, attacks_per_round: c.attacksPerRound, smoothing_prior: c.smoothingPrior,
 });
 export const fromServer = (s) => ({
   bands: { eagle: +s.b_eagle, birdie: +s.b_birdie, par: +s.b_par, bogey: +s.b_bogey, double: +s.b_double },
-  bestAnswer: { lo: +s.best_lo, hi: +s.best_hi }, rarityMethod: s.rarity_method, animation: { ...DEFAULT_CONFIG.animation, ...(s.animation || {}) },
+  bestAnswer: { lo: +s.best_lo, hi: +s.best_hi, pool: +(s.best_pool ?? 150) }, rarityMethod: s.rarity_method, animation: { ...DEFAULT_CONFIG.animation, ...(s.animation || {}) },
   shotClock: s.shot_clock_seconds, timeoutRel: s.timeout_rel, attackSameOrWorsePenalty: s.attack_same_penalty, mulliganTimeoutPenalty: s.mulligan_timeout_penalty,
   mulliganMinRel: s.mulligan_min_rel, attacksPerRound: s.attacks_per_round, smoothingPrior: s.smoothing_prior,
 });
@@ -41,7 +41,8 @@ function configForm(c) {
     ${BAND_KEYS.map(k => `<div class="form-row"><label for="b-${k}">${BAND_NAMES[k]}<small>Official ${pct(DEFAULT_CONFIG.bands[k])}%</small></label><span><input class="num band" id="b-${k}" type="number" step="0.5" min="0" max="100" value="${pct(c.bands[k] ?? 0)}"> %</span></div>`).join('')}
     <p class="hint" id="bandPreview"></p>
     <h3>Exclusive best answer</h3>
-    <p class="muted" style="font-size:13px;margin-top:0">Chosen from the answers ranked between these points of the rarest-first list (0% = the most obscure). Keeping the start above 0% means the obscure tail is never chosen; a pinned answer always wins.</p>
+    <p class="muted" style="font-size:13px;margin-top:0">Only the most popular answers in the pool are eligible, so big data lists never offer an obscure tail entry. Within the pool, ranked rarest first, the answer is chosen between these two points (0% = the rarest in the pool). A pinned answer always wins.</p>
+    ${num('best-pool', 'Recognisable pool (most popular answers)', c.bestAnswer.pool ?? 150, 'min="0" max="10000"', '0 = every answer')}
     ${num('best-lo', 'Window starts at (% from the rarest)', pct(c.bestAnswer.lo), 'step="0.5" min="0" max="100"')}
     ${num('best-hi', 'Window ends at (% from the rarest)', pct(c.bestAnswer.hi), 'step="0.5" min="0" max="100"')}
     <h3>Rarity ranking</h3>
@@ -64,7 +65,7 @@ function readForm(root, base) {
   const v = (id) => Number($(`#${id}`, root).value);
   const bands = Object.fromEntries(BAND_KEYS.map(k => [k, v(`b-${k}`) / 100]));
   const c = {
-    ...base, bands, bestAnswer: { lo: v('best-lo') / 100, hi: v('best-hi') / 100 }, rarityMethod: $('#r-method', root).value, smoothingPrior: v('r-prior'),
+    ...base, bands, bestAnswer: { lo: v('best-lo') / 100, hi: v('best-hi') / 100, pool: v('best-pool') }, rarityMethod: $('#r-method', root).value, smoothingPrior: v('r-prior'),
     shotClock: v('t-clock'), timeoutRel: v('t-tout'), skipRel: v('t-tout'), attacksPerRound: v('t-atk'),
     attackSameOrWorsePenalty: v('t-mpen'), mulliganTimeoutPenalty: v('t-mpen'), mulliganMinRel: v('t-mrel'),
     animation: Object.fromEntries(ANIM.map(([k]) => [k, v(`a-${k}`)])),
@@ -104,7 +105,7 @@ function previewHtml(p) {
   const order = ['rarest', ...BAND_KEYS];
   return `<div class="panel" style="margin-top:8px">
     <b>${esc(p.question.text)}</b> <span class="muted">· ${esc(p.question.category)} · ${DIFFICULTY[p.question.difficulty]} · ${p.answers} accepted answers${p.estimated ? ' · popularity estimated' : ''}</span>
-    <p style="margin:6px 0">Exclusive best answer: <b>${esc(p.best?.canonical || '—')}</b>${p.best ? ` <span class="muted">(${(p.best.rankFromRarest * 100).toFixed(1)}% from the rarest end)</span>` : ''}</p>
+    <p style="margin:6px 0">Exclusive best answer: <b>${esc(p.best?.canonical || '—')}</b>${p.best ? ` <span class="muted">(popularity rank ${Math.round((1 - p.best.rankFromRarest) * p.answers)} of ${p.answers})</span>` : ''}</p>
     <table class="admin"><thead><tr><th>Allocation</th><th>Answers</th><th>Most common examples</th></tr></thead><tbody>
       ${order.map(b => `<tr><td>${BAND_NAMES[b]}</td><td>${p.counts?.[b] || 0}</td><td>${esc((p.examples?.[b] || []).join(', '))}</td></tr>`).join('')}</tbody></table>
     <p class="muted" style="font-size:13px;margin:6px 0 0">Answers at the minimum score — par 3: ${p.atMinimum?.[3] ?? '?'} · par 4: ${p.atMinimum?.[4] ?? '?'} · par 5: ${p.atMinimum?.[5] ?? '?'} (must be exactly 1). Par 4 strokes: ${Object.entries(p.perPar?.[4] || {}).map(([s, n]) => `${s} → ${n}`).join(' · ')}</p>

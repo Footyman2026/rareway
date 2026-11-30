@@ -209,6 +209,7 @@ declare
                  else coalesce((c->>'smoothing_prior')::numeric, 200) end;
   lo numeric := coalesce((c->>'best_lo')::numeric, 0.05);
   hi numeric := coalesce((c->>'best_hi')::numeric, 0.15);
+  pool int := coalesce((c->>'best_pool')::int, 150);
   e1 numeric := coalesce((c->>'b_eagle')::numeric, 0.10);
   e2 numeric := e1 + coalesce((c->>'b_birdie')::numeric, 0.30);
   e3 numeric := e2 + coalesce((c->>'b_par')::numeric, 0.40);
@@ -230,10 +231,12 @@ begin
     select b.*, (row_number() over (order by b.sh, md5(p_question || '|' || b.key) collate "C") - 1)::int as r,
            count(*) over () as n
       from base b),
+  -- best-answer pool: the `pool` most popular answers (p of them), window lo..hi within it
+  sz as (select max(n) as n, case when pool > 0 then least(max(n), pool) else max(n) end as p from ranked),
   win as (
-    select least(max(n) - 1, floor(lo * max(n)))::int as w1,
-           least(max(n) - 1, greatest(floor(lo * max(n)), ceil(hi * max(n)) - 1))::int as w2
-      from ranked),
+    select (n - p + least(p - 1, floor(lo * p)))::int as w1,
+           (n - p + least(p - 1, greatest(floor(lo * p), ceil(hi * p) - 1)))::int as w2
+      from sz),
   des as (
     select coalesce(
       (select x.key from ranked x where x.key = pin),
@@ -743,6 +746,7 @@ begin
     b_par = coalesce((p->>'b_par')::numeric, b_par), b_bogey = coalesce((p->>'b_bogey')::numeric, b_bogey),
     b_double = coalesce((p->>'b_double')::numeric, b_double),
     best_lo = coalesce((p->>'best_lo')::numeric, best_lo), best_hi = coalesce((p->>'best_hi')::numeric, best_hi),
+    best_pool = coalesce((p->>'best_pool')::int, best_pool),
     rarity_method = coalesce(p->>'rarity_method', rarity_method),
     animation = coalesce(animation || (p->'animation'), animation),
     timeout_rel = coalesce((p->>'timeout_rel')::int, timeout_rel),

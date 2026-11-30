@@ -12,9 +12,10 @@ export const DEFAULT_CONFIG = Object.freeze({
   // (par 3: eagle merges into birdie → 40% birdie)
   bands: { eagle: 0.10, birdie: 0.30, par: 0.40, bogey: 0.15, double: 0.05 },
 
-  // Exclusive best answer: chosen from the answers ranked between the rarest `lo`
-  // and the rarest `hi` (fractions of the ranked list), never the obscure tail.
-  bestAnswer: { lo: 0.05, hi: 0.15 },
+  // Exclusive best answer: only the `pool` most popular answers are eligible; within
+  // them, ranked rarest first, the candidates sit between `lo` and `hi` of the way up.
+  // Uncommon but recognisable — never the obscure tail of a big data list.
+  bestAnswer: { lo: 0.05, hi: 0.15, pool: 150 },
 
   // Rarity ranking methodology:
   //   'blended'    curated familiarity estimates + real player submissions (smoothingPrior)
