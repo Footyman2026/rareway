@@ -75,6 +75,6 @@ def run():
     for i, (_n, _u, _t, text) in enumerate(THRESHOLDS):
         rows = [(n, popularity_weight(records[n] ** 2), [], 'fdc-sr-legacy') for n in qualifies.get(i, ())]
         out.append(Question(id=f'fdc-{i}', text=text, category='Food & Drink', source_id=SID,
-                            generator='usda.nutrient-threshold', family='usda.nutrient-threshold', answers=build_answers(rows),
+                            generator='usda.nutrient-threshold', family='usda.nutrient-threshold', answers=build_answers(rows, combine='sum'),
                             notes='Per 100 g of the food as listed in SR Legacy (raw or as prepared); any preparation that meets the threshold counts.'))
     return [f], out

@@ -185,9 +185,11 @@ def popularity_weight(signal: float, floor: float = 0.05) -> float:
 
 
 def build_answers(rows: Iterable[tuple[str, float, Iterable[str], str | None]], max_answers: int = 6000,
-                  max_aliases: int = 1) -> list[Answer]:
+                  max_aliases: int = 3, combine: str = 'max') -> list[Answer]:
     """De-duplicate answers and aliases. rows: (canonical, weight, aliases, ref).
-    - Same normalised canonical → merged (weights summed, aliases united).
+    - Same normalised canonical → merged, aliases united. Weights: 'max' (default) so that
+      many small places or artists sharing a name (Springfield, John Taylor) don't outrank a
+      famous one; 'sum' where records are parts of one thing (USDA preparations of one food).
     - An alias that is some other answer's canonical is dropped.
     - An alias claimed by two answers is kept by neither (no ambiguity in play).
     Keeps the max_answers most popular answers."""
@@ -199,7 +201,7 @@ def build_answers(rows: Iterable[tuple[str, float, Iterable[str], str | None]], 
             continue
         if n in merged:
             a = merged[n]
-            a.weight += weight
+            a.weight = a.weight + weight if combine == 'sum' else max(a.weight, weight)
             a.aliases.extend(tidy(x) for x in aliases)
         else:
             merged[n] = Answer(c, float(weight), [tidy(x) for x in aliases], ref)

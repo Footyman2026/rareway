@@ -18,6 +18,18 @@ from ..core import Question, build_answers, fetch, open_text, popularity_weight,
 
 SID = 'openlibrary'
 BASE = 'https://openlibrary.org/data/'
+JUNK_TITLES = {'novels', 'works', 'poems', 'short stories', 'stories', 'plays', 'collected works', 'complete works', 'selected works',
+               'psychology', 'organic chemistry', 'biology', 'chemistry', 'physics', 'mathematics', 'history', 'economics',
+               'untitled', 'unknown', 'book', 'books', 'novel', 'poetry', 'essays', 'letters', 'writings', 'selections', 'anthology'}
+JUNK_WORDS = re.compile(r'\b(collection|box set|boxed set|books? set|omnibus|volume|vol\.|tome|band|livre|series|trilogy set|\d+[- ]in[- ]1)\b', re.I)
+JUNK_AUTHORS = {'various', 'anonymous', 'unknown', 'anon', 'collectif', 'various authors', 'not available (na)'}
+
+
+def _good_title(t: str) -> bool:
+    t = t.strip()
+    return (3 <= len(t) <= 70 and t.lower() not in JUNK_TITLES and not JUNK_WORDS.search(t)
+            and sum(c.isascii() for c in t) / len(t) > 0.85)
+
 AUTHORS_WANTED = 40       # most-read authors with enough works for an open question
 MIN_WORKS = 25
 
@@ -91,6 +103,8 @@ def run():
             continue
         rows = []
         for title, subtitle, n, key in per_author[a]:
+            if not _good_title(title):
+                continue
             clean = re.sub(r'\s*[\(\[].*?[\)\]]\s*', ' ', title).strip()
             aliases = [f'{clean}: {subtitle}'] if subtitle else []
             if ':' in clean:
@@ -104,12 +118,13 @@ def run():
     # Broad: any widely read book, and any widely read author
     rows = []
     for key, (title, subtitle, author) in work_info.items():
-        if logs[key] >= 20:
+        if logs[key] >= 20 and _good_title(title):
             clean = re.sub(r'\s*[\(\[].*?[\)\]]\s*', ' ', title).split(':')[0].strip()
             rows.append((clean, popularity_weight(logs[key] * 5), [], f'ol:{key}'))
     out.append(Question(id='ol-any-book', text='Name a book (any genre, any era)', category='Literature', source_id=SID,
                         generator='openlibrary.books', family='openlibrary.books', answers=build_answers(rows)))
-    rows = [(names[a], popularity_weight(author_logs[a]), [], f'ol:{a}') for a in top_authors if names.get(a)]
+    rows = [(names[a], popularity_weight(author_logs[a]), [], f'ol:{a}') for a in top_authors
+            if names.get(a) and names[a].strip().lower() not in JUNK_AUTHORS and _good_title(names[a])]
     out.append(Question(id='ol-any-author', text='Name an author of books (any genre, any era)', category='Literature', source_id=SID,
                         generator='openlibrary.authors', family='openlibrary.authors', answers=build_answers(rows)))
     return [rl, works_f, authors_f], out

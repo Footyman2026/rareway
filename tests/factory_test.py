@@ -30,7 +30,7 @@ class Core(unittest.TestCase):
         names = [x.canonical for x in a]
         self.assertEqual(names, ['Paris', 'Rome', 'Milan'])           # "paris" and "The Rome" merged
         paris = a[0]
-        self.assertEqual(paris.weight, 7)
+        self.assertEqual(paris.weight, 5)                               # homonyms: the most popular one counts (max)
         self.assertNotIn('Paree', paris.aliases)                       # claimed by two answers → dropped
         self.assertIn('City of Light', paris.aliases)
         self.assertNotIn('Rome', a[2].aliases)                         # another answer's name is never an alias

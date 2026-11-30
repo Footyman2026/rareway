@@ -132,10 +132,17 @@ def run():
                 seen.update(syn[o]['inst'])
         rows = []
         for o in members:
-            words = [tidy(w.split('(')[0]) for w in syn[o]['words']]
-            if rel == 'inst':                                 # people/places: the fullest name first
-                words.sort(key=lambda w: (-len(w.split()), -len(w)))
-            freq = sum(counts.get((w.lower().replace(' ', '_'), o), 0) for w in syn[o]['words'])
+            raw = syn[o]['words']
+            per = {tidy(w.split('(')[0]): counts.get((w.split('(')[0].lower(), o), 0) for w in raw}
+            # canonical = the name people actually use most (corpus count); ties → for people/places
+            # the fuller name ("William Shakespeare", not "Bard of Avon"), otherwise WordNet's order
+            order = {w: i for i, w in enumerate(per)}
+            words = sorted(per, key=lambda w: (-per[w], -(len(w.split()) if rel == 'inst' and len(w.split()) <= 3 else 0), order[w]))
+            if rel == 'inst' and per[words[0]] == 0:
+                full = [w for w in per if 2 <= len(w.split()) <= 3 and not w.lower().startswith(('capital of', 'bard of'))]
+                if full:
+                    words.remove(full[0]); words.insert(0, full[0])
+            freq = sum(per.values())
             rows.append((words[0], popularity_weight(freq * 20 + 1), words[1:], f'wn31:{o}'))
         answers = build_answers(rows)
         questions.append(Question(id=f'wn-{slug(lemma)}', text=text, category=category, source_id=SID,

@@ -37,7 +37,7 @@ def run():
             for raw in t.extractfile(m):
                 a = json.loads(raw)
                 links = len(a.get('relations') or [])
-                if links < MIN_LINKS:
+                if links < MIN_LINKS or sum(ch.isalpha() for ch in a['name']) < 2:
                     continue
                 cc = a.get('country') or ''
                 row = (a['name'], popularity_weight(links ** 1.5),
