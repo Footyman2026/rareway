@@ -80,6 +80,9 @@ ROOTS = [
     ('medical_instrument', 1, 'medic', 'hypo', 'Name something a doctor or nurse would use (a medical instrument)', 'Science'),
 ]
 
+# Focused context lists may run with 100+ answers instead of 300 (agreed with Ethan, 30 Nov).
+CONTEXT = {'home_appliance', 'kitchen_utensil', 'vehicle', 'garment', 'furniture', 'toy', 'medical_instrument', 'hand_tool'}
+
 
 def _parse(dict_dir):
     """Read data.noun, index.noun and index.sense from the tarball (no extraction)."""
@@ -156,5 +159,6 @@ def run():
         answers = build_answers(rows)
         questions.append(Question(id=f'wn-{slug(lemma)}', text=text, category=category, source_id=SID,
                                   generator=f'wordnet.{rel}', family=f'wordnet.{slug(lemma)}', answers=answers,
-                                  notes=f'WordNet 3.1 {rel} of {lemma}#{sense}: {syn[root]["gloss"][:120]}'))
+                                  notes=f'WordNet 3.1 {rel} of {lemma}#{sense}: {syn[root]["gloss"][:120]}',
+                                  min_answers=100 if lemma in CONTEXT else None))
     return [path], questions

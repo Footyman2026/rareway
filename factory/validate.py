@@ -53,7 +53,7 @@ def check(q: Question, existing_texts: set[str]) -> dict:
         # but rw_question_publishable() keeps them out of play until a person verifies the licence.
         'licence': {'ok': bool(src['commercial_ok']) and src['status'] == 'active',
                     'detail': f"{src['licence']} · commercial_ok={src['commercial_ok']} · verified={src['licence_verified']} · {src['status']}"},
-        'answers': {'ok': n >= MIN_ANSWERS, 'detail': f'{n} answers (min {MIN_ANSWERS})'},
+        'answers': {'ok': n >= (q.min_answers or MIN_ANSWERS), 'detail': f'{n} answers (min {q.min_answers or MIN_ANSWERS})'},
         'not_repetitive': {'ok': not REPETITIVE.search(q.text), 'detail': 'no letter- or single-date variants'},
         'popularity_spread': {'ok': cv >= 0.3, 'detail': f'coefficient of variation {cv:.2f} (needs ≥ 0.30 for meaningful rarity)'},
         'content': {'ok': not bad_words, 'detail': f'blocked words: {bad_words[:5]}' if bad_words else 'clean'},

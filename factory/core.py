@@ -164,6 +164,7 @@ class Question:
     reject: list[str] = field(default_factory=list)
     notes: str = ''
     checks: dict = field(default_factory=dict)
+    min_answers: int | None = None     # per-question override of validate.MIN_ANSWERS (focused context lists)
 
     def to_json(self) -> dict:
         d = asdict(self)
