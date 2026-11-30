@@ -47,7 +47,7 @@ export function homeView(root, { cfg, service }) {
       <div class="hero-actions">
         ${done ? `<a class="btn btn-gold btn-lg" href="#/scorecard/${key}">Today: ${fmtToPar(s.toPar)} · view scorecard</a>`
                : `<a class="btn btn-gold btn-lg" href="#/play">${inProgress ? 'Continue today’s round' : 'Play today’s round'}</a>`}
-        <a class="btn btn-ghost" style="color:var(--cream);box-shadow:inset 0 0 0 1.5px rgba(244,239,227,.6)" href="#/practice">Practice Range</a>
+        <a class="btn btn-ghost" style="color:var(--cream);box-shadow:inset 0 0 0 1.5px rgba(244,239,227,.6)" href="#/practice">Practice Range <span class="beta-tag">Beta</span></a>
       </div>
       <div class="sub" id="countdown"></div>
     </section>
@@ -93,7 +93,7 @@ export async function practiceView(root, ctx) {
   const cats = ctx.service.categories();
   const chosen = sessionStorage.getItem('rareway:practiceCat') || '';
   root.innerHTML = `
-    <div class="kicker">Practice Range</div>
+    <div class="kicker">Practice Range <span class="beta-tag">Beta</span></div>
     <h1 class="section-title" style="margin-top:0">Unlimited practice holes</h1>
     <p class="muted">Random questions, instant feedback. Nothing here affects the daily leaderboard or your handicap.</p>
     <div class="cats" role="group" aria-label="Category">

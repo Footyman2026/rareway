@@ -89,7 +89,7 @@ export async function mountGame(root, { service, cfg, mode = 'daily', practiceCa
       <span class="chip">Par <b>${h.par}</b></span>
       <span class="chip score">Score <b class="${rel < 0 ? 'under' : ''}">${fmtToPar(rel)}</b> <span class="muted">thru ${thru}</span></span>
       <span class="chip" title="Mulligan left this round">Mulligan <span class="attacks" aria-label="${r.attacksLeft} of ${cfg.attacksPerRound} left">${atk}</span></span>`
-      : `<span class="chip">Practice Range</span><span class="chip">Par <b>${h.par}</b></span>
+      : `<span class="chip">Practice Range <span class="beta-tag">Beta</span></span><span class="chip">Par <b>${h.par}</b></span>
          <span class="chip">Mulligan <span class="attacks" aria-label="${r.attacksLeft} left">${atk}</span></span>
          <span class="chip muted">Doesn’t count towards rankings or handicap</span>`;
   }

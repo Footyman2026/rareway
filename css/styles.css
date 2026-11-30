@@ -264,3 +264,8 @@ table.admin.ha-table th { top: 0; z-index: 1; }
 .hint.practice { color: var(--forest); font-size: 15px; }
 .rarest-tag { display: inline-block; background: linear-gradient(135deg, #b8892e, #e8c766); color: #1b2a20; font-weight: 700; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; border-radius: 999px; padding: 2px 8px; margin-left: 6px; }
 .ha-table tr.rarest-row td { background: #fff6d6; font-weight: 600; }
+
+/* "Beta" marker on the Practice Range */
+.beta-tag { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 999px; font-size: 10px; font-weight: 700;
+  letter-spacing: .06em; text-transform: uppercase; line-height: 1.5; vertical-align: middle;
+  background: var(--gold, #c9a227); color: var(--charcoal, #1f2a24); }
