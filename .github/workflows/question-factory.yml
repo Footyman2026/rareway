@@ -45,7 +45,7 @@ jobs:
         run: |
           test -n "$SUPABASE_DB_URL" || { echo "::error::Add the SUPABASE_DB_URL repository secret first"; exit 1; }
           node tools/make_seed_sql.mjs > /tmp/seed.sql
-          for f in supabase/schema.sql supabase/functions.sql supabase/factory.sql /tmp/seed.sql; do
+          for f in supabase/schema.sql supabase/functions.sql supabase/factory.sql /tmp/seed.sql supabase/grants.sql; do
             echo "→ $f"; psql "$SUPABASE_DB_URL" -X -q -v ON_ERROR_STOP=1 -f "$f"
           done
           psql "$SUPABASE_DB_URL" -X -At -c "select rw_storage_report()" | tee -a "$GITHUB_STEP_SUMMARY"

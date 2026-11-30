@@ -315,7 +315,17 @@ export function howView(root, { cfg }) {
     <h2 class="section-title">Rareway Handicap</h2>
     <div class="panel"><p>Your handicap is the average of your best 8 score differentials (strokes minus course par) from your last 20 daily rounds — provisional until you’ve played 20. Net score = gross − handicap, so players of different knowledge levels can compete. It’s a game handicap, not an official golf one.</p></div>
     <h2 class="section-title">Shareable scorecard</h2>
-    <div class="panel"><div class="legend" style="font-size:15px">${LEGEND.map(([e, l]) => `<span>${e} ${l}</span>`).join('')}</div></div>`;
+    <div class="panel"><div class="legend" style="font-size:15px">${LEGEND.map(([e, l]) => `<span>${e} ${l}</span>`).join('')}</div></div>
+    <h2 class="section-title">Data credits</h2>
+    <div class="panel" style="font-size:14px"><p>Some questions and answer lists are built from open datasets:</p>
+      <ul>
+        <li>Place data from <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a>, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</li>
+        <li>Species data from the <a href="https://doi.org/10.15468/39omei" target="_blank" rel="noopener">GBIF Backbone Taxonomy</a> (GBIF Secretariat) and the <a href="https://www.catalogueoflife.org/" target="_blank" rel="noopener">Catalogue of Life</a>, both CC BY 4.0.</li>
+        <li><a href="https://wordnet.princeton.edu/" target="_blank" rel="noopener">WordNet 3.1</a> © Princeton University. WordNet is provided “as is” without warranty.</li>
+        <li>Food data from U.S. Department of Agriculture, Agricultural Research Service, <a href="https://fdc.nal.usda.gov/" target="_blank" rel="noopener">FoodData Central</a>.</li>
+        <li>Also: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a>, <a href="https://musicbrainz.org/" target="_blank" rel="noopener">MusicBrainz</a>, <a href="https://github.com/openfootball" target="_blank" rel="noopener">OpenFootball</a> and <a href="https://openlibrary.org/" target="_blank" rel="noopener">Open Library</a> (public domain / CC0).</li>
+      </ul>
+      <p class="muted">Rareway selects and ranks these facts into questions; popularity figures are Rareway’s own estimates.</p></div>`;
 }
 
 // ───────────────────────── Settings ─────────────────────────

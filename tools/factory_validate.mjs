@@ -24,7 +24,9 @@ for (const raw of input) {
   const count = {}, mass = {};
   for (const a of q.answers) { const b = bands[a.key]; count[b] = (count[b] || 0) + 1; mass[b] = (mass[b] || 0) + sh[a.key]; }
   const rest = 1 - sh[des];
+  const eb = rest > 1e-12 ? ((mass.eagle || 0) + (mass.birdie || 0)) / rest : 0;
+  if (q.answers.length < 2) problems.push('needs at least two answers');
   out[q.id] = { problems, rarest: q.answers.find(a => a.key === des).c,
-    bands: { count, eagle_birdie_mass: +(((mass.eagle || 0) + (mass.birdie || 0)) / rest).toFixed(4) } };
+    bands: { count, eagle_birdie_mass: Number.isFinite(eb) ? +eb.toFixed(4) : 1 } };
 }
 console.log(JSON.stringify(out));

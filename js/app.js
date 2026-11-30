@@ -7,7 +7,14 @@ const rc = window.RAREWAY_CONFIG || {};
 // Demo mode plays through LocalService. When Supabase is configured the
 // SupabaseService/RemoteSession pair takes over scoring (see README).
 // The answer bank is only loaded in demo mode — online, answers never reach the browser.
-const service = rc.supabaseUrl
+// Staged roll-out: with online: 'test', only browsers that opened the site with ?online=1
+// use Supabase (remembered until ?online=0). online: true switches everyone.
+const qp = new URLSearchParams(location.search);
+if (qp.has('online')) { try { localStorage.setItem('rareway:online', qp.get('online')); } catch { /* ignore */ } }
+let optIn = false;
+try { optIn = localStorage.getItem('rareway:online') === '1'; } catch { /* ignore */ }
+const useOnline = !!rc.supabaseUrl && (rc.online === true || (rc.online === 'test' && optIn));
+const service = useOnline
   ? new (await import('./services/supabase-service.js')).SupabaseService(cfg, { url: rc.supabaseUrl, anonKey: rc.supabaseAnonKey })
   : new (await import('./services/local-service.js')).LocalService(cfg);
 

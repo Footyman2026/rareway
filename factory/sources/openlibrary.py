@@ -22,6 +22,21 @@ AUTHORS_WANTED = 40       # most-read authors with enough works for an open ques
 MIN_WORKS = 25
 
 
+def _author_key(a):
+    """Open Library writes a work's author several ways:
+    {"author": {"key": "/authors/OL1A"}}, {"author": "/authors/OL1A"}, {"key": "/authors/OL1A"} or "/authors/OL1A"."""
+    if isinstance(a, str):
+        return a if a.startswith('/authors/') else None
+    if isinstance(a, dict):
+        inner = a.get('author', a)
+        if isinstance(inner, str):
+            return inner if inner.startswith('/authors/') else None
+        if isinstance(inner, dict):
+            k = inner.get('key')
+            return k if isinstance(k, str) else None
+    return None
+
+
 def run():
     rl = fetch(BASE + 'ol_dump_reading-log_latest.txt.gz', name='ol-reading-log.txt.gz')
     works_f = fetch(BASE + 'ol_dump_works_latest.txt.gz', name='ol-works.txt.gz')
@@ -40,12 +55,17 @@ def run():
             parts = line.rstrip('\n').split('\t')
             if len(parts) < 5 or parts[1] not in logs:
                 continue
-            w = json.loads(parts[4])
-            authors = [a.get('author', {}).get('key') for a in w.get('authors', []) if isinstance(a, dict)]
+            try:
+                w = json.loads(parts[4])
+            except ValueError:
+                continue
+            authors = [_author_key(a) for a in (w.get('authors') or [])]
             authors = [a for a in authors if a]
             if not authors or not w.get('title'):
                 continue
-            work_info[parts[1]] = (w['title'], w.get('subtitle'), authors[0])
+            if not isinstance(w.get('title'), str):
+                continue
+            work_info[parts[1]] = (w['title'], w.get('subtitle') if isinstance(w.get('subtitle'), str) else None, authors[0])
             author_logs[authors[0]] += logs[parts[1]]
 
     per_author = defaultdict(list)
@@ -59,7 +79,10 @@ def run():
         for line in f:
             parts = line.rstrip('\n').split('\t')
             if len(parts) >= 5 and parts[1] in wanted:
-                names[parts[1]] = json.loads(parts[4]).get('name')
+                try:
+                    names[parts[1]] = json.loads(parts[4]).get('name')
+                except ValueError:
+                    pass
 
     out = []
     for a in chosen:

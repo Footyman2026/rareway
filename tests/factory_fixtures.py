@@ -133,8 +133,11 @@ def openlibrary(c):
         authors.append(f'/type/author\t/authors/OL{a}A\t1\t2026\t' + json.dumps({'name': f'Author Number{a}'}))
         for i, nm in enumerate(names(f'Tale{a}', 40)):
             k = f'/works/OL{a}{i}W'
-            works.append(f'/type/work\t{k}\t1\t2026\t' + json.dumps({'title': nm, 'authors': [{'author': {'key': f'/authors/OL{a}A'}}]}))
+            fmt = [{'author': {'key': f'/authors/OL{a}A'}}, {'author': f'/authors/OL{a}A'}, f'/authors/OL{a}A', {'key': f'/authors/OL{a}A'}][i % 4]
+            works.append(f'/type/work\t{k}\t1\t2026\t' + json.dumps({'title': nm, 'authors': [fmt]}))
             rl += [f'{k}\t/books/x\tRead\t2026-01-01'] * (1 + i % 7)
+        works.append('/type/work\t/works/BROKEN\t1\t2026\t{not json')
+        rl.append('/works/BROKEN\t/books/x\tRead\t2026-01-01')
     for name, lines in (('ol-reading-log.txt.gz', rl), ('ol-works.txt.gz', works), ('ol-authors.txt.gz', authors)):
         with gzip.open(c / name, 'wt') as f:
             f.write('\n'.join(lines) + '\n')

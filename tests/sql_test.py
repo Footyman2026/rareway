@@ -56,7 +56,7 @@ def setup():
     shim = ROOT / 'tests' / 'supabase_shim.sql'
     r = subprocess.run(['node', 'tools/make_seed_sql.mjs'], capture_output=True, text=True, cwd=ROOT)
     seed = '/tmp/rw_seed.sql'; open(seed, 'w').write(r.stdout); os.chmod(seed, 0o644)
-    for f in [shim, ROOT / 'supabase/schema.sql', ROOT / 'supabase/functions.sql', ROOT / 'supabase/factory.sql', seed]:
+    for f in [shim, ROOT / 'supabase/schema.sql', ROOT / 'supabase/functions.sql', ROOT / 'supabase/factory.sql', seed, ROOT / 'supabase/grants.sql']:
         rr = sh(['psql', '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-d', DB, '-f', str(f)])
         if rr.returncode: raise RuntimeError(f'{f}: {rr.stderr}')
 
@@ -320,6 +320,7 @@ def main():
     check('sources recorded with licences', int(psql("select count(*) from data_sources where licence is not null;")[0]) == 11)
     check('import runs logged', int(psql("select count(*) from source_imports;")[0]) >= 1)
     fq = psql("select id from questions where source_id = 'wordnet' limit 1;")[0]
+    psql("update data_sources set licence_verified = false where id = 'wordnet';")
     rpc('rw_admin_review', f"'{fq}', true, 'looks good'", role='service_role')
     check('approved but licence unverified → not publishable', psql(f"select rw_question_publishable('{fq}');")[0] == 'f')
     psql("update data_sources set licence_verified = true where id = 'wordnet';")

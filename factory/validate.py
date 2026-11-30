@@ -89,7 +89,8 @@ def validate_all(questions: list[Question]) -> list[Question]:
         q.checks = check(q, existing)
         e = eng.get(q.id, {})
         q.checks['exclusive_minimum'] = {'ok': not e.get('problems'), 'detail': '; '.join(e.get('problems', [])) or f"rarest: {e.get('rarest')}"}
-        q.checks['bands'] = {'ok': e.get('bands', {}).get('eagle_birdie_mass', 1) <= 0.06,
+        ebm = (e.get('bands') or {}).get('eagle_birdie_mass')
+        q.checks['bands'] = {'ok': isinstance(ebm, (int, float)) and ebm <= 0.06,
                              'detail': json.dumps(e.get('bands', {}))}
     # near-duplicates: same answers under different wording → keep the larger
     ok = [q for q in questions if all(c['ok'] for c in q.checks.values())]
