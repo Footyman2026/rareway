@@ -12,7 +12,7 @@ import csv
 from ..core import Question, build_answers, fetch, open_text, popularity_weight, slug
 
 SID = 'geonames'
-CITIES = 'https://download.geonames.org/export/dump/cities15000.zip'
+CITIES = 'https://download.geonames.org/export/dump/cities5000.zip'
 COUNTRIES = 'https://download.geonames.org/export/dump/countryInfo.txt'
 
 # Countries with enough well-known towns for an open question (≥ 40 answers needed).
@@ -34,7 +34,7 @@ def run():
             c = line.rstrip('\n').split('\t')
             countries[c[0]] = {'name': c[4], 'continent': c[8]}
     cities = []
-    with open_text(fc.path, 'cities15000.txt') as f:
+    with open_text(fc.path, 'cities5000.txt') as f:
         for c in csv.reader(f, delimiter='\t', quoting=csv.QUOTE_NONE):
             if c[7] not in ('PPLC', 'PPLA', 'PPLA2', 'PPLA3', 'PPLA4', 'PPL', 'PPLG'):   # populated places, not sections of cities
                 continue
@@ -51,18 +51,14 @@ def run():
         return (c['name'], popularity_weight(c['pop'] / 1000), aliases, f'geonames:{c["id"]}')
 
     out = []
+    # Broad: every town over 5,000 people in big countries (hundreds to thousands each)
     for cc in CITY_COUNTRIES:
-        name = countries.get(cc, {}).get('name', cc)
-        the = 'the ' if cc in ('GB', 'US', 'NL') else ''
-        min_pop = 50000 if cc in ('GB', 'IE', 'NL', 'AU', 'CA') else 100000
-        rows = [row(c) for c in cities if c['cc'] == cc and c['pop'] >= min_pop]
-        if cc == 'GB':
-            name = 'United Kingdom'
-        out.append(q(f'gn-cities-{cc.lower()}', f'Name a town or city in {the}{name} with over {min_pop:,} people', rows,
-                     family='geonames.cities-in-country'))
-    out.append(q('gn-million-cities', 'Name a city with a population of over one million', [row(c) for c in cities if c['pop'] >= 1_000_000]))
+        name = 'the United Kingdom' if cc == 'GB' else ('the ' if cc in ('US', 'NL') else '') + countries.get(cc, {}).get('name', cc)
+        rows = [row(c) for c in cities if c['cc'] == cc]
+        out.append(q(f'gn-towns-{cc.lower()}', f'Name a town or city in {name}', rows, family='geonames.towns-in-country'))
     for code, cont in CONTINENTS.items():
-        rows = [row(c) for c in cities if countries.get(c['cc'], {}).get('continent') == code and c['pop'] >= 500_000]
-        out.append(q(f'gn-big-cities-{code.lower()}', f'Name a city in {cont} with over half a million people', rows,
-                     family='geonames.cities-in-continent'))
+        rows = [row(c) for c in cities if countries.get(c['cc'], {}).get('continent') == code and c['pop'] >= 20_000]
+        out.append(q(f'gn-towns-{code.lower()}', f'Name a town or city in {cont} with over 20,000 people', rows,
+                     family='geonames.towns-in-continent'))
+    out.append(q('gn-world-100k', 'Name a city anywhere in the world with over 100,000 people', [row(c) for c in cities if c['pop'] >= 100_000]))
     return [fc, fco], out

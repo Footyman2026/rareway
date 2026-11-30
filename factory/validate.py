@@ -13,8 +13,11 @@ from collections import Counter, defaultdict
 
 from .core import FACTORY, ROOT, WORK, Question, normalise, source
 
-MIN_ANSWERS = {1: 25, 2: 25, 3: 15, 4: 12}
-MAX_PER_FAMILY = 10
+# Broad questions only: every daily question needs hundreds of answers; the selection
+# aims for an AVERAGE of 2,500 (set with --min-answers / --target-average).
+MIN_ANSWERS = 300
+TARGET_AVERAGE = 2500
+MAX_PER_FAMILY = 6
 MAX_SOURCE_SHARE = 0.3
 REPETITIVE = re.compile(r'beginning with the letter|starting with the letter|\bin (19|20)\d\d\b(?!.*(to|–|-))', re.I)
 BLOCKLIST = {normalise(w) for w in (FACTORY / 'blocklist.txt').read_text(encoding='utf-8').split('\n') if w.strip() and not w.startswith('#')}
@@ -26,13 +29,12 @@ def grade(q: Question) -> int:
     no obvious answers → hard. Labelled 'estimated' until real play data exists."""
     w = sorted((a.weight for a in q.answers), reverse=True)
     total = sum(w) or 1
-    top5 = sum(w[:5]) / total
-    n = len(w)
-    if n >= 60 and top5 >= 0.25:
+    top10 = sum(w[:10]) / total          # how much of the play the obvious answers will take
+    if top10 >= 0.15:
         return 1
-    if n >= 30 and top5 >= 0.12:
+    if top10 >= 0.08:
         return 2
-    if n >= 15:
+    if top10 >= 0.04:
         return 3
     return 4
 
@@ -51,7 +53,7 @@ def check(q: Question, existing_texts: set[str]) -> dict:
         # but rw_question_publishable() keeps them out of play until a person verifies the licence.
         'licence': {'ok': bool(src['commercial_ok']) and src['status'] == 'active',
                     'detail': f"{src['licence']} · commercial_ok={src['commercial_ok']} · verified={src['licence_verified']} · {src['status']}"},
-        'answers': {'ok': n >= MIN_ANSWERS[q.difficulty], 'detail': f'{n} answers (min {MIN_ANSWERS[q.difficulty]} at difficulty {q.difficulty})'},
+        'answers': {'ok': n >= MIN_ANSWERS, 'detail': f'{n} answers (min {MIN_ANSWERS})'},
         'not_repetitive': {'ok': not REPETITIVE.search(q.text), 'detail': 'no letter- or single-date variants'},
         'popularity_spread': {'ok': cv >= 0.3, 'detail': f'coefficient of variation {cv:.2f} (needs ≥ 0.30 for meaningful rarity)'},
         'content': {'ok': not bad_words, 'detail': f'blocked words: {bad_words[:5]}' if bad_words else 'clean'},
@@ -109,23 +111,29 @@ def passes(q: Question) -> bool:
     return all(c['ok'] for c in q.checks.values())
 
 
-def select(questions: list[Question], target: int) -> list[Question]:
-    """Balanced pick: round-robin across categories (best first), at most
-    MAX_PER_FAMILY per question structure and MAX_SOURCE_SHARE per source."""
+def select(questions: list[Question], target: int, budget_bytes: int | None = None, estimate=None) -> list[Question]:
+    """Balanced pick of broad questions: round-robin across categories, biggest answer
+    lists first, at most MAX_PER_FAMILY per structure and MAX_SOURCE_SHARE per source,
+    stopping at `target` questions or when the storage budget is used up."""
     good = [q for q in questions if passes(q)]
-    score = lambda q: math.log(len(q.answers)) + (0.5 if q.difficulty in (2, 3) else 0)
     by_cat = defaultdict(list)
-    for q in sorted(good, key=score, reverse=True):
+    for q in sorted(good, key=lambda q: -len(q.answers)):
         by_cat[q.category].append(q)
-    fam, src, chosen = Counter(), Counter(), []
+    fam, src, chosen, used = Counter(), Counter(), [], 0
     cap_src = max(1, int(target * MAX_SOURCE_SHARE))
-    while len(chosen) < target and any(by_cat.values()):
+    progress = True
+    while len(chosen) < target and progress:
+        progress = False
         for cat in sorted(by_cat, key=lambda c: sum(1 for x in chosen if x.category == c)):
             while by_cat[cat]:
                 q = by_cat[cat].pop(0)
-                if fam[q.family] < MAX_PER_FAMILY and src[q.source_id] < cap_src:
-                    chosen.append(q); fam[q.family] += 1; src[q.source_id] += 1
-                    break
+                size = estimate([q]) if estimate else 0
+                if fam[q.family] >= MAX_PER_FAMILY or src[q.source_id] >= cap_src:
+                    continue
+                if budget_bytes is not None and used + size > budget_bytes:
+                    continue
+                chosen.append(q); fam[q.family] += 1; src[q.source_id] += 1; used += size; progress = True
+                break
             if len(chosen) >= target:
                 break
     return chosen

@@ -71,11 +71,12 @@ def run():
     per_author = defaultdict(list)
     for key, (title, subtitle, author) in work_info.items():
         per_author[author].append((title, subtitle, logs[key], key))
+    top_authors = [a for a, _ in author_logs.most_common(6000)]
     chosen = [a for a, _ in author_logs.most_common(400) if len({t.lower() for t, *_ in per_author[a]}) >= MIN_WORKS][:AUTHORS_WANTED]
 
     names = {}
     with open_text(authors_f.path) as f:
-        wanted = set(chosen)
+        wanted = set(chosen) | set(top_authors)
         for line in f:
             parts = line.rstrip('\n').split('\t')
             if len(parts) >= 5 and parts[1] in wanted:
@@ -100,4 +101,15 @@ def run():
         out.append(Question(id=f'ol-books-{slug(names[a])}', text=f'Name a book by {names[a]}', category='Literature', source_id=SID,
                             generator='openlibrary.books-by-author', family='openlibrary.books-by-author',
                             answers=build_answers(rows), notes=f'Open Library author {a}'))
+    # Broad: any widely read book, and any widely read author
+    rows = []
+    for key, (title, subtitle, author) in work_info.items():
+        if logs[key] >= 20:
+            clean = re.sub(r'\s*[\(\[].*?[\)\]]\s*', ' ', title).split(':')[0].strip()
+            rows.append((clean, popularity_weight(logs[key] * 5), [], f'ol:{key}'))
+    out.append(Question(id='ol-any-book', text='Name a book (any genre, any era)', category='Literature', source_id=SID,
+                        generator='openlibrary.books', family='openlibrary.books', answers=build_answers(rows)))
+    rows = [(names[a], popularity_weight(author_logs[a]), [], f'ol:{a}') for a in top_authors if names.get(a)]
+    out.append(Question(id='ol-any-author', text='Name an author of books (any genre, any era)', category='Literature', source_id=SID,
+                        generator='openlibrary.authors', family='openlibrary.authors', answers=build_answers(rows)))
     return [rl, works_f, authors_f], out

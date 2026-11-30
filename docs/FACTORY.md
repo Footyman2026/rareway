@@ -1,6 +1,6 @@
 # Rareway Question Factory
 
-The Question Factory turns open datasets into open-ended questions, each with hundreds or thousands of answers, and stores them in Supabase for review.
+The Question Factory turns open datasets into broad, open-ended questions and stores them in Supabase for review. Every question needs at least **300** possible answers, and the selection aims for an **average of 2,500**. Difficulty comes from rarity within a huge list, not from a narrow list.
 
 ## Pipeline
 
@@ -14,10 +14,10 @@ download (bulk files, cached) → import → generate candidates → validate �
 | Sources | `factory/registry.json` | Every dataset with its licence, licence URL, commercial use, attribution and verification status. |
 | Download | `factory/core.py: fetch` | Downloads bulk dump files once, then caches them. Records the URL, size, SHA-256 and download date. No record-by-record API paging; Data Commons is the one exception (see the source table). |
 | Import and generate | `factory/sources/*.py` | Each source parses its own file format and fills curated question templates. |
-| Answers | `core.build_answers` | Merges duplicates (same normalised name). Drops aliases that two answers both claim, or that are another answer's name. Keeps at most 1,500 answers and 4 aliases per answer. |
+| Answers | `core.build_answers` | Merges duplicates (same normalised name). Drops aliases that two answers both claim, or that are another answer's name. Keeps at most 6,000 answers and 1 alias per answer, to save storage. |
 | Rarity | each source | A real prominence signal, log-compressed into `seed_weight`. The weight's first role is to rank answers; real play data replaces it over time (smoothing prior). |
 | Validate | `factory/validate.py`, `tools/factory_validate.mjs` | Runs the checks below. The exclusive-minimum and band checks use **the game's own JS engine**. |
-| Select | `validate.select` | Takes the best questions round-robin by category. At most 10 per question structure ("family") and at most 30% from any one source. |
+| Select | `validate.select` | Takes the biggest questions first, round-robin by category: about 200 by default. At most 6 per question structure ("family") and at most 30% from any one source. Stops when the 350 MB storage budget is reached. |
 | Load | `factory/emit.py` → `load.sql` | Runs in one transaction with a storage guard. New questions are `pending` and inactive. Alias keys are computed by `rw_normalise()` on the server. |
 | Publish | `supabase/factory.sql` | A question is played only if it is **approved** *and* its source has `commercial_ok`, `licence_verified` and `status = 'active'` (`rw_question_publishable`). |
 
@@ -49,7 +49,7 @@ Licence notes:
 | Check | Rule |
 |---|---|
 | licence | Source is commercial-use and active. Licence verification is enforced again at publish time. |
-| answers | At least 25 answers for accessible and moderate questions; at least 15 for difficult and 12 for exceptional. |
+| answers | At least 300 answers (`--min-answers`). |
 | not_repetitive | No "beginning with the letter …" or single-year variants. |
 | popularity_spread | Coefficient of variation ≥ 0.30, so rarity means something. |
 | content | No answer or alias on `factory/blocklist.txt`. |
@@ -66,7 +66,7 @@ Difficulty is estimated from the shape of the answer list (`validate.grade`) unt
 **GitHub Actions** (recommended; the dumps total several GB):
 1. Add the repository secret **SUPABASE_DB_URL**. In Supabase, go to Connect → Connection string → Session pooler, and fill in your database password.
 2. Go to Actions → **Question Factory** → Run workflow, tick **setup_database**, and run it once. This creates the tables and loads the built-in bank.
-3. Run it again with **load** ticked. Each source runs as its own job, then one job validates and selects 500. The report appears on the run's summary page and is also attached as `factory-output`.
+3. Run it again with **load** ticked. Each source runs as its own job, then one job validates and selects about 200. The report appears on the run's summary page and is also attached as `factory-output`.
 4. Review the questions in Supabase's SQL editor:
    ```sql
    select * from factory_review_queue;                    -- pending questions with their most popular and rarest answers
@@ -95,7 +95,7 @@ cd build/factory/out/load && psql "<connection string>" -f load.sql
 
 - **Guard:** `load.sql` estimates its own size (about 260 bytes per answer and 200 per alias) and refuses to load if the database would pass 80%.
 - **Report:** `select rw_storage_report();` shows usage by table, and the load and setup jobs print it.
-- **Estimate:** 500 questions at about 400 answers each, with aliases, comes to roughly 150 MB.
+- **Estimate:** each answer with its alias takes about 0.7 KB, so 200 questions at 2,500 answers each comes to roughly 350 MB. That is why the default target is 200; the selection stops early if the budget runs out. More questions need Supabase Pro (8 GB).
 
 ## Tested here, and what wasn't
 

@@ -61,10 +61,10 @@ def geonames(c):
         cc = 'GB' if i % 2 else 'FR'
         rows.append([str(5000 + i), nm, nm, f'{nm}ville,{nm}-sur-Mer', '0', '0', 'P', 'PPL', cc, '', '', '', '', '', str(60000 + i * i * 900), '', '', 'Europe/London', '2026-01-01'])
     buf = io.StringIO(); csv.writer(buf, delimiter='\t').writerows(rows)
-    with zipfile.ZipFile(c / 'cities15000.zip', 'w') as z:
-        z.writestr('cities15000.txt', buf.getvalue())
+    with zipfile.ZipFile(c / 'cities5000.zip', 'w') as z:
+        z.writestr('cities5000.txt', buf.getvalue())
     (c / 'countryInfo.txt').write_text('# comment\nGB\tGBR\t826\tUK\tUnited Kingdom\tLondon\t1\t1\tEU\n' + 'FR\tFRA\t250\tFR\tFrance\tParis\t1\t1\tEU\n')
-    meta(c / 'cities15000.zip', 'gn'); meta(c / 'countryInfo.txt', 'gn')
+    meta(c / 'cities5000.zip', 'gn'); meta(c / 'countryInfo.txt', 'gn')
 
 
 def naturalearth(c):

@@ -61,6 +61,12 @@ def run():
         out.append(Question(id=f'mb-solo-{cc.lower()}', text=f'Name a solo singer or musician from {name}', category='Music',
                             source_id=SID, generator='musicbrainz.solo-by-country', family='musicbrainz.solo-by-country',
                             answers=build_answers(solo.get(cc, []))))
+    everyone_groups = [r for rows in groups.values() for r in rows]
+    everyone_solo = [r for rows in solo.values() for r in rows]
+    out.append(Question(id='mb-bands-any', text='Name a band or musical group (any country, any era)', category='Music', source_id=SID,
+                        generator='musicbrainz.groups', family='musicbrainz.groups', answers=build_answers(everyone_groups)))
+    out.append(Question(id='mb-solo-any', text='Name a solo singer or solo musician (any country, any era)', category='Music', source_id=SID,
+                        generator='musicbrainz.solo', family='musicbrainz.solo', answers=build_answers(everyone_solo)))
     for dec in (1960, 1970, 1980, 1990, 2000):
         out.append(Question(id=f'mb-bands-formed-{dec}s', text=f'Name a band or musical group formed in the {dec}s', category='Music',
                             source_id=SID, generator='musicbrainz.groups-by-decade', family='musicbrainz.groups-by-decade',

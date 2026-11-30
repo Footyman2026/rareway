@@ -184,8 +184,8 @@ def popularity_weight(signal: float, floor: float = 0.05) -> float:
     return round(max(floor, math.log10(1 + max(0.0, signal))) ** 2 + floor, 4)
 
 
-def build_answers(rows: Iterable[tuple[str, float, Iterable[str], str | None]], max_answers: int = 1500,
-                  max_aliases: int = 4) -> list[Answer]:
+def build_answers(rows: Iterable[tuple[str, float, Iterable[str], str | None]], max_answers: int = 6000,
+                  max_aliases: int = 1) -> list[Answer]:
     """De-duplicate answers and aliases. rows: (canonical, weight, aliases, ref).
     - Same normalised canonical → merged (weights summed, aliases united).
     - An alias that is some other answer's canonical is dropped.

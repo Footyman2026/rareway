@@ -18,6 +18,15 @@ URL = 'https://wordnetcode.princeton.edu/wn3.1.dict.tar.gz'
 # (lemma, sense, gloss must contain, relation, question text, category)
 #   relation: 'hypo' = kinds of X (transitive), 'inst' = named instances of X (and of its kinds)
 ROOTS = [
+    ('animal', 1, 'organism', 'hypo', 'Name a kind of animal (any level: “mammal”, “beagle”, “barn owl” all count)', 'Nature'),
+    ('plant', 2, 'organism', 'hypo', 'Name a kind of plant', 'Nature'),
+    ('dish', 2, 'food', 'hypo', 'Name a dish or prepared food', 'Food & Drink'),
+    ('food', 2, 'solid', 'hypo', 'Name a food (any kind)', 'Food & Drink'),
+    ('device', 1, 'instrumentality', 'hypo', 'Name a device, machine or gadget', 'Technology'),
+    ('container', 1, 'contain', 'hypo', 'Name a kind of container', 'General Culture'),
+    ('worker', 1, 'person', 'hypo', 'Name a job, trade or occupation', 'General Culture'),
+    ('writer', 1, 'writ', 'inst', 'Name a famous writer', 'Literature'),
+    ('city', 1, 'urban', 'inst', 'Name a city (named in WordNet)', 'Geography'),
     ('cheese', 1, 'milk', 'hypo', 'Name a type of cheese', 'Food & Drink'),
     ('bread', 1, 'flour', 'hypo', 'Name a type of bread', 'Food & Drink'),
     ('sauce', 1, 'liquid', 'hypo', 'Name a sauce', 'Food & Drink'),

@@ -19,7 +19,7 @@ from pathlib import Path
 from .core import Question, answer_key, load_registry
 
 BYTES_PER_ANSWER = 260          # row + primary key + indexes, measured roughly on Postgres 16
-BYTES_PER_ALIAS = 200
+BYTES_PER_ALIAS = 220
 STORAGE_LIMIT_MB = 500          # Supabase free plan
 STORAGE_MAX_PCT = 80
 

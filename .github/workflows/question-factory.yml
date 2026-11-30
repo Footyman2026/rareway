@@ -16,8 +16,8 @@ on:
         description: 'Sources (comma-separated ids, or "all")'
         default: all
       target:
-        description: 'Questions to select'
-        default: '500'
+        description: 'Questions to select (stops earlier if the 350 MB storage budget is reached)'
+        default: '200'
       load:
         description: 'Load the selected questions into Supabase'
         type: boolean
@@ -112,7 +112,7 @@ jobs:
       - name: Validate, select and write load files
         env: { RAREWAY_WORK: '${{ runner.temp }}/factory' }
         run: |
-          python -m factory build --target ${{ inputs.target || '500' }}
+          python -m factory build --target ${{ inputs.target || '200' }}
           cat "$RAREWAY_WORK/out/report.md" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:

@@ -306,7 +306,7 @@ def main():
     work = Path(tempfile.mkdtemp())
     subprocess.run([sys.executable, 'tests/factory_fixtures.py', str(work / 'cache')], check=True, cwd=ROOT, capture_output=True)
     env = {**os.environ, 'RAREWAY_WORK': str(work), 'RAREWAY_OFFLINE': '1'}
-    r = subprocess.run([sys.executable, '-m', 'factory', 'run', '--target', '15'], capture_output=True, text=True, cwd=ROOT, env=env)
+    r = subprocess.run([sys.executable, '-m', 'factory', 'run', '--target', '15', '--min-answers', '20'], capture_output=True, text=True, cwd=ROOT, env=env)
     check('factory run succeeds on fixtures', r.returncode == 0, r.stderr[-500:])
     load = work / 'out' / 'load'
     os.chmod(work, 0o755); [os.chmod(p, 0o755 if p.is_dir() else 0o644) for p in work.rglob('*')]

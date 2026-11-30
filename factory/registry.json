@@ -23,7 +23,7 @@
       "name": "GeoNames",
       "homepage": "https://www.geonames.org/",
       "download_urls": [
-        "https://download.geonames.org/export/dump/cities15000.zip",
+        "https://download.geonames.org/export/dump/cities5000.zip",
         "https://download.geonames.org/export/dump/countryInfo.txt"
       ],
       "licence": "CC-BY-4.0",

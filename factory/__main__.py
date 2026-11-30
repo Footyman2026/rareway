@@ -1,7 +1,7 @@
 """Rareway Question Factory command line.
 
   python -m factory sources                      list sources, licences and status
-  python -m factory run [--sources a,b] [--target 500] [--out DIR]
+  python -m factory run [--sources a,b] [--target 200] [--min-answers 300] [--budget-mb 350] [--out DIR]
                                                  download → import → generate → validate → select → load files
   python -m factory import --sources a,b [--out DIR]
                                                  download, import and generate only: OUT/candidates/<source>.jsonl
@@ -74,13 +74,21 @@ def cmd_build(a):
     out = Path(a.out or WORK / 'out')
     cands = [Question.from_json(d) for f in sorted((out / 'candidates').glob('*.jsonl')) for d in read_jsonl(f)]
     log = [json.loads(f.read_text()) for f in sorted((out / 'candidates' / 'import_log').glob('*.json'))]
-    return finish(cands, log, out, a.target)
+    apply_limits(a)
+    return finish(cands, log, out, a.target, a.budget_mb)
 
 
 def cmd_run(a):
     out = Path(a.out or WORK / 'out')
+    apply_limits(a)
     cands, log = import_sources(a)
-    return finish(cands, log, out, a.target)
+    return finish(cands, log, out, a.target, a.budget_mb)
+
+
+def apply_limits(a):
+    from . import validate
+    if getattr(a, 'min_answers', None):
+        validate.MIN_ANSWERS = a.min_answers
 
 
 def import_sources(a):
@@ -107,11 +115,12 @@ def import_sources(a):
     return candidates, log
 
 
-def finish(candidates, log, out, target):
+def finish(candidates, log, out, target, a_budget_mb=None):
     if not candidates:
         print('No candidates.'); return 1
     validate_all(candidates)
-    chosen = select(candidates, target)
+    budget = int(a_budget_mb * 1048576) if a_budget_mb else None
+    chosen = select(candidates, target, budget, emit.estimate_bytes)
     out.mkdir(parents=True, exist_ok=True)
     write_jsonl(out / 'candidates.jsonl', (q.to_json() for q in candidates))
     stats = emit.write(chosen, out / 'load', run_note=f'factory run {time.strftime("%Y-%m-%d")}', log=log,
@@ -127,7 +136,8 @@ def render_report(cands: list[Question], chosen: list[Question], log, stats, tar
     fails = Counter(k for q in cands for k, c in q.checks.items() if not c['ok'])
     lines = [f'# Question Factory run — {time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime())}', '',
              f'Candidates: **{len(cands)}** · passed every check: **{sum(passes(q) for q in cands)}** · selected: **{len(chosen)}** of {target}',
-             f'Answers: {stats["answers"]:,} · aliases: {stats["aliases"]:,} · estimated storage {stats["estimated_bytes"] / 1048576:.1f} MB', '',
+             f'Answers: {stats["answers"]:,} · aliases: {stats["aliases"]:,} · estimated storage {stats["estimated_bytes"] / 1048576:.1f} MB',
+             f'Average answers per selected question: **{(sum(len(q.answers) for q in chosen) / max(1, len(chosen))):,.0f}** (target 2,500)', '',
              '## Sources', '| Source | Result | Questions | Files |', '|---|---|---|---|']
     for l in log:
         lines.append(f'| {l["source"]} | {"ok" if l["ok"] else "FAILED: " + l["error"][:80]} | {l.get("questions", "")} | '
@@ -145,12 +155,14 @@ def main(argv=None):
     sub = p.add_subparsers(dest='cmd', required=True)
     sub.add_parser('sources').set_defaults(fn=cmd_sources)
     r = sub.add_parser('run'); r.set_defaults(fn=cmd_run)
-    r.add_argument('--sources'); r.add_argument('--target', type=int, default=500); r.add_argument('--out')
+    r.add_argument('--sources'); r.add_argument('--target', type=int, default=200); r.add_argument('--out')
+    r.add_argument('--min-answers', type=int); r.add_argument('--budget-mb', type=float, default=350)
     r.add_argument('--include-blocked', action='store_true')
     i = sub.add_parser('import'); i.set_defaults(fn=cmd_import)
     i.add_argument('--sources'); i.add_argument('--out'); i.add_argument('--include-blocked', action='store_true')
     b = sub.add_parser('build'); b.set_defaults(fn=cmd_build)
-    b.add_argument('--target', type=int, default=500); b.add_argument('--out')
+    b.add_argument('--target', type=int, default=200); b.add_argument('--out')
+    b.add_argument('--min-answers', type=int); b.add_argument('--budget-mb', type=float, default=350)
     v = sub.add_parser('verify-licence'); v.set_defaults(fn=cmd_verify)
     v.add_argument('id'); v.add_argument('--by', required=True); v.add_argument('--notes')
     a = p.parse_args(argv)

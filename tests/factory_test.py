@@ -26,7 +26,7 @@ class Core(unittest.TestCase):
 
     def test_dedupe_merges_and_drops_shared_aliases(self):
         a = build_answers([('Paris', 5, ['Paree', 'Lutetia'], None), ('paris', 2, ['City of Light'], None),
-                           ('Rome', 4, ['Roma', 'Paree'], None), ('The Rome', 1, [], None), ('Milan', 1, ['Rome'], None)])
+                           ('Rome', 4, ['Roma', 'Paree'], None), ('The Rome', 1, [], None), ('Milan', 1, ['Rome'], None)], max_aliases=4)
         names = [x.canonical for x in a]
         self.assertEqual(names, ['Paris', 'Rome', 'Milan'])           # "paris" and "The Rome" merged
         paris = a[0]
@@ -51,10 +51,10 @@ class Core(unittest.TestCase):
         self.assertFalse(REPETITIVE.search('Name a club that has played in La Liga at any time from 2010–11 to 2024–25'))
 
     def test_grade(self):
-        q = Question('x', 'q', 'c', 'wordnet', 'g', [Answer(f'a{i}', 100 if i < 5 else 1) for i in range(80)])
-        self.assertEqual(grade(q), 1)
-        q = Question('x', 'q', 'c', 'wordnet', 'g', [Answer(f'a{i}', 1) for i in range(13)])
-        self.assertEqual(grade(q), 4)
+        q = Question('x', 'q', 'c', 'wordnet', 'g', [Answer(f'a{i}', 100 if i < 10 else 1) for i in range(2000)])
+        self.assertEqual(grade(q), 1)                                    # a few very obvious answers
+        q = Question('x', 'q', 'c', 'wordnet', 'g', [Answer(f'a{i}', 1) for i in range(2000)])
+        self.assertEqual(grade(q), 4)                                    # no obvious answers at all
 
 
 if __name__ == '__main__':

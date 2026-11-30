@@ -23,6 +23,12 @@ csv.field_size_limit(sys.maxsize)
 
 # (scientific group name, rank, question text, category)
 GBIF_GROUPS = [
+    ('Aves', 'class', 'Name a species of bird (common name)', 'Nature'),
+    ('Mammalia', 'class', 'Name a species of mammal (common name)', 'Nature'),
+    ('Actinopterygii', 'class', 'Name a species of fish (common name)', 'Nature'),
+    ('Insecta', 'class', 'Name a species of insect (common name)', 'Nature'),
+    ('Reptilia|Squamata|Testudines|Crocodylia', 'class', 'Name a species of reptile (common name)', 'Nature'),
+    ('Amphibia', 'class', 'Name a species of amphibian (common name)', 'Nature'),
     ('Carcharhiniformes|Lamniformes|Orectolobiformes|Squaliformes|Hexanchiformes|Heterodontiformes|Squatiniformes|Pristiophoriformes',
      'order', 'Name a species of shark (common name)', 'Nature'),
     ('Strigiformes', 'order', 'Name a species of owl (common name)', 'Nature'),
@@ -40,6 +46,10 @@ GBIF_GROUPS = [
     ('Anatidae', 'family', 'Name a species of duck, goose or swan (common name)', 'Nature'),
 ]
 COL_GROUPS = [
+    ('Magnoliopsida|Liliopsida', 'class', 'Name a flowering plant (common name)', 'Nature'),
+    ('Asteraceae', 'family', 'Name a plant in the daisy family (common name)', 'Nature'),
+    ('Fabaceae', 'family', 'Name a plant in the pea or bean family (common name)', 'Nature'),
+    ('Agaricomycetes', 'class', 'Name a mushroom, toadstool or bracket fungus (common name)', 'Nature'),
     ('Orchidaceae', 'family', 'Name a species of orchid (common name)', 'Nature'),
     ('Cactaceae', 'family', 'Name a species of cactus (common name)', 'Nature'),
     ('Rosaceae', 'family', 'Name a plant in the rose family (common name)', 'Nature'),
