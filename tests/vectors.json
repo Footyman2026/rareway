@@ -1,0 +1,301 @@
+{
+ "_comment": "Shared test vectors run against the JS engine (tests/*.test.mjs) and the SQL functions (tests/sql_test.py).",
+ "question": {
+  "id": "test-q",
+  "answers": [
+   {
+    "c": "Australia",
+    "w": 50
+   },
+   {
+    "c": "Austria",
+    "w": 20
+   },
+   {
+    "c": "Bosnia and Herzegovina",
+    "w": 2,
+    "al": [
+     "Bosnia"
+    ]
+   },
+   {
+    "c": "São Tomé and Príncipe",
+    "w": 1
+   },
+   {
+    "c": "Henry VI Part 1",
+    "w": 1,
+    "al": [
+     "Henry VI"
+    ]
+   },
+   {
+    "c": "Henry VIII",
+    "w": 1
+   },
+   {
+    "c": "St Louis",
+    "w": 1,
+    "al": [
+     "Saint Louis"
+    ]
+   },
+   {
+    "c": "Hammersmith & City",
+    "w": 1
+   },
+   {
+    "c": "Leo",
+    "w": 5
+   },
+   {
+    "c": "Leon",
+    "w": 5
+   },
+   {
+    "c": "Windows 3.1",
+    "w": 1
+   },
+   {
+    "c": "Windows 31",
+    "w": 1
+   }
+  ],
+  "reject": [
+   "Austrailia"
+  ]
+ },
+ "match": [
+  [
+   "australia",
+   "correct",
+   "australia"
+  ],
+  [
+   "  AUSTRALIA!! ",
+   "correct",
+   "australia"
+  ],
+  [
+   "Australi",
+   "correct",
+   "australia"
+  ],
+  [
+   "Austria",
+   "correct",
+   "austria"
+  ],
+  [
+   "Austraia",
+   "ambiguous",
+   null
+  ],
+  [
+   "Austia",
+   "correct",
+   "austria"
+  ],
+  [
+   "Austira",
+   "suggest",
+   null
+  ],
+  [
+   "Austrailia",
+   "incorrect",
+   null
+  ],
+  [
+   "Bosnia & Herzegovina",
+   "correct",
+   "bosnia-and-herzegovina"
+  ],
+  [
+   "bosnia",
+   "correct",
+   "bosnia-and-herzegovina"
+  ],
+  [
+   "Sao Tome and Principe",
+   "correct",
+   "sao-tome-and-principe"
+  ],
+  [
+   "the sao tome & principe",
+   "correct",
+   "sao-tome-and-principe"
+  ],
+  [
+   "henry vi",
+   "correct",
+   "henry-vi-part-1"
+  ],
+  [
+   "henry vii",
+   "ambiguous",
+   null
+  ],
+  [
+   "saint louis",
+   "correct",
+   "st-louis"
+  ],
+  [
+   "St. Louis",
+   "correct",
+   "st-louis"
+  ],
+  [
+   "hammersmith and city",
+   "correct",
+   "hammersmith-city"
+  ],
+  [
+   "Leo",
+   "correct",
+   "leo"
+  ],
+  [
+   "Lea",
+   "incorrect",
+   null
+  ],
+  [
+   "Germany",
+   "incorrect",
+   null
+  ],
+  [
+   "",
+   "empty",
+   null
+  ],
+  [
+   "   ",
+   "empty",
+   null
+  ],
+  [
+   "Mustralia",
+   "incorrect",
+   null
+  ],
+  [
+   "windows 3.1",
+   "correct",
+   "windows-3-1"
+  ],
+  [
+   "Windows 31",
+   "correct",
+   "windows-31"
+  ],
+  [
+   "Hammersmith",
+   "suggest",
+   null
+  ],
+  [
+   "Austr",
+   "suggest",
+   null
+  ],
+  [
+   "Bosnias",
+   "correct",
+   "bosnia-and-herzegovina"
+  ],
+  [
+   "Leons",
+   "correct",
+   "leon"
+  ]
+ ],
+ "tiers": [
+  [
+   0.0,
+   true,
+   3,
+   1
+  ],
+  [
+   0.0,
+   true,
+   4,
+   1
+  ],
+  [
+   0.0,
+   true,
+   5,
+   2
+  ],
+  [
+   0.0,
+   false,
+   3,
+   2
+  ],
+  [
+   0.0,
+   false,
+   4,
+   2
+  ],
+  [
+   0.0,
+   false,
+   5,
+   3
+  ],
+  [
+   0.0099,
+   false,
+   4,
+   2
+  ],
+  [
+   0.01,
+   false,
+   4,
+   3
+  ],
+  [
+   0.0499,
+   false,
+   5,
+   4
+  ],
+  [
+   0.05,
+   false,
+   3,
+   3
+  ],
+  [
+   0.15,
+   false,
+   4,
+   4
+  ],
+  [
+   0.1501,
+   false,
+   4,
+   5
+  ],
+  [
+   0.9,
+   false,
+   5,
+   6
+  ],
+  [
+   0.9,
+   true,
+   5,
+   2
+  ]
+ ]
+}

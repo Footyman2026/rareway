@@ -1,0 +1,14 @@
+{
+  "name": "rareway",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Rareway — the rarest answers go the furthest. Daily general-knowledge golf game.",
+  "scripts": {
+    "start": "npx --yes serve -l 5173 .",
+    "test": "node --test tests/*.test.mjs",
+    "test:sql": "python3 tests/sql_test.py",
+    "seed": "node tools/make_seed_sql.mjs > supabase/seed.sql",
+    "audit": "node tools/audit_questions.mjs"
+  }
+}
