@@ -1,0 +1,49 @@
+# Chainoodle — switch the online game on / refresh its question bank.
+#
+# Actions → "Chainoodle database" → Run workflow → type APPLY.
+# Applies, in order: supabase/chain.sql (game tables and functions, re-runnable),
+# supabase/chainoodle_bank_*.sql (the accessible question bank) and supabase/chainoodle_audit.sql
+# (which existing questions Chainoodle may use). Rareway's tables and questions are untouched.
+# Needs the repository secret SUPABASE_DB_URL.
+
+name: Chainoodle database
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type APPLY to update the live database'
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply game, question bank and audit
+        env: { SUPABASE_DB_URL: '${{ secrets.SUPABASE_DB_URL }}' }
+        run: |
+          test "${{ inputs.confirm }}" = "APPLY" || { echo "::error::Type APPLY to confirm"; exit 1; }
+          test -n "$SUPABASE_DB_URL" || { echo "::error::Add the SUPABASE_DB_URL repository secret first"; exit 1; }
+          for f in supabase/chain.sql $(ls supabase/chainoodle_bank_*.sql | sort) supabase/chainoodle_audit.sql; do
+            echo "→ $f"; psql "$SUPABASE_DB_URL" -X -q -v ON_ERROR_STOP=1 -f "$f"
+          done
+      - name: Verify
+        env: { SUPABASE_DB_URL: '${{ secrets.SUPABASE_DB_URL }}' }
+        run: |
+          psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 <<'SQL' | tee -a "$GITHUB_STEP_SUMMARY"
+          select count(*) filter (where cr_status = 'approved') as approved,
+                 count(*) filter (where cr_status = 'superseded') as superseded,
+                 count(*) filter (where cr_status = 'quarantined') as quarantined,
+                 count(*) filter (where id like 'cn-%' and active) as new_questions_active_in_rareway
+            from questions;
+          select cr_open_challenge(rw_today()) as todays_challenge;
+          select x.position, q.id, coalesce(q.cr_text, q.text) as question, q.cr_difficulty as difficulty,
+                 (select count(*) from cr_snapshots s where s.challenge_id = x.challenge_id and s.question_id = x.question_id and s.tier = 'mythical') as mythicals,
+                 x.max_score
+            from cr_challenge_questions x join questions q on q.id = x.question_id
+           where x.challenge_id = (select id from cr_challenges where play_date = rw_today()) order by x.position;
+          SQL
