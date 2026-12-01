@@ -3,42 +3,101 @@ import { esc, fmt } from './game.js';
 import { TIER_LABEL, TIER_ICON } from './chain-view.js';
 import { store } from './services.js';
 import { sfx } from './audio.js';
+import { BRAND } from './brand.js';
 
-const LINK = '⛓️';
-export function shareText(r, url) {
-  const lines = r.rounds.map(x => `${LINK} ${x.answers}/${r.config.maxAnswers} — ${fmt(x.score + x.bonus)}`);
-  return [`CHAIN REACTION #${String(r.number).padStart(3, '0')}`, '', ...lines, '',
-    `Total: ${fmt(r.total)} points`, `Answers: ${r.answersAccepted}/${r.answersMax}`, `Chains completed: ${r.chainsCompleted}/${r.rounds.length}`,
-    `Mythical answers: ${r.mythicals}`, '', 'Think you can beat me?', url].filter(x => x !== undefined).join('\n');
+const EMOJI = { mythical: '🌟', legendary: '🟠', epic: '🟣', rare: '🔵', uncommon: '🟢', common: '⚪' };
+const EMPTY = '⚫';
+const pad3 = (n) => String(n).padStart(3, '0');
+
+/** Spoiler-free result: each round as a row of coloured links (rarity only, never answers). */
+export function shareText(r, url, { hashtag = false } = {}) {
+  const max = r.config.maxAnswers;
+  const lines = r.rounds.map(x => `${Array.from({ length: max }, (_, i) => (x.links[i] ? EMOJI[x.links[i].tier] : EMPTY)).join('')}  ${fmt(x.score + x.bonus)}`);
+  return [`${BRAND.name} #${pad3(r.number)} ⛓️ ${fmt(r.total)} points`, '', ...lines, '',
+    `${r.answersAccepted}/${r.answersMax} answers · ${r.chainsCompleted}/${r.rounds.length} perfect chains · ${r.mythicals} mythical`,
+    `Think you can beat me?${hashtag ? ` ${BRAND.hashtag}` : ''}`, url].join('\n');
 }
 
 export function challengeUrl(code) { return `${location.origin}${location.pathname}#/c/${code}`; }
 
-/** 1080×1350 result card — recognisable, no answers. */
-export function drawCard(r) {
+// ── downloadable scorecard ───────────────────────────────────────────────────
+const TIER_DARK = { common: '#8a7fb3', uncommon: '#16a873', rare: '#1d7fc4', epic: '#8a4fd6', legendary: '#c9640f', mythical: '#c99a00' };
+
+function stadium(g, x0, y0, x1, y1) {
+  const r = (y1 - y0) / 2;
+  g.beginPath(); g.moveTo(x0 + r, y0); g.lineTo(x1 - r, y0); g.arc(x1 - r, y0 + r, r, -Math.PI / 2, Math.PI / 2);
+  g.lineTo(x0 + r, y1); g.arc(x0 + r, y0 + r, r, Math.PI / 2, Math.PI * 1.5); g.closePath();
+}
+
+/** Five interlocking links, same geometry and over/under rule as the logo and the game. */
+export function drawChain(g, x, cy, h, tiers, bg = BRAND.colours.night) {
+  const S = h * 0.24, RC = (h - S) / 2, OV = RC + S, W = h * 1.69, P = W - OV, gap = S * 0.28;
+  const box = (i) => [x + i * P + S / 2, cy - h / 2 + S / 2, x + i * P + W - S / 2, cy + h / 2 - S / 2];
+  const line = (i, style, width, dy = 0) => { const b = box(i); stadium(g, b[0], b[1] + dy, b[2], b[3] + dy); g.lineWidth = width; g.strokeStyle = style; g.stroke(); };
+  const colourOf = (i) => {
+    if (tiers[i] !== 'mythical') return BRAND.tiers[tiers[i]];
+    const b = box(i), gr = g.createLinearGradient(b[0], b[1], b[2], b[3]);
+    [[0, 'lemon'], [0.35, 'bubblegum'], [0.7, 'sky'], [1, 'mint']].forEach(([o, c]) => gr.addColorStop(o, BRAND.colours[c]));
+    return gr;
+  };
+  const paint = (i) => { line(i, TIER_DARK[tiers[i]], S, h * 0.07); line(i, colourOf(i), S); };
+  // clip to one half of the overlap between links i-1 and i, so fixing one crossing never disturbs another
+  const half = (i, upper) => { const x0 = Math.floor(box(i)[0] - S), x1 = Math.ceil(box(i - 1)[2] + S), y = Math.round(cy); g.beginPath(); g.rect(x0, upper ? y - h : y, x1 - x0, h); g.clip(); };   // pixel-aligned: no seams
+  g.save(); g.setLineDash([S * 0.12, S * 0.55]); g.lineCap = 'round';
+  tiers.forEach((t, i) => { if (!t) line(i, BRAND.colours.line, S * 0.42); });
+  g.restore();
+  tiers.forEach((t, i) => {
+    if (!t) return;
+    if (i > 0 && tiers[i - 1]) { g.save(); half(i, true); line(i, bg, S + 2 * gap); g.restore(); }   // this link over the last one at the top
+    paint(i);
+    if (i > 0 && tiers[i - 1]) { g.save(); half(i, false); line(i - 1, bg, S + 2 * gap); paint(i - 1); g.restore(); }   // and under it at the bottom
+  });
+  return W + (tiers.length - 1) * P;
+}
+
+function loadImage(src) {
+  return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = src; });
+}
+
+/** 1080×1350 scorecard: recognisable at thumbnail size, never shows answers. */
+export async function drawCard(r) {
+  const C = BRAND.colours;
+  await Promise.all(['700 200px Fredoka', '600 48px Fredoka', '800 36px Nunito', '900 60px Nunito'].map(f => document.fonts.load(f).catch(() => null)));
+  const logo = await loadImage(`brand/wordmark.svg?v=${BRAND.version}`).catch(() => null);
   const c = document.createElement('canvas'); c.width = 1080; c.height = 1350;
   const g = c.getContext('2d');
-  g.fillStyle = '#0b0d12'; g.fillRect(0, 0, 1080, 1350);
-  for (let y = -1080; y < 1350; y += 22) { g.strokeStyle = 'rgba(255,255,255,0.025)'; g.lineWidth = 6; g.beginPath(); g.moveTo(0, y); g.lineTo(1080, y + 1080); g.stroke(); }
-  g.textAlign = 'center'; g.fillStyle = '#49e6ff'; g.font = '700 64px "Chakra Petch", sans-serif';
-  g.fillText('CHAIN REACTION', 540, 140);
-  g.fillStyle = '#8b95a7'; g.font = '600 34px Inter, sans-serif'; g.fillText(`#${String(r.number).padStart(3, '0')} · ${r.date}`, 540, 196);
-  g.fillStyle = '#ffffff'; g.font = '800 170px "Chakra Petch", sans-serif'; g.fillText(fmt(r.total), 540, 400);
-  g.fillStyle = '#8b95a7'; g.font = '600 36px Inter, sans-serif'; g.fillText('POINTS', 540, 452);
-  const col = { full: '#ffd23f', part: '#5d6878' };
-  r.rounds.forEach((x, i) => {
-    const y = 560 + i * 120;
-    for (let k = 0; k < 5; k++) {
-      const on = k < x.answers, cx = 250 + k * 92;
-      g.lineWidth = k % 2 ? 12 : 14; g.strokeStyle = on ? (x.answers === 5 ? col.full : '#c9d1dd') : '#262d3a';
-      g.beginPath(); if (g.roundRect) g.roundRect(cx - 44, y - (k % 2 ? 11 : 32), 88, k % 2 ? 22 : 64, k % 2 ? 11 : 32); else g.rect(cx - 44, y - 32, 88, 64); g.stroke();
-    }
-    g.textAlign = 'right'; g.fillStyle = '#ffffff'; g.font = '700 54px "Chakra Petch", sans-serif'; g.fillText(fmt(x.score + x.bonus), 930, y + 18);
-    g.textAlign = 'center';
+  // setting g.font resets fontStretch, so always set the stretch afterwards
+  const font = (spec, stretch = 'normal') => { g.font = spec; if ('fontStretch' in g) g.fontStretch = stretch; };
+  g.fillStyle = C.night; g.fillRect(0, 0, 1080, 1350);
+  const glow = g.createRadialGradient(540, -80, 40, 540, -80, 900); glow.addColorStop(0, '#34197a'); glow.addColorStop(1, 'rgba(26,15,60,0)');
+  g.fillStyle = glow; g.fillRect(0, 0, 1080, 700);
+  if (logo) { const w = 640, h = w / BRAND.wordmarkRatio; g.drawImage(logo, 540 - w / 2, 92, w, h); }
+  g.textAlign = 'center';
+  g.fillStyle = C.muted; font('800 34px Nunito, sans-serif');
+  g.fillText(`Challenge #${pad3(r.number)} · ${new Date(`${r.date}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}`, 540, 232);
+  font('700 184px Fredoka, sans-serif', 'expanded');
+  g.fillStyle = C.bubblegum; g.fillText(fmt(r.total), 548, 438);
+  g.fillStyle = C.lemon; g.fillText(fmt(r.total), 540, 430);
+  g.fillStyle = C.muted; font('800 34px Nunito, sans-serif'); g.fillText('points', 540, 488);
+  r.rounds.forEach((x, k) => {
+    const cy = 600 + k * 112;
+    g.fillStyle = C.panel; g.beginPath(); if (g.roundRect) g.roundRect(90, cy - 50, 900, 100, 24); else g.rect(90, cy - 50, 900, 100); g.fill();
+    g.textAlign = 'left'; g.fillStyle = C.muted; font('900 36px Nunito, sans-serif'); g.fillText(String(x.position), 126, cy + 13);
+    drawChain(g, 184, cy, 70, Array.from({ length: r.config.maxAnswers }, (_, i) => x.links[i]?.tier || null), C.panel);
+    const perfect = x.answers === r.config.maxAnswers;
+    g.textAlign = 'right'; g.fillStyle = perfect ? C.lemon : C.cream; font('700 54px Fredoka, sans-serif', 'expanded');
+    g.fillText(fmt(x.score + x.bonus), 950, cy + 19);
   });
-  g.fillStyle = '#e9edf5'; g.font = '600 38px Inter, sans-serif';
-  g.fillText(`${r.answersAccepted}/${r.answersMax} answers · ${r.chainsCompleted}/${r.rounds.length} chains · ${r.mythicals} mythical`, 540, 1200);
-  g.fillStyle = '#49e6ff'; g.font = '700 40px "Chakra Petch", sans-serif'; g.fillText('Think you can beat me?', 540, 1280);
+  g.textAlign = 'center'; g.fillStyle = C.cream; font('800 36px Nunito, sans-serif');
+  g.fillText(`${r.answersAccepted}/${r.answersMax} answers · ${r.chainsCompleted} perfect chain${r.chainsCompleted === 1 ? '' : 's'} · ${r.mythicals} mythical`, 540, 1200);
+  // tagline with the logo's coloured full stops
+  font('600 46px Fredoka, sans-serif', 'semi-expanded');
+  const parts = BRAND.tagline.split(/(\.)/).filter(Boolean), dots = [C.bubblegum, C.lemon, C.mint];
+  const total = parts.reduce((w, p) => w + g.measureText(p).width, 0);
+  let cx = 540 - total / 2, d = 0; g.textAlign = 'left';
+  parts.forEach(p => { g.fillStyle = p === '.' ? dots[d++ % 3] : C.cream; g.fillText(p, cx, 1278); cx += g.measureText(p).width; });
+  g.textAlign = 'center'; g.fillStyle = C.muted; font('700 28px Nunito, sans-serif');
+  g.fillText(BRAND.siteUrl.replace(/^https?:\/\//, '').replace(/\/$/, ''), 540, 1322);
   return c;
 }
 
@@ -52,12 +111,12 @@ export async function renderResults(root, { service, sessionId, via = null }) {
   const rating = store.get(`chain:rating:${r.session}`);
   root.innerHTML = `
     <section class="results fade-in">
-      <div class="kicker">${practice ? 'Practice' : `Chain Reaction #${String(r.number).padStart(3, '0')}`}</div>
+      <div class="kicker">${practice ? 'Practice' : `${esc(BRAND.name)} #${pad3(r.number)}`}</div>
       <div class="big-total" id="bigTotal">${fmt(r.total)}</div>
       <div class="muted">points${r.maxTotal ? ` · best possible today ${fmt(r.maxTotal)}` : ''}</div>
       <div class="stat-row">
         <div><b>${r.answersAccepted}/${r.answersMax}</b><span>answers</span></div>
-        <div><b>${r.chainsCompleted}/${r.rounds.length}</b><span>chains</span></div>
+        <div><b>${r.chainsCompleted}/${r.rounds.length}</b><span>perfect chains</span></div>
         <div><b>${r.mythicals}</b><span>mythical</span></div>
         <div><b>${r.position ? `#${r.position}` : '—'}</b><span>${r.players ? `of ${fmt(r.players)} today` : online ? 'position' : 'online only'}</span></div>
       </div>
@@ -71,9 +130,9 @@ export async function renderResults(root, { service, sessionId, via = null }) {
       <details class="my-answers"><summary>Your answers</summary>
         ${r.rounds.map(x => `<h4>Round ${x.position}: ${esc(x.question || x.category)}</h4><ul class="mini-links">${x.links.map(l => `<li class="t-${l.tier}"><span>${esc(l.canonical)}</span><span>${TIER_ICON[l.tier]} ${TIER_LABEL[l.tier]}</span><span>+${l.points}</span></li>`).join('') || '<li class="muted">No links</li>'}</ul>`).join('')}
       </details>
-      ${practice ? `<div class="actions"><a class="btn primary big" href="#/practice">PRACTISE AGAIN</a><a class="btn ghost" href="#/">Home</a></div>` : `
+      ${practice ? `<div class="actions"><a class="btn primary big" href="#/practice">Practise again</a><a class="btn ghost" href="#/">Home</a></div>` : `
       <div class="share">
-        <button class="btn primary big" id="challengeBtn" ${online ? '' : 'disabled title="Online only"'}>CHALLENGE A FRIEND</button>
+        <button class="btn primary big" id="challengeBtn" ${online ? '' : 'disabled title="Online only"'}>Challenge a friend</button>
         <div class="share-row">
           <button class="btn ghost" id="copyBtn">Copy result</button>
           <a class="btn ghost" id="xBtn" target="_blank" rel="noopener">Share to X</a>
@@ -99,7 +158,7 @@ export async function renderResults(root, { service, sessionId, via = null }) {
   const url = () => (code ? challengeUrl(code) : `${location.origin}${location.pathname}`);
   const refreshLinks = () => {
     const text = shareText(r, url());
-    $('#xBtn').href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
+    $('#xBtn').href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText(r, url(), { hashtag: true }))}`;
     $('#waBtn').href = `https://wa.me/?text=${encodeURIComponent(text)}`;
   };
   if (online) { try { await getCode(); } catch { /* share without a challenge link */ } }
@@ -111,15 +170,18 @@ export async function renderResults(root, { service, sessionId, via = null }) {
   });
   $('#xBtn').addEventListener('click', () => service.logEvent('share_x', r.date));
   $('#waBtn').addEventListener('click', () => service.logEvent('share_whatsapp', r.date));
-  $('#imgBtn').addEventListener('click', () => {
-    const a = document.createElement('a'); a.download = `chain-reaction-${r.number}.png`; a.href = drawCard(r).toDataURL('image/png'); a.click();
-    service.logEvent('share_image', r.date); msg('Image saved.');
+  $('#imgBtn').addEventListener('click', async () => {
+    try {
+      const canvas = await drawCard(r);
+      const a = document.createElement('a'); a.download = `${BRAND.slug}-${pad3(r.number)}.png`; a.href = canvas.toDataURL('image/png'); a.click();
+      service.logEvent('share_image', r.date); msg('Image saved.');
+    } catch (e) { msg(`Couldn’t make the image: ${e.message}`); }
   });
   $('#challengeBtn').addEventListener('click', async () => {
     try {
       const c = await getCode(); refreshLinks();
-      const link = challengeUrl(c), text = `I scored ${fmt(r.total)} on Chain Reaction #${r.number}. Think you can beat me? ${link}`;
-      if (navigator.share) { await navigator.share({ title: 'Chain Reaction challenge', text, url: link }); service.logEvent('share_native', r.date); }
+      const link = challengeUrl(c), text = `I scored ${fmt(r.total)} on ${BRAND.name} #${pad3(r.number)}. Think you can beat me? ${link}`;
+      if (navigator.share) { await navigator.share({ title: `${BRAND.name} challenge`, text, url: link }); service.logEvent('share_native', r.date); }
       else { await navigator.clipboard.writeText(link); msg(`Challenge link copied: ${link}`); }
     } catch (e) { if (e?.name !== 'AbortError') msg(e.message); }
   });
@@ -145,8 +207,8 @@ export async function renderVersus(el, { service, code, opponent = null }) {
       <p class="muted">${c.wins.you}–${c.wins.them} on categories${c.decidedBy === 'points' ? ` · decided on points (${fmt(c.totals.you)} v ${fmt(c.totals.them)})` : ` · ${fmt(c.totals.you)} v ${fmt(c.totals.them)} points`}</p>
       <table class="vs-table"><thead><tr><th>Round</th><th>You</th><th>${esc(c.them.name)}</th></tr></thead><tbody>
       ${c.you.rounds.map((y, i) => { const t = c.them.rounds[i]; return `<tr><td>${esc(y.question)}</td>
-        <td class="${y.score > t.score ? 'win' : ''}"><b>${fmt(y.score)}</b>${y.complete ? ' ⛓' : ''}<div class="vs-links">${y.links.map(l => `<span class="t-${l.tier}">${esc(l.canonical)}</span>`).join(' ')}</div></td>
-        <td class="${t.score > y.score ? 'win' : ''}"><b>${fmt(t.score)}</b>${t.complete ? ' ⛓' : ''}<div class="vs-links">${t.links.map(l => `<span class="t-${l.tier}">${esc(l.canonical)}</span>`).join(' ')}</div></td></tr>`; }).join('')}
+        <td class="${y.score > t.score ? 'win' : ''}"><b>${fmt(y.score)}</b>${y.complete ? ' ⛓️' : ''}<div class="vs-links">${y.links.map(l => `<span class="t-${l.tier}">${esc(l.canonical)}</span>`).join(' ')}</div></td>
+        <td class="${t.score > y.score ? 'win' : ''}"><b>${fmt(t.score)}</b>${t.complete ? ' ⛓️' : ''}<div class="vs-links">${t.links.map(l => `<span class="t-${l.tier}">${esc(l.canonical)}</span>`).join(' ')}</div></td></tr>`; }).join('')}
       </tbody></table>
       <p class="muted small">All-time head-to-head: ${c.headToHead.won} won · ${c.headToHead.lost} lost · ${c.headToHead.drawn} drawn</p>
     </section>`;

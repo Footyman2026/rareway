@@ -4,18 +4,23 @@ import { chainMarkup, ChainView, TIER_LABEL, TIER_ICON } from './chain-view.js';
 import { settings, sfx, unlock } from './audio.js';
 import { store } from './services.js';
 import { DEFAULT_CHAIN, roundScore } from './scoring.js';
+import { BRAND } from './brand.js';
+
+/** Tagline with each full stop in one of the logo's colours. */
+export const taglineHtml = (t = BRAND.tagline) => esc(t).replace(/\./g, '<i>.</i>');
 
 export function homePage(root, { daily, online }) {
   const st = daily?.state;
   const done = st?.finished, started = st && !done;
   root.innerHTML = `
     <section class="hero">
-      <h1 class="headline">How rare can you go?</h1>
-      <p class="sub">Five rounds. Thirty seconds each. Five answers to complete the chain.</p>
+      <h1 class="hero-wordmark">${BRAND.wordmarkSvg}</h1>
+      <p class="tagline">${taglineHtml()}</p>
       <div class="demo" id="demo" aria-label="Example: five answers linking into a chain"></div>
       <div class="demo-caption" id="demoCap">Name an animal beginning with L</div>
-      <a class="btn primary big" href="#/play">${done ? 'SEE TODAY’S RESULT' : started ? 'CONTINUE TODAY’S GAME' : 'PLAY TODAY’S GAME'}</a>
-      <p class="muted small">${daily ? `Challenge #${String(daily.number).padStart(3, '0')}` : ''}${online ? '' : ' · offline demo'} · new challenge every midnight (UK time) · no sign-up</p>
+      <a class="btn primary big" href="#/play">${done ? 'See today’s result' : started ? 'Continue today’s game' : 'Play today’s game'}</a>
+      <p class="sub"><b>${esc(BRAND.strap)}</b><br>The rarer the answer, the more it scores.</p>
+      <p class="muted small">${daily ? `Challenge #${String(daily.number).padStart(3, '0')}. ` : ''}${online ? '' : 'Offline demo. '}A new challenge every midnight, UK time. No sign-up.</p>
       <div class="home-links"><a href="#/practice">Practice</a><a href="#/how">How to play</a>${online ? '<a href="#/leaderboard">Leaderboard</a>' : ''}</div>
     </section>`;
   const v = new ChainView(root.querySelector('#demo'), { reducedMotion: settings.get().reducedMotion });
@@ -30,7 +35,7 @@ export function homePage(root, { daily, online }) {
       v.addLink({ linkNo: i + 1, tier: words[i][1], points: l.points }, { ms: 300 });
       root.querySelector('#demoCap').textContent = `${words[i][0]} · ${TIER_LABEL[words[i][1]]} · ${l.base} ×${l.multiplier.toFixed(2)} = +${l.points}`;
       i++; setTimeout(step, 750);
-    } else { v.react(); root.querySelector('#demoCap').textContent = `CHAIN REACTION! +50 bonus · ${sc.total} points (example)`; i = 0; setTimeout(step, 2600); }
+    } else { v.react(); root.querySelector('#demoCap').textContent = `${BRAND.perfectChain} +50 bonus, ${sc.total} points (example)`; i = 0; setTimeout(step, 2600); }
   };
   v.reset(); setTimeout(step, 500);
   return () => { alive = false; };
@@ -44,7 +49,7 @@ export function howPage(root, cfg = DEFAULT_CHAIN) {
       <ol class="steps">
         <li><b>Five rounds, ${cfg.roundSeconds} seconds each.</b> Every round is one open question with lots of right answers.</li>
         <li><b>Type up to five answers.</b> Each accepted answer forges a link in your chain. Wrong guesses and repeats cost nothing — keep typing.</li>
-        <li><b>Rarer answers score more,</b> and every link raises the multiplier for the next. Five links = <b>CHAIN REACTION</b> and a ${cfg.completionBonus}-point bonus.</li>
+        <li><b>Rarer answers score more,</b> and every link raises the multiplier for the next. Five links make a <b>perfect chain</b> and earn a ${cfg.completionBonus}-point bonus.</li>
       </ol>
       <h2>Rarity</h2>
       <table class="rules"><thead><tr><th>Tier</th><th>Points</th><th>Which answers</th></tr></thead><tbody>
@@ -60,7 +65,7 @@ export function howPage(root, cfg = DEFAULT_CHAIN) {
       <p class="example">Example: Common 10 · Uncommon 25×1.25 = 31 · Rare 45×1.5 = 68 · Epic 65×1.75 = 114 · Mythical 100×2 = 200 · bonus 50 → <b>${ex.total}</b></p>
       <h2>Fair play</h2>
       <p>Everyone gets the same five questions and the same scoring, frozen before the day opens. One scored game per day; practise as much as you like. Rarity is an <i>estimate</i> of how likely people are to think of an answer until real players’ answers refine it — never presented as player statistics.</p>
-      <a class="btn primary big" href="#/play">PLAY TODAY’S GAME</a>
+      <a class="btn primary big" href="#/play">Play today’s game</a>
     </section>`;
 }
 
@@ -111,7 +116,7 @@ export async function challengePage(root, { service, code, onPlay }) {
       <h1>${esc(c.creator)} challenged you</h1>
       <p>Same five questions, same scoring. Win more of the five categories to win the match — total points break a tie. Answers are revealed once you’ve both finished.</p>
       ${past ? '<p class="muted small">This challenge is from an earlier day: your game counts for the head-to-head, not the daily leaderboard.</p>' : ''}
-      ${c.myFinished ? `<a class="btn primary big" href="#/c/${esc(c.code)}/vs">SEE THE HEAD-TO-HEAD</a>` : `<button class="btn primary big" id="accept">${c.mySession ? 'CONTINUE' : 'ACCEPT & PLAY'}</button>`}
+      ${c.myFinished ? `<a class="btn primary big" href="#/c/${esc(c.code)}/vs">See the head-to-head</a>` : `<button class="btn primary big" id="accept">${c.mySession ? 'Continue' : 'Accept and play'}</button>`}
     </section>`;
   root.querySelector('#accept')?.addEventListener('click', () => { unlock(); onPlay(c.code); });
 }
@@ -124,13 +129,13 @@ export async function dataPage(root) {
   root.innerHTML = `<section class="page"><h1>Data sources and licences</h1>
     <p>Questions and accepted answers come from hand-checked lists written for the game and from open datasets whose licences allow commercial use. Rarity is estimated from familiarity data and refined by real players’ answers.</p>
     <ul class="sources">${used.map(s => `<li><b><a href="${esc(s.homepage)}" target="_blank" rel="noopener">${esc(s.name)}</a></b> — ${s.licence_url ? `<a href="${esc(s.licence_url)}" target="_blank" rel="noopener">${esc(s.licence)}</a>` : esc(s.licence)}${s.attribution ? `<br><span class="muted small">${esc(s.attribution)}</span>` : ''}</li>`).join('')}
-      <li><b>Rareway editorial lists</b> — written and checked for this game.</li></ul>
+      <li><b>${esc(BRAND.name)} editorial lists</b>: written and checked for this game.</li></ul>
     <p class="muted small">Sounds are generated in your browser; no third-party audio or images are used.</p></section>`;
 }
 
 export function privacyPage(root) {
   root.innerHTML = `<section class="page"><h1>Privacy</h1>
-    <p>Chain Reaction has no adverts and no third-party tracking.</p>
+    <p>${esc(BRAND.name)} has no adverts and no third-party tracking. Fonts and sounds are served with the game itself, not by third parties.</p>
     <ul>
       <li><b>Guest play:</b> the first time you play, your browser gets an anonymous guest ID (no email, no password). It keeps your game, your scores and your place on the leaderboard.</li>
       <li><b>What we store:</b> your answers and scores, an optional display name, optional ratings, and simple counts of shares and challenge links, used to balance the game and measure whether people come back.</li>

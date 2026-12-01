@@ -1,5 +1,6 @@
 // The gameplay screen. One controller for the daily game (online or demo) and practice.
 // Input is never blocked: answers are queued and sent in order while animations play.
+import { BRAND } from './brand.js';
 import { ChainView, TIER_LABEL, TIER_ICON } from './chain-view.js';
 import { sfx, settings, unlock } from './audio.js';
 import { store } from './services.js';
@@ -25,7 +26,7 @@ export async function mountGame(root, { service, state, onFinished, practice = f
 
   function header(r) {
     return `<div class="hud">
-      <div class="hud-round"><span class="k">Round</span> <b>${r ? r.position : st.rounds.length}</b><span class="k">/${st.rounds.length}</span></div>
+      <div class="hud-round"><span class="k">Round</span> <b>${r ? r.position : st.rounds.length}</b><span class="k"> of ${st.rounds.length}</span></div>
       <div class="hud-total"><span class="k">${practice ? 'Practice' : 'Total'}</span> <b id="total">${fmt(runningTotal())}</b></div>
     </div>`;
   }
@@ -42,7 +43,7 @@ export async function mountGame(root, { service, state, onFinished, practice = f
       <section class="lobby fade-in">
         ${prev ? `
           <div class="kicker">Round ${prev.position} complete</div>
-          <div class="lobby-score"><b>${fmt(prev.score + prev.bonus)}</b> <span>points · ${prev.answers}/${cfg().maxAnswers} links${prev.bonus ? ' · chain complete' : ''}</span></div>
+          <div class="lobby-score"><b>${fmt(prev.score + prev.bonus)}</b> <span>points · ${prev.answers}/${cfg().maxAnswers} links${prev.bonus ? ' · perfect chain' : ''}</span></div>
           <ul class="mini-links">${prev.links.map(l => `<li class="t-${l.tier}"><span>${esc(l.canonical)}</span><span>${TIER_ICON[l.tier]} ${TIER_LABEL[l.tier]}</span><span>+${l.points}</span></li>`).join('')}</ul>
           ${prev.reveal ? `<p class="reveal-note">Mythical answer: <b>${esc(prev.reveal.mythical)}</b> · most common: ${prev.reveal.top.map(t => esc(t.canonical)).join(', ')}</p>` : ''}` : `
           <div class="kicker">${practice ? 'Practice' : `Challenge #${st.number}`}</div>
@@ -50,7 +51,7 @@ export async function mountGame(root, { service, state, onFinished, practice = f
           <p class="muted">Type up to five answers per question. Each answer links the chain — the rarer it is, the more it’s worth, and every link raises the multiplier for the next.</p>`}
         <div class="next-up"><span class="k">Next</span> <b>Round ${r.position}</b> · ${esc(r.category)} · ${DIFF[r.difficulty] || ''}</div>
         ${askName ? `<form class="name-form" id="nameForm"><label for="nm">Add a name so friends can see who beat them</label><div class="row"><input id="nm" maxlength="20" autocomplete="nickname" placeholder="Your name"><button class="btn ghost" type="submit">Save</button></div></form>` : ''}
-        <button class="btn primary big" id="go">${r.position === 1 ? 'START' : `ROUND ${r.position} ›`}</button>
+        <button class="btn primary big" id="go">${r.position === 1 ? 'Start' : `Round ${r.position}`}</button>
         <p class="muted small">The ${cfg().roundSeconds}-second clock starts when the question appears.</p>
       </section>`;
     $('#go').addEventListener('click', () => { unlock(); sfx.ui(); begin(r.position); });
@@ -82,7 +83,7 @@ export async function mountGame(root, { service, state, onFinished, practice = f
         <form class="answer" id="form" autocomplete="off">
           <label class="sr" for="ans">Your answer</label>
           <input id="ans" type="text" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" maxlength="60" placeholder="Type an answer…">
-          <button class="btn primary" type="submit">LINK</button>
+          <button class="btn primary" type="submit">Link</button>
         </form>
         <div class="feedback" id="fb" aria-live="polite"></div>
         <ol class="links" id="list">${r.links.map(row).join('')}</ol>
@@ -116,7 +117,7 @@ export async function mountGame(root, { service, state, onFinished, practice = f
       const ms = anim()[res.link.tier] ?? 300;
       view.addLink(res.link, { ms });
       sfx.link(res.link.linkNo, res.link.tier);
-      if (res.link.tier === 'mythical') { sfx.mythical(); feedback(`MYTHICAL! ${res.link.canonical}`, 'myth'); }
+      if (res.link.tier === 'mythical') { sfx.mythical(); feedback(`✶ Mythical! ${res.link.canonical}`, 'myth'); }
       else feedback(`${TIER_ICON[res.link.tier]} ${TIER_LABEL[res.link.tier]} · ${res.link.base} ${mult(res.link.multiplier)} = +${res.link.points}`, `t-${res.link.tier}`);
       $('#list')?.insertAdjacentHTML('beforeend', row(res.link));
       $('#mult') && ($('#mult').textContent = mult(cfg().multipliers[Math.min(r.answers, cfg().maxAnswers - 1)]));
@@ -125,7 +126,7 @@ export async function mountGame(root, { service, state, onFinished, practice = f
       if (res.round.closed) {
         r.status = 'closed'; ending = true; cancelAnimationFrame(raf);
         view.react(); sfx.chain();
-        feedback(`CHAIN REACTION! +${r.bonus} bonus`, 'chain');
+        feedback(`${BRAND.perfectChain} +${r.bonus} bonus`, 'chain');
         countTo($('#rscore'), r.score, r.score + r.bonus);
         setTimeout(async () => { try { sync(await service.state(st.session)); } catch { /* keep local */ } lobby(); }, s.reducedMotion ? 300 : (anim().chain ?? 1300) + 400);
       }

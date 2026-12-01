@@ -1,4 +1,4 @@
-// Chain Reaction administration: scoring and timing config (with live preview), per-question
+// Chainoodle administration: scoring and timing config (with live preview), per-question
 // preview, the next week's schedule (swap questions before a day opens), unrecognised answers
 // for the Question Factory, and analytics. Every admin RPC re-checks rights on the server.
 import { esc, fmt } from './game.js';

@@ -1,4 +1,4 @@
-// One Chain Reaction round played locally (practice and offline demo). The daily game
+// One Chainoodle round played locally (practice and offline demo). The daily game
 // runs the same rules on the server (cr_submit), which is authoritative.
 import { seedShares } from '../../js/engine/bank.js';
 import { designateRarest } from '../../js/engine/rarest.js';

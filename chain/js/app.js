@@ -1,4 +1,4 @@
-// Chain Reaction — router and mode selection. Online by default (server-authoritative);
+// Chainoodle — router and mode selection. Online by default (server-authoritative);
 // ?demo=1 forces the offline demo (public bank, device clock — for testing only).
 import { RemoteChainService, LocalChainService, store } from './services.js';
 import { mountGame, esc } from './game.js';
@@ -33,6 +33,7 @@ async function route() {
   const h = location.hash.replace(/^#\/?/, '');
   const [page, a, b] = h.split('/');
   document.querySelectorAll('.nav a').forEach(x => x.classList.toggle('on', x.getAttribute('href') === `#/${page || ''}`));
+  document.body.dataset.page = page || 'home';
   try {
     switch (page || '') {
       case '': { const daily = await service.getDaily().catch(() => null); cleanup = homePage(main, { daily, online }); break; }

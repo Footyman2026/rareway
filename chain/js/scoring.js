@@ -1,4 +1,4 @@
-// Chain Reaction scoring — pure functions shared by the browser (practice/demo) and
+// Chainoodle scoring — pure functions shared by the browser (practice/demo) and
 // mirrored exactly by the server (supabase/chain.sql), which is authoritative for the daily game.
 //
 // Rarity: one exclusive MYTHICAL answer per question is reserved first; every other
@@ -10,7 +10,7 @@
 import { assignBands } from '../../js/engine/scoring.js';
 
 export const TIERS = ['mythical', 'legendary', 'epic', 'rare', 'uncommon', 'common'];
-// Rareway's band names → Chain Reaction tiers (same allocation)
+// Rareway's band names → Chainoodle tiers (same allocation)
 export const BAND_TO_TIER = { rarest: 'mythical', eagle: 'legendary', birdie: 'epic', par: 'rare', bogey: 'uncommon', double: 'common' };
 
 export const DEFAULT_CHAIN = Object.freeze({

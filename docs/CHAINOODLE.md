@@ -1,14 +1,21 @@
-# Chain Reaction — prototype build notes (1 Dec 2026)
+# Chainoodle — prototype build notes (1 Dec 2026)
+
+> **Renamed 1 Dec 2026:** the working name changed from *Chain Reaction* to **Chainoodle**
+> ("chainoodle." — *Think. Link. Repeat.*). The brand is configurable pending trademark and
+> domain checks: see [BRAND.md](BRAND.md). Internal names (`cr_*` tables and RPCs,
+> `chain:*` storage keys, the `/chain/` path) are unchanged so nothing in the database or
+> players' saved games breaks. Gameplay, scoring, the 30-second timer and the question
+> infrastructure are unchanged.
 
 **30 seconds. 5 answers. 1 perfect chain.** Prototype for founder testing at
 `https://footyman2026.github.io/rareway/chain/` (add `?demo=1` for the offline demo).
-Rareway stays live at `/rareway/` until Chain Reaction is approved; the pre-transformation
+Rareway stays live at `/rareway/` until Chainoodle is approved; the pre-transformation
 code is preserved on branch **`rareway-legacy`**.
 
 ## What was reused (not rebuilt)
 | Rareway piece | Used for |
 |---|---|
-| Question bank, Question Factory, licence registry, data sources | Chain Reaction questions and the Data Sources page |
+| Question bank, Question Factory, licence registry, data sources | Chainoodle questions and the Data Sources page |
 | `rw_match` / `js/engine/match.js` (aliases, accents, plurals, careful typo tolerance) | Answer validation, duplicate detection across spellings |
 | `rw_rank_answers` / `assignBands` (count-based allocation, md5 tie-break, recognisable best answer) | Rarity tiers and the Mythical answer — the Revision 5 allocation is exactly the brief's 10/30/40/15/5 |
 | Supabase project, anonymous guest auth, profiles, admin check, rate-limit table | Accounts, security, admin |
@@ -35,15 +42,15 @@ Golf UI, scoring, handicaps and terminology are not used in `/chain/`.
 - An answer added to a question after its day was frozen scores as Uncommon that day.
 
 ## Testing
+- `node --test tests/brand.test.mjs` — 5 brand tests (generated files match `brand.json`, metadata, no old name in public files, icon sizes, share text never contains answers).
 - `node --test tests/chain.test.mjs` — 13 engine tests (brief example 473, 718/3,590 maxima, rounding, order, duplicates, timer expiry, fuzzy safety, comparison).
 - `python3 tests/chain_sql_test.py` — 44 database tests (scheduling, frozen snapshots, server clock and grace, scoring parity with JS, duplicates, one attempt, results, leaderboard, friend challenges, admin, analytics, security).
 - Playwright: full five-round games on a 390×844 phone and 1280-wide desktop (demo mode), practice, every page.
 
 ## Outstanding / not done yet
 - **Live database**: `supabase/chain.sql` must be applied (awaiting approval). Until then the site falls back to the offline demo automatically.
-- **Name/trademark**: "Chain Reaction" is provisional — it is also the name of a long-running TV word game show and several apps. Check before spending on branding.
+- **Name/trademark**: "Chainoodle" is the working brand. Trademark (UK IPO, EUIPO, USPTO), domain and social-handle checks are still to do; until then everything is driven from `chain/brand.json`.
 - **Question coverage**: the pool is Nature/Geography-heavy; more checked everyday lists are needed (see the month-of-questions plan).
-- **OG image** (`chain/og.png`) not yet designed — links show no preview image until it is.
-- **Email/social accounts**, push reminders, a domain and a PWA install are not built (budget: £0 spent).
+- **Email/social accounts**, push reminders and a domain are not set up (budget: £0 spent). The game now has a web manifest and icons, so it can be added to a home screen, but there is no offline service worker.
 - Practice may occasionally use a question that also appears in a daily challenge (the browser can't see the server's schedule).
 - Animation timings follow the brief's targets but haven't been measured on a low-end phone.

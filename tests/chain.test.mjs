@@ -1,4 +1,4 @@
-// Chain Reaction engine tests: tiers, points, multipliers, rounding, bonus, maxima, duplicates, comparison.
+// Chainoodle engine tests: tiers, points, multipliers, rounding, bonus, maxima, duplicates, comparison.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DEFAULT_CHAIN as C, assignTiers, linkPoints, roundScore, maxRoundScore, roundHalfUp, tierCountsFor, compareChallenge, validateChainConfig, TIERS } from '../chain/js/scoring.js';
