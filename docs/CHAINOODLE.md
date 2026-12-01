@@ -73,12 +73,11 @@ decision: [chainoodle-question-audit.csv](chainoodle-question-audit.csv).
 - **Database:** `supabase/chain.sql` (updated), then `chainoodle_bank_1.sql`, `chainoodle_bank_2.sql`,
   `chainoodle_audit.sql`. Regenerate with `node tools/chainoodle_sql.mjs`. New questions are stored
   inactive for Rareway (`chainoodle-only`).
-- **Not done:** Challenging share is 9% (target 10%); weights are estimates; the live database is not
-  updated until the online game is approved; Factory lists (e.g. "Name a famous writer") need
+- **Not done:** Challenging share is 9% (target 10%); weights are estimates; the live database was updated on 1 Dec 2026; Factory lists (e.g. "Name a famous writer") need
   familiarity weighting before they can join.
 
 ## Outstanding / not done yet
-- **Live database**: `supabase/chain.sql` must be applied (awaiting approval). Until then the site falls back to the offline demo automatically.
+- **Live database**: applied 1 Dec 2026 12:40 via Actions → "Chainoodle database" (chain.sql, bank, audit). Re-run that workflow after regenerating the bank. `?demo=1` still forces the offline demo.
 - **Name/trademark**: "Chainoodle" is the working brand. Trademark (UK IPO, EUIPO, USPTO), domain and social-handle checks are still to do; until then everything is driven from `chain/brand.json`.
 - **Question coverage**: rebalanced 1 Dec 2026 (100 accessible questions across nine categories); more batches needed for a month of fresh days.
 - **Email/social accounts**, push reminders and a domain are not set up (budget: £0 spent). The game now has a web manifest and icons, so it can be added to a home screen, but there is no offline service worker.
