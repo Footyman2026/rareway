@@ -33,6 +33,9 @@ for (const f of ['index.html', 'assets', 'config.js', 'css', 'data', 'js', 'mani
 }
 fs.mkdirSync(path.join(OUT, 'rareway', 'factory'), { recursive: true });
 cp('factory/registry.json', 'rareway/factory/registry.json');
+// the legacy game stays playable but out of search results, so it doesn't compete with Chainoodle
+const rw = path.join(OUT, 'rareway', 'index.html');
+if (fs.existsSync(rw)) fs.writeFileSync(rw, fs.readFileSync(rw, 'utf8').replace(/<head>/i, '<head>\n<meta name="robots" content="noindex">'));
 
 // old /chain/ links (including friend challenges in the #hash) → the new home
 const redirect = `<!doctype html><meta charset="utf-8"><title>Chainoodle</title>

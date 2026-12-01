@@ -31,8 +31,15 @@ test('generated runtime brand matches brand.json', () => {
 test('page metadata uses the brand', () => {
   const html = read('index.html');
   const title = `${brand.name} — ${brand.tagline}`;
-  assert.ok(html.includes(`<title>${title}</title>`));
+  assert.ok(html.includes(`<title>${brand.seo.title}</title>`), 'search title');
+  assert.ok(brand.seo.title.length <= 60 && brand.seo.description.length <= 160, 'fits in search results');
+  assert.ok(html.includes(`<meta name="description" content="${brand.seo.description}">`));
   assert.ok(html.includes(`<meta property="og:title" content="${title}">`));
+  const ld = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
+  const types = ld['@graph'].map(n => [].concat(n['@type']).join('+'));
+  assert.deepEqual(types, ['WebSite', 'Organization', 'VideoGame+WebApplication']);
+  assert.equal(ld['@graph'][0].url, brand.siteUrl);
+  assert.deepEqual(ld['@graph'][1].sameAs, Object.values(brand.social));
   assert.ok(html.includes(`<meta property="og:image" content="${brand.siteUrl}og.png?v=`), 'absolute og:image');
   assert.ok(html.includes('<meta name="twitter:card" content="summary_large_image">'));
   assert.ok(html.includes('<link rel="manifest"'));

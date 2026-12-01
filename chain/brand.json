@@ -1,5 +1,5 @@
 {
-  "_note": "Single source for the game's public brand. Edit, then run: python3 tools/brand_build.py && node tools/brand_render.mjs",
+  "_note": "Single source for the game's public brand. Edit, then run: python3 tools/brand_build.py && node tools/seo_build.mjs && node tools/brand_render.mjs",
   "status": "Working name, pending trademark and domain checks",
   "name": "Chainoodle",
   "wordmark": "chainoodle",
@@ -15,6 +15,18 @@
   "hashtag": "#Chainoodle",
   "slug": "chainoodle",
   "siteUrl": "https://chainoodle.com/",
+  "seo": {
+    "title": "Chainoodle: Free Daily Quiz Game — Think. Link. Repeat.",
+    "description": "A free daily quiz game. Five questions, 30 seconds each: name up to five answers and build a chain. The rarer the answer, the more it scores. No sign-up.",
+    "genre": [
+      "Quiz",
+      "Trivia",
+      "Word game"
+    ]
+  },
+  "social": {
+    "x": "https://x.com/PlayChainoodle"
+  },
   "colours": {
     "night": "#1a0f3c",
     "panel": "#261753",

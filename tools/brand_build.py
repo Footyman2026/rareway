@@ -270,9 +270,25 @@ def main():
     site = b['siteUrl']
     img = f"{site}og.png?v={version}"
     alt = f"{b['name']}: {b['tagline']} {b['strap']}"
+    seo = b.get('seo', {})
+    page_title = seo.get('title', title)          # search results; social cards keep the brand title
+    page_desc = seo.get('description', desc)
+    same_as = [u for u in b.get('social', {}).values() if u]
+    ld = {'@context': 'https://schema.org', '@graph': [
+        {'@type': 'WebSite', '@id': f'{site}#website', 'url': site, 'name': b['name'], 'description': page_desc,
+         'inLanguage': 'en-GB', 'publisher': {'@id': f'{site}#org'}},
+        {'@type': 'Organization', '@id': f'{site}#org', 'name': b['name'], 'url': site,
+         'logo': f'{site}icons/icon-512.png', **({'sameAs': same_as} if same_as else {})},
+        {'@type': ['VideoGame', 'WebApplication'], '@id': f'{site}#game', 'name': b['name'], 'url': site,
+         'description': page_desc, 'image': f'{site}og.png', 'genre': seo.get('genre', ['Quiz']),
+         'gamePlatform': 'Web browser', 'applicationCategory': 'GameApplication', 'operatingSystem': 'Any',
+         'playMode': 'SinglePlayer', 'isAccessibleForFree': True, 'inLanguage': 'en-GB',
+         'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'GBP'}, 'publisher': {'@id': f'{site}#org'}},
+    ]}
+    ld_json = json.dumps(ld, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
     head = f'''
-<title>{e(title)}</title>
-<meta name="description" content="{e(desc)}">
+<title>{e(page_title)}</title>
+<meta name="description" content="{e(page_desc)}">
 <meta name="theme-color" content="{c['night']}">
 <meta name="application-name" content="{e(b['name'])}">
 <meta name="apple-mobile-web-app-title" content="{e(b['name'])}">
@@ -297,6 +313,7 @@ def main():
 <link rel="manifest" href="manifest.webmanifest?v={version}">
 <link rel="preload" href="{d['file']}" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="css/brand.css?v={version}">
+<script type="application/ld+json">{ld_json}</script>
 '''
     header = f'''
   <a class="brand" href="#/" aria-label="{e(b['name'])} home"><img src="brand/wordmark.svg?v={version}" alt="{e(b['name'])}" width="{round(26 * ratio)}" height="26"></a>
