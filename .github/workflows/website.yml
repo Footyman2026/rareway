@@ -2,11 +2,13 @@
 # Builds the site with Chainoodle at the root (tools/build_site.mjs): Rareway moves to /rareway/,
 # old /chain/ links (including friend challenges) redirect to the new home.
 # Needs: Settings → Pages → Source = "GitHub Actions", and the custom domain set there.
-# Manual for now; it will run on every push once the domain is connected.
+# Runs on every push to main (and manually).
 
 name: Website
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:

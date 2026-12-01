@@ -4,14 +4,17 @@
   "name": "Chainoodle",
   "wordmark": "chainoodle",
   "wordmarkDot": true,
-  "linkLetters": [5, 6],
+  "linkLetters": [
+    5,
+    6
+  ],
   "tagline": "Think. Link. Repeat.",
   "strap": "30 seconds. 5 answers. 1 perfect chain.",
   "description": "A free daily quiz. Name rare answers fast, link five of them and build the perfect chain. The rarer the answer, the more it scores.",
   "perfectChain": "Perfect chain!",
   "hashtag": "#Chainoodle",
   "slug": "chainoodle",
-  "siteUrl": "https://footyman2026.github.io/rareway/chain/",
+  "siteUrl": "https://footyman2026.github.io/rareway/",
   "colours": {
     "night": "#1a0f3c",
     "panel": "#261753",
@@ -26,9 +29,30 @@
     "tangerine": "#ff9a3c",
     "orchid": "#c58bff"
   },
-  "logo": { "links": ["bubblegum", "lemon"], "dot": "mint", "letters": "cream", "ink": "night" },
+  "logo": {
+    "links": [
+      "bubblegum",
+      "lemon"
+    ],
+    "dot": "mint",
+    "letters": "cream",
+    "ink": "night"
+  },
   "fonts": {
-    "display": { "family": "Fredoka", "file": "fonts/fredoka.woff", "weight": "300 700", "stretch": "75% 125%", "wordmark": { "wght": 700, "wdth": 125 } },
-    "body": { "family": "Nunito", "file": "fonts/nunito.woff", "weight": "200 1000" }
+    "display": {
+      "family": "Fredoka",
+      "file": "fonts/fredoka.woff",
+      "weight": "300 700",
+      "stretch": "75% 125%",
+      "wordmark": {
+        "wght": 700,
+        "wdth": 125
+      }
+    },
+    "body": {
+      "family": "Nunito",
+      "file": "fonts/nunito.woff",
+      "weight": "200 1000"
+    }
   }
 }
