@@ -21,11 +21,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -34,5 +31,15 @@ jobs:
         run: node tools/build_site.mjs _site "${{ vars.SITE_DOMAIN }}"
       - uses: actions/upload-pages-artifact@v3
         with: { path: _site }
+
+  # A separate job, as in GitHub's own template: deploying in the same job as the upload can
+  # look for the artifact before GitHub has registered it.
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
         uses: actions/deploy-pages@v4
