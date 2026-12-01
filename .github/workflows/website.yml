@@ -1,0 +1,36 @@
+# Chainoodle website on its own domain (e.g. chainoodle.com).
+# Builds the site with Chainoodle at the root (tools/build_site.mjs): Rareway moves to /rareway/,
+# old /chain/ links (including friend challenges) redirect to the new home.
+# Needs: Settings → Pages → Source = "GitHub Actions", and the custom domain set there.
+# Manual for now; it will run on every push once the domain is connected.
+
+name: Website
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Build the site
+        run: node tools/build_site.mjs _site "${{ vars.SITE_DOMAIN }}"
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: _site }
+      - id: deploy
+        uses: actions/deploy-pages@v4
