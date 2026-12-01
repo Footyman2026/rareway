@@ -34,7 +34,7 @@ export const DEFAULT_CONFIG = Object.freeze({
   shotClock: 20,
 
   // The mulligan (formerly Attack the Pin)
-  attacksPerRound: 1,
+  attacksPerRound: 0,            // 1 Dec: mulligan switched off — score, then next hole (set 1 to bring it back)
   attackSameOrWorsePenalty: 1,   // accepted answer that isn't rarer (or a replay) → +1
   mulliganTimeoutPenalty: 1,     // mulligan clock runs out → +1 (unrecognised answers stay free practice swings)
   mulliganMinRel: 0,             // only on holes scored par or worse

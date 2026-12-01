@@ -18,7 +18,7 @@ import { buildDailyCourse, dayIndex, rngFor } from '../js/engine/daily.js';
 
 const V = JSON.parse(readFileSync(new URL('./vectors.json', import.meta.url)));
 const cfg = structuredClone(DEFAULT_CONFIG);
-test('one mulligan per round by default', () => assert.equal(DEFAULT_CONFIG.attacksPerRound, 1));
+test('mulligan switched off by default (1 Dec): score, then next hole', () => assert.equal(DEFAULT_CONFIG.attacksPerRound, 0));
 cfg.attacksPerRound = 3; // mechanics below are tested with several retakes
 cfg.mulliganMinRel = -9;  // …and on any hole (the default restriction is tested separately)
 const ok = (key, band, rarest = false) => ({ status: 'correct', key, canonical: key, share: 0.1, band, estimated: true, rarest });
@@ -134,8 +134,8 @@ test('mulligan timeout costs a stroke and uses the mulligan', () => {
   assert.equal(r.holes[0].strokes, 7); assert.equal(r.attacksUsed, 1);
 });
 
-test('default mulligan: one per round, only on a hole at par or worse', () => {
-  const d = structuredClone(DEFAULT_CONFIG);
+test('mulligan when switched back on (1 per round): only on a hole at par or worse', () => {
+  const d = { ...structuredClone(DEFAULT_CONFIG), attacksPerRound: 1 };
   const r = round([4, 4, 4], d);
   applyInitial(r, 0, ok('a', 'birdie'), d); assert.equal(r.holes[0].status, 'banked', 'under par: no mulligan');
   applyInitial(r, 1, ok('b', 'par'), d); assert.equal(canAttack(r, r.holes[1]), true);
@@ -291,4 +291,12 @@ test('balance simulation runs 10,000 rounds through the real engine', async () =
   const h = r.overall.holes;
   assert.ok(h.hioOrAlbatross < h.eagle && h.eagle < h.birdie, 'hole-in-one rarer than eagle, eagle rarer than birdie');
   assert.ok(r.overall.roundsWithBirdieOrBetter > 50, 'birdies are regularly achievable');
+});
+
+test('mulligan off: every accepted answer banks straight away', () => {
+  const d = structuredClone(DEFAULT_CONFIG);
+  const r = round([4, 4], d);
+  applyInitial(r, 0, ok('a', 'double'), d);
+  assert.equal(canAttack(r, r.holes[0]), false);
+  assert.equal(r.holes[0].status, 'banked');
 });

@@ -51,7 +51,7 @@ export function homeView(root, { cfg, service }) {
     <div class="grid3">
       <div class="card"><div class="kicker">1 · Tee off</div><h3>Answer the question</h3><p>Every hole is an open question with many correct answers — “Name a European capital”, “Name a chemical element”.</p></div>
       <div class="card"><div class="kicker">2 · Go rare</div><h3>Rarity sets your score</h3><p>Every question hides <b>one exclusive best answer</b> — the only way to make a hole-in-one (an albatross on a par 5). Every other answer scores by how uncommon it is: four in ten are birdies or better. Wrong guesses are free practice swings.</p></div>
-      <div class="card"><div class="kicker">3 · Mulligan</div><h3>One retake per round</h3><p>Once a round, on a hole at par or worse, try a rarer answer. Land it and your score improves — miss and you drop a shot.</p></div>
+      <div class="card"><div class="kicker">3 · Next hole</div><h3>Nine holes a day</h3><p>See your score and the most common answers, then straight on to the next hole. Everyone plays the same nine questions; fewest strokes wins.</p></div>
     </div>
     <h2 class="section-title">The scoring</h2>
     ${scoringTable(cfg)}
@@ -151,7 +151,6 @@ export async function scorecardView(root, { cfg, date, service }) {
       <div class="stats">
         <div class="stat ${s.rarestFound.length ? 'rarest-stat' : ''}"><div class="k">${s.rarestFound.length ? '★ The exclusive best answer' : 'Rarest answer played'}</div><div class="v">${s.rarest ? esc(s.rarest.canonical) : '—'}</div><div class="s">${s.rarestFound.length ? `Found on ${s.rarestFound.map(r => 'hole ' + r.hole).join(' & ')} — the exclusive best answer` : s.rarest ? `${fmtShare(s.rarest.share)}${s.rarest.estimated ? ' (estimated)' : ''} · hole ${s.rarest.hole}` : 'No accepted answers'}</div></div>
         <div class="stat"><div class="k">Best hole</div><div class="v">${s.bestHole ? `Hole ${s.bestHole.hole}` : '—'}</div><div class="s">${s.bestHole ? `${resultFor(s.bestHole.par, s.bestHole.strokes).label} · ${relLabel(s.bestHole.rel)}` : ''}</div></div>
-        <div class="stat"><div class="k">Mulligan</div><div class="v">${s.attacksUsed ? `${s.attacksImproved}/${s.attacksUsed}` : 'Not used'}</div><div class="s">${s.attacksUsed ? `${Math.round(s.attackSuccessRate * 100)}% success` : 'Mulligan not used'}</div></div>
         <div class="stat"><div class="k">Personal best</div><div class="v">${prevBest == null ? 'First round' : s.strokes < prevBest ? 'New best!' : `${prevBest} strokes`}</div><div class="s">${prevBest == null ? 'This sets your benchmark' : s.strokes < prevBest ? `Beat ${prevBest} by ${prevBest - s.strokes}` : `${s.strokes - prevBest} off your best`}</div></div>
         <div class="stat"><div class="k">Rareway Handicap</div><div class="v">${fmtHandicap(hcp.index)}${hcp.provisional && hcp.index != null ? ' <span style="font-size:14px" class="muted">prov.</span>' : ''}</div><div class="s">${fresh && fresh.before?.index != null && hcp.index != null ? `Was ${fmtHandicap(fresh.before.index)} → ${hcp.index < fresh.before.index ? 'down' : hcp.index > fresh.before.index ? 'up' : 'unchanged'}` : hcp.index == null ? `${Math.max(0, cfg.handicap.minRounds - hcp.rounds)} more round(s) for a provisional handicap` : `${hcp.rounds} rounds counted`}</div></div>
         <div class="stat"><div class="k">Global ranking</div><div class="v">${service.mode === 'demo' ? '—' : '…'}</div><div class="s">${service.mode === 'demo' ? 'Shown when online — demo mode never invents rankings' : 'Loading'}</div></div>
@@ -332,16 +331,6 @@ export function howView(root, { cfg }) {
     </div>
     <h2 class="section-title">Scoring</h2>
     ${scoringTable(cfg)}
-    <h2 class="section-title">Mulligan</h2>
-    <div class="panel">
-      <p>You get <b>one mulligan</b> per round, on a hole you’ve scored <b>par or worse</b>. After a correct answer you can <b>bank</b> your score or take your <b>mulligan</b> and give a different answer to the same question:</p>
-      <ul>
-        <li><b>Rarer answer</b> (one that scores better than the one you hold — including the exclusive best answer) — your score becomes the new answer’s score.</li>
-        <li><b>Equally rare, more common or the same answer again</b> — one stroke added.</li>
-        <li><b>Unrecognised</b> — a free practice swing; try again. <b>Out of time</b> — one stroke added. Closing the mulligan doesn’t stop its clock.</li>
-      </ul>
-      <p class="muted">Once you play an accepted answer the mulligan is used, whatever the result. It can’t be used on a hole under par, it isn’t available once you’ve made the best possible score on a hole, and an unused mulligan expires at the end of the round. If your answer is ambiguous (for example “Roosevelt”), you’ll be asked to be more specific — no penalty, mulligan not used.</p>
-    </div>
     <h2 class="section-title">Rarity — estimated vs measured</h2>
     <div class="panel"><p>Scores are <b>frozen before each day’s course opens</b>, so the same answer scores the same for everyone, and nothing changes during the day or after your round. Rarity reflects how likely a typical person is to think of an answer: until enough people have played it comes from familiarity data (word frequency, prominence and similar public sources) and is always labelled <i>estimated</i> — it is never presented as player statistics. As real data arrives, estimates are blended with what players actually answered on previous days.</p>
     <p>Think an answer should count? Use <b>Report it</b> after a practice swing. Accepted answers are added from the next day, so scoring never changes mid-competition.</p></div>

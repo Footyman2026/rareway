@@ -1,4 +1,4 @@
-// The gameplay screen: course, question, answer, reveal, mulligan, scorecard strip.
+// The gameplay screen: course, question, answer, reveal, scorecard strip.
 import { esc, $, toast, DIFFICULTY } from './dom.js';
 import { CourseView } from '../course/renderer.js';
 import { generateHole } from '../course/geometry.js';
@@ -100,9 +100,8 @@ export async function mountGame(root, { service, cfg, mode = 'daily', practiceCa
       <span class="chip">Hole <b>${h.number}</b>/9</span>
       <span class="chip">Par <b>${h.par}</b></span>
       <span class="chip score">Score <b class="${rel < 0 ? 'under' : ''}">${fmtToPar(rel)}</b> <span class="muted">thru ${thru}</span></span>
-      <span class="chip" title="Mulligan left this round">Mulligan <span class="attacks" aria-label="${r.attacksLeft} of ${cfg.attacksPerRound} left">${atk}</span></span>`
+      ${cfg.attacksPerRound > 0 ? `<span class="chip" title="Mulligan left this round">Mulligan <span class="attacks" aria-label="${r.attacksLeft} of ${cfg.attacksPerRound} left">${atk}</span></span>` : ''}`
       : `<span class="chip">Practice Range <span class="beta-tag">Beta</span></span><span class="chip">Par <b>${h.par}</b></span>
-         <span class="chip">Mulligan <span class="attacks" aria-label="${r.attacksLeft} left">${atk}</span></span>
          <span class="chip muted">Doesn’t count towards rankings or handicap</span>`;
   }
 
@@ -298,68 +297,46 @@ export async function mountGame(root, { service, cfg, mode = 'daily', practiceCa
     resultPanel(lastOutcome);
   }
 
-  function resultPanel(res) {
-    const h = hole(), a = res.attempt;
-    const r = resultFor(h.par, h.strokes);
-    const isRarest = h.best?.tier === 'rarest' && (!res.attack || res.result === 'improved');
-    const cls = isRarest ? 'special rarest' : r.rel < 0 ? 'under' : r.rel > 0 ? 'over' : '';
-    let head = '';
-    if (res.attack) head = res.result === 'improved' ? '<div class="kicker">Mulligan pays off — rarer answer!</div>' : res.result === 'timeout' ? '<div class="kicker">Mulligan ran out of time — one stroke added</div>' : '<div class="kicker">Not rarer — one stroke added</div>';
-    const can = h.status === 'answered' && session.canAttack();
-    const atMin = h.strokes <= minStrokes(h.par);
-    $('#panel', root).innerHTML = `
-      <div class="reveal">
-        ${head}
-        <div class="yours">Your answer</div>
-        <div class="answer">${esc(a.status === 'correct' ? a.canonical : shownAnswer(a, res.input))}</div>
-        <div class="pop">${a.status === 'correct' ? (a.rarest ? 'The single best answer to this question — nobody can beat it' : `${h.best?.estimated ? 'Estimated answer popularity' : 'Answer popularity'}: <b>${fmtShare(a.share)}</b>`) : a.status === 'timeout' ? 'No accepted answer before the clock ran out' : 'Picked up'}</div>
-        ${isRarest ? `<div class="badge special rarest"><span class="name">The exclusive best answer!</span><span class="rel">${esc(r.label)} · ${relLabel(r.rel)}</span></div>`
-                   : `<div class="badge ${cls}"><span class="name">${esc(r.label)}</span><span class="rel">${relLabel(r.rel)}</span></div>`}
-        <div class="strokes-line">${h.strokes} stroke${h.strokes === 1 ? '' : 's'} on a par ${h.par}${h.best && res.attack && res.result !== 'improved' ? ` · still holding ${esc(h.best.canonical)}` : ''}</div>
-        ${can ? `
-          <div class="choice">
-            <button class="btn btn-primary" id="bankBtn">Bank the score</button>
-            <button class="btn btn-gold" id="atkBtn">Take a mulligan</button>
-          </div>
-          <p class="attack-note">Mulligan: give a different answer. Rarer → your score becomes the new result. Same, more common, a repeat or out of time → +1. Unrecognised answers are free practice swings. ${cfg.attacksPerRound === 1 ? 'One mulligan' : cfg.attacksPerRound + ' mulligans'} per round, only on a hole at par or worse.</p>`
-        : `
-          <div class="choice" style="grid-template-columns:1fr">
-            <button class="btn btn-primary" id="contBtn">Continue</button>
-          </div>
-          ${h.best && atMin ? '<p class="attack-note">Best possible score on this hole — no mulligan needed.</p>' : ''}
-          ${h.best && !atMin && round().attacksLeft === 0 ? '<p class="attack-note">Mulligan already used this round.</p>' : ''}
-          ${h.best && !atMin && round().attacksLeft > 0 && h.strokes < h.par ? '<p class="attack-note">Under par — the mulligan is saved for a hole at par or worse.</p>' : ''}`}
-      </div>`;
-    $('#bankBtn', root)?.addEventListener('click', async () => { sfx.ui(); await session.bank(); afterHole(); });
-    $('#contBtn', root)?.addEventListener('click', async () => { sfx.ui(); if (h.status === 'answered') await session.bank(); afterHole(); });
-    $('#atkBtn', root)?.addEventListener('click', () => { sfx.ui(); questionPanel({ attack: true }); });
-    if (isRarest && !res.celebrated) { res.celebrated = true; toast('Achievement: The Exclusive Answer', { gold: true, ms: 3200 }); }
-    $('#bankBtn, #contBtn', root)?.focus({ preventScroll: true });
+  // One screen after every shot (1 Dec): the score, the most common answers, then the
+  // next hole. No bank/mulligan choice — the hole is banked automatically.
+  async function resultPanel(res) {
+    const h = hole();
+    if (h.status === 'answered') { try { await session.bank(); } catch (e) { toast(e.message); } }
+    holePanel(res);
   }
+  function afterHole() { holePanel(null); }
 
-  async function afterHole() {
+  async function holePanel(res) {
     renderHud(); renderStrip();
     const h = hole();
-    const rv = await session.reveal();
+    const a = res?.attempt ?? h.attempts.at(-1) ?? {};
+    const r = resultFor(h.par, h.strokes);
+    const isRarest = h.best?.tier === 'rarest';
+    const cls = isRarest ? 'special rarest' : r.rel < 0 ? 'under' : r.rel > 0 ? 'over' : '';
     const last = mode === 'daily' && round().current === round().holes.length - 1;
-    const mine = h.best?.key;
+    const answer = a.status === 'correct' ? a.canonical : h.best?.canonical ?? shownAnswer(a, res?.input ?? a.input);
+    const pop = a.status === 'correct' || h.best
+      ? (isRarest ? 'The single best answer to this question — nobody can beat it' : `${h.best?.estimated ? 'Estimated answer popularity' : 'Answer popularity'}: <b>${fmtShare(a.share ?? h.best?.share)}</b>`)
+      : a.status === 'timeout' ? 'No accepted answer before the clock ran out' : 'Picked up';
     $('#panel', root).innerHTML = `
-      <div class="reveal" style="text-align:left">
-        <div class="kicker">Hole ${h.number} complete · ${resultFor(h.par, h.strokes).label}</div>
-        <h2 class="question" style="font-size:22px">${esc(q().text)}</h2>
-        ${rv ? `
-          <div class="muted" style="font-size:14px">Most common answers${rv.estimated ? ' (estimated)' : ''}</div>
-          <ul class="toplist">${rv.top.map(t => `<li class="${t.key === mine ? 'you' : ''}"><span>${esc(t.canonical)}${t.key === mine ? ' · you' : ''}</span><span>${fmtShare(t.share)}</span></li>`).join('')}</ul>
-          <p class="est">${rv.total} accepted answers · the exclusive best answer is revealed when your round ends${rv.source ? ` · Source: ${esc(rv.source)}` : ''}</p>` : ''}
+      <div class="reveal">
+        <div class="yours">Your answer</div>
+        <div class="answer">${esc(answer || '—')}</div>
+        <div class="pop">${pop}</div>
+        ${isRarest ? `<div class="badge special rarest"><span class="name">The exclusive best answer!</span><span class="rel">${esc(r.label)} · ${relLabel(r.rel)}</span></div>`
+                   : `<div class="badge ${cls}"><span class="name">${esc(r.label)}</span><span class="rel">${relLabel(r.rel)}</span></div>`}
+        <div class="strokes-line">${h.strokes} stroke${h.strokes === 1 ? '' : 's'} on a par ${h.par}</div>
         <div class="choice" style="grid-template-columns:1fr">
-          <button class="btn btn-primary btn-lg" id="nextBtn">${mode !== 'daily' ? 'Next practice hole ›' : last ? 'See your scorecard ›' : `Hole ${h.number + 1} ›`}</button>
+          <button class="btn btn-primary btn-lg" id="nextBtn">${mode !== 'daily' ? 'Next practice hole ›' : last ? 'See your scorecard ›' : `Next hole ›`}</button>
         </div>
+        <div id="topAnswers" style="text-align:left;margin-top:14px"></div>
       </div>`;
+    if (isRarest && res && !res.celebrated) { res.celebrated = true; toast('Achievement: The Exclusive Answer', { gold: true, ms: 3200 }); }
     $('#nextBtn', root).focus({ preventScroll: true });
     $('#nextBtn', root).addEventListener('click', async () => {
       sfx.ui();
       if (mode !== 'daily') {
-        session = newPracticeSession(service, cfg, practiceCategory, [q().id], round().attacksLeft);
+        session = newPracticeSession(service, cfg, practiceCategory, [q().id], 0);
         daily = session.daily;
         setupHole(); questionPanel(); return;
       }
@@ -367,6 +344,16 @@ export async function mountGame(root, { service, cfg, mode = 'daily', practiceCa
       if (round().finished) { onFinish?.(round()); return; }
       setupHole(); questionPanel();
     });
+    // Most common answers underneath, once the hole is banked
+    let rv = null;
+    try { rv = await session.reveal(); } catch { /* not available — just skip the list */ }
+    const box = $('#topAnswers', root);
+    if (!rv || !box) return;
+    const mine = h.best?.key;
+    box.innerHTML = `
+      <div class="muted" style="font-size:14px">Most common answers${rv.estimated ? ' (estimated)' : ''}</div>
+      <ul class="toplist">${rv.top.map(t => `<li class="${t.key === mine ? 'you' : ''}"><span>${esc(t.canonical)}${t.key === mine ? ' · you' : ''}</span><span>${fmtShare(t.share)}</span></li>`).join('')}</ul>
+      <p class="est">${rv.total} accepted answers · the exclusive best answer is revealed when your round ends${rv.source ? ` · Source: ${esc(rv.source)}` : ''}</p>`;
   }
 
   // ───────────── Start / resume ─────────────
@@ -396,7 +383,7 @@ function newPracticeSession(service, cfg, category, exclude, attacksLeft = null)
   const qq = service.practiceQuestion(category, exclude);
   const par = { 1: 3, 2: 4, 3: 4, 4: 5 }[qq.difficulty] || 4;
   const daily = { date: 'practice', number: 0, courseId: 'range', holes: [{ par, questionId: qq.id }], questions: [qq] };
-  const pcfg = { ...cfg, attacksPerRound: 3 };
+  const pcfg = { ...cfg, attacksPerRound: 0 };
   const s = new LocalSession({ service, cfg: pcfg, daily, mode: 'practice' });
   if (attacksLeft != null) s.round.attacksLeft = attacksLeft > 0 ? attacksLeft : 3; // refill after running out
   return s;

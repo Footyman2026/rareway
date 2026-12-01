@@ -48,10 +48,10 @@ function configForm(c) {
     <h3>Rarity ranking</h3>
     <div class="form-row"><label for="r-method">Methodology</label><select id="r-method">${Object.entries(METHODS).map(([k, v]) => `<option value="${k}" ${c.rarityMethod === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></div>
     ${num('r-prior', 'Weight of the estimate (virtual plays)', c.smoothingPrior, 'min="0"', 'Blended method only')}
-    <h3>Timer and mulligan</h3>
+    <h3>Timer</h3>
     ${num('t-clock', 'Question timer (seconds)', c.shotClock, 'min="5" max="120"')}
     ${num('t-tout', 'Out of time / skip (strokes over par)', c.timeoutRel, 'min="1" max="6"', 'Triple bogey = 3')}
-    ${num('t-atk', 'Mulligans per round', c.attacksPerRound, 'min="0" max="9"')}
+    ${num('t-atk', 'Mulligans per round (0 = off, the current design)', c.attacksPerRound, 'min="0" max="9"')}
     ${num('t-mpen', 'Mulligan not rarer / repeated / out of time (+ strokes)', c.attackSameOrWorsePenalty, 'min="0" max="3"')}
     ${num('t-mrel', 'Mulligan allowed from (strokes vs par, 0 = par or worse)', c.mulliganMinRel, 'min="-3" max="3"')}
     <h3>Animation length (seconds)</h3>
