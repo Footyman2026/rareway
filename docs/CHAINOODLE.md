@@ -8,8 +8,9 @@
 > infrastructure are unchanged.
 
 **30 seconds. 5 answers. 1 perfect chain.** Prototype for founder testing at
-`https://footyman2026.github.io/rareway/chain/` (add `?demo=1` for the offline demo).
-Rareway stays live at `/rareway/` until Chainoodle is approved; the pre-transformation
+`https://chainoodle.com/` (add `?demo=1` for the offline demo; `#/test` plays the test round).
+Rareway stays live at `https://chainoodle.com/rareway/`; old `footyman2026.github.io/rareway/`
+links forward to the custom domain. The pre-transformation
 code is preserved on branch **`rareway-legacy`**.
 
 ## What was reused (not rebuilt)
