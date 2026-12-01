@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """
-SQL tests for Chain Reaction (supabase/chain.sql), on a fresh database with the real
+SQL tests for Chainoodle (supabase/chain.sql + the Chainoodle bank and audit), on a fresh database with the real
 Rareway schema, functions, factory, seed and grants underneath.
 
-Checks scheduling (1 easy / 3 moderate / 1 challenging, eligibility), frozen snapshots
+Checks scheduling (Easy, Easy, Moderate, Easy, Moderate; a Challenging day in five; only
+audited questions), frozen snapshots
 (exactly one mythical per question), the server clock (deadline, grace, refresh-safe,
 expiry), submissions (points = base × multiplier half-up, bonus on the fifth, duplicates
 and aliases, unrecognised answers, ambiguous, closed rounds), one attempt per day, results,
@@ -31,6 +32,11 @@ def main():
     check('chain.sql applies', r.returncode == 0, r.stderr[-600:])
     r = T.sh(['psql', '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-d', T.DB, '-f', str(ROOT / 'supabase/chain.sql')])
     check('chain.sql is re-runnable', r.returncode == 0, r.stderr[-600:])
+    for f in sorted((ROOT / 'supabase').glob('chainoodle_bank_*.sql')) + [ROOT / 'supabase/chainoodle_audit.sql']:
+        r = T.sh(['psql', '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-d', T.DB, '-f', str(f)])
+        check(f'{f.name} applies', r.returncode == 0, r.stderr[-600:])
+    n = psql("select count(*) filter (where cr_status = 'approved'), count(*) filter (where id like 'cn-%' and active) from questions;")
+    check('107 approved for Chainoodle; new questions stay out of Rareway', n[0].split('|') == ['107', '0'] if '|' in n[0] else n[:2] == ['107', '0'], n)
     U1, U2, U3 = (str(uuid.uuid4()) for _ in range(3))
     today = psql('select rw_today();')[0]
 
@@ -38,13 +44,19 @@ def main():
     d = rpc('cr_get_daily', 'null', user=U1)
     check('five categories, no question text before play', len(d['categories']) == 5 and 'question' not in json.dumps(d['categories']), json.dumps(d)[:300])
     diffs = [c['difficulty'] for c in d['categories']]
-    check('1 easy, 3 moderate, 1 more challenging', diffs[0] == 1 and diffs[1:4] == [2, 2, 2] and diffs[4] >= 3, diffs)
+    day = int(psql("select rw_today() - date '2026-12-01';")[0])
+    want = [1, 1, 2, 1, 3] if day % 5 == 4 else [1, 1, 2, 1, 2]
+    check('Easy, Easy, Moderate, Easy, Moderate (Challenging last one day in five)', diffs == want, diffs)
+    check('only audited Chainoodle questions are scheduled', psql("select count(*) from cr_challenge_questions x join questions q on q.id = x.question_id where q.cr_status is distinct from 'approved';")[0] == '0')
+    mix5 = rpc('cr_admin_schedule', f"date '2026-12-05'", role='service_role')
+    check('1 in 5 days has a Challenging question last', [x['difficulty'] for x in mix5['questions']] == [1, 1, 2, 1, 3], [x['difficulty'] for x in mix5['questions']])
+    check('players see the Chainoodle wording', all(len(x['text'].split()) <= 9 for x in mix5['questions']), [x['text'] for x in mix5['questions']])
     check('different categories', len({c['category'] for c in d['categories']}) == 5, [c['category'] for c in d['categories']])
     check('achievable maximum calculated', 0 < d['maxTotal'] <= 3590, d['maxTotal'])
     bad = psql("select count(*) from (select question_id from cr_snapshots group by question_id having count(*) filter (where tier = 'mythical') <> 1) x;")[0]
     check('exactly one mythical per question', bad == '0')
-    small = psql("select count(*) from cr_challenge_questions q where (select count(*) from valid_answers v where v.question_id = q.question_id) < 30;")[0]
-    check('every scheduled question has 30+ answers', small == '0')
+    small = psql("select count(*) from cr_challenge_questions q where (select count(*) from valid_answers v where v.question_id = q.question_id and v.active) < 25;")[0]
+    check('every scheduled question has 25+ answers', small == '0')
     check('players cannot read snapshots or answers', psql("set role authenticated; select count(*) from cr_snapshots;", ok=False)[1].returncode != 0)
 
     # ── One attempt, rounds in order, server clock ──

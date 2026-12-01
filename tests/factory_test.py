@@ -57,5 +57,19 @@ class Core(unittest.TestCase):
         self.assertEqual(grade(q), 4)                                    # no obvious answers at all
 
 
+
+class ChainoodleWording(unittest.TestCase):
+    """factory/accessibility.py must agree with js/engine/accessibility.js."""
+    CASES = ['Name a fruit', 'Name a town or city in Africa with over 20,000 people', 'Name a species of mammal (common name)',
+             'Name a UK Prime Minister who held office at any time between 1945 and 2025', 'Name a famous writer',
+             'Name a band or musical group formed in the 1960s', 'Name a letter of the Greek alphabet', 'Name something you find in a kitchen']
+
+    def test_parity_with_browser_rules(self):
+        from factory.accessibility import text_problems
+        js = subprocess.run(['node', '--input-type=module', '-e',
+            "import('./js/engine/accessibility.js').then(m => console.log(JSON.stringify(" + json.dumps(self.CASES) + ".map(t => m.textProblems(t)))))"],
+            capture_output=True, text=True, check=True, cwd=ROOT)
+        self.assertEqual(json.loads(js.stdout), [text_problems(t) for t in self.CASES])
+
 if __name__ == '__main__':
     unittest.main()

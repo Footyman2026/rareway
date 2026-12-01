@@ -224,8 +224,10 @@ def main():
     check('after the round: full lists with exactly one rarest each', len(ra['holes']) == 9 and all(sum(1 for a in x['answers'] if a['rarest']) == 1 for x in ra['holes']))
 
     js_strokes = node(f"""
-      import {{ DEFAULT_CONFIG as cfg }} from './js/engine/config.js';
+      import {{ DEFAULT_CONFIG }} from './js/engine/config.js';
       import {{ newRound, applyInitial, applyAttack }} from './js/engine/scoring.js';
+      // the test database still allows mulligans (the browser default is now 0): replay the server's log as played
+      const cfg = {{ ...DEFAULT_CONFIG, attacksPerRound: 99 }};
       const log = {json.dumps(log)};
       const r = newRound({{ date: 'x', number: 1, courseId: 'c', holes: log.map(([par]) => ({{ par, questionId: 'q' }})), cfg }});
       log.forEach(([par, ev], i) => ev.forEach((e, j) => {{

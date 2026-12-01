@@ -47,10 +47,40 @@ Golf UI, scoring, handicaps and terminology are not used in `/chain/`.
 - `python3 tests/chain_sql_test.py` — 44 database tests (scheduling, frozen snapshots, server clock and grace, scoring parity with JS, duplicates, one attempt, results, leaderboard, friend challenges, admin, analytics, security).
 - Playwright: full five-round games on a 390×844 phone and 1280-wide desktop (demo mode), practice, every page.
 
+## Question difficulty rebalance (1 Dec 2026)
+Early testers found the questions too hard. Chainoodle is now a casual game: difficulty comes from
+recalling five answers, finding rare ones, ordering them and beating friends — not from specialist
+wording. Details and figures: [CHAINOODLE_QUESTIONS.md](CHAINOODLE_QUESTIONS.md); every question's
+decision: [chainoodle-question-audit.csv](chainoodle-question-audit.csv).
+
+- **Rules** (`js/engine/accessibility.js`, mirrored in `factory/accessibility.py`): ≤ 9 words / 48
+  characters; no numbers, dates, thresholds, brackets or specialist terms; ≥ 15 recognisable answers;
+  ≥ 5 answers a casual player recalls in 30 s; ≥ 25 answers in all; one recognisable Mythical.
+- **Grading by recall, not list size.** Answer weights are the estimated % of casual players naming
+  each answer within 30 s; "core recall" decides Easy / Moderate / Challenging. Editorial estimates
+  until real rounds exist — then recalibrate from accepted-answers-per-question in the analytics.
+- **New bank:** 100 questions (`data/chainoodle/`), 13,000+ answers, 4,700+ coverage probes
+  (`tests/chainoodle_probes.mjs`) through the real matcher; big existing lists reused for coverage.
+- **Audit:** all 300 existing questions classified — 7 approved (plainer wording), 43 superseded by a
+  new question, 250 quarantined. Nothing deleted; Rareway unchanged. Factory questions need an
+  editorial recall grade before Chainoodle can use them (`questions.cr_status`, `cr_difficulty`).
+- **Daily mix:** Easy, Easy, Moderate, Easy, Moderate; one day in five the last is Challenging.
+  Same rule in the demo (`chain/js/services.js`) and on the server (`cr_schedule_day`).
+- **Scoring unchanged** (tiers, points, multipliers, bonus), so one change can be measured at a time.
+  The Mythical candidate pool is limited to recognisable answers (`cr_pool`), in line with Revision 5.
+- **Test round:** `/chain/?demo=1#/test` — Name a fruit · an animal beginning with S · a board game ·
+  a Disney film · a festival or celebration (3 Easy, 2 Moderate).
+- **Database:** `supabase/chain.sql` (updated), then `chainoodle_bank_1.sql`, `chainoodle_bank_2.sql`,
+  `chainoodle_audit.sql`. Regenerate with `node tools/chainoodle_sql.mjs`. New questions are stored
+  inactive for Rareway (`chainoodle-only`).
+- **Not done:** Challenging share is 9% (target 10%); weights are estimates; the live database is not
+  updated until the online game is approved; Factory lists (e.g. "Name a famous writer") need
+  familiarity weighting before they can join.
+
 ## Outstanding / not done yet
 - **Live database**: `supabase/chain.sql` must be applied (awaiting approval). Until then the site falls back to the offline demo automatically.
 - **Name/trademark**: "Chainoodle" is the working brand. Trademark (UK IPO, EUIPO, USPTO), domain and social-handle checks are still to do; until then everything is driven from `chain/brand.json`.
-- **Question coverage**: the pool is Nature/Geography-heavy; more checked everyday lists are needed (see the month-of-questions plan).
+- **Question coverage**: rebalanced 1 Dec 2026 (100 accessible questions across nine categories); more batches needed for a month of fresh days.
 - **Email/social accounts**, push reminders and a domain are not set up (budget: £0 spent). The game now has a web manifest and icons, so it can be added to a home screen, but there is no offline service worker.
 - Practice may occasionally use a question that also appears in a daily challenge (the browser can't see the server's schedule).
 - Animation timings follow the brief's targets but haven't been measured on a low-end phone.

@@ -27,7 +27,7 @@ export async function mountGame(root, { service, state, onFinished, practice = f
   function header(r) {
     return `<div class="hud">
       <div class="hud-round"><span class="k">Round</span> <b>${r ? r.position : st.rounds.length}</b><span class="k"> of ${st.rounds.length}</span></div>
-      <div class="hud-total"><span class="k">${practice ? 'Practice' : 'Total'}</span> <b id="total">${fmt(runningTotal())}</b></div>
+      <div class="hud-total"><span class="k">${practice ? (st.label || 'Practice') : 'Total'}</span> <b id="total">${fmt(runningTotal())}</b></div>
     </div>`;
   }
 
@@ -46,7 +46,7 @@ export async function mountGame(root, { service, state, onFinished, practice = f
           <div class="lobby-score"><b>${fmt(prev.score + prev.bonus)}</b> <span>points · ${prev.answers}/${cfg().maxAnswers} links${prev.bonus ? ' · perfect chain' : ''}</span></div>
           <ul class="mini-links">${prev.links.map(l => `<li class="t-${l.tier}"><span>${esc(l.canonical)}</span><span>${TIER_ICON[l.tier]} ${TIER_LABEL[l.tier]}</span><span>+${l.points}</span></li>`).join('')}</ul>
           ${prev.reveal ? `<p class="reveal-note">Mythical answer: <b>${esc(prev.reveal.mythical)}</b> · most common: ${prev.reveal.top.map(t => esc(t.canonical)).join(', ')}</p>` : ''}` : `
-          <div class="kicker">${practice ? 'Practice' : `Challenge #${st.number}`}</div>
+          <div class="kicker">${practice ? (st.label || 'Practice') : `Challenge #${st.number}`}</div>
           <h2 class="lobby-title">Five rounds. Thirty seconds each.</h2>
           <p class="muted">Type up to five answers per question. Each answer links the chain — the rarer it is, the more it’s worth, and every link raises the multiplier for the next.</p>`}
         <div class="next-up"><span class="k">Next</span> <b>Round ${r.position}</b> · ${esc(r.category)} · ${DIFF[r.difficulty] || ''}</div>

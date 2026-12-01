@@ -1,0 +1,401 @@
+id,origin,decision,difficulty,question (as stored),question (Chainoodle wording),answers,reason
+cn-fruit,Chainoodle new,approved,Easy,Name a fruit,Name a fruit,120,Core recall 6.32 answers; 18 answers 1 in 10 players would name; 120 recognisable
+cn-vegetable,Chainoodle new,approved,Easy,Name a vegetable,Name a vegetable,112,Core recall 6.27 answers; 23 answers 1 in 10 players would name; 111 recognisable
+cn-pizza-topping,Chainoodle new,approved,Easy,Name a pizza topping,Name a pizza topping,122,Core recall 4.58 answers; 15 answers 1 in 10 players would name; 121 recognisable
+cn-chocolate-bar,Chainoodle new,approved,Easy,Name a chocolate bar,Name a chocolate bar,127,Core recall 5.68 answers; 19 answers 1 in 10 players would name; 109 recognisable
+cn-sandwich,Chainoodle new,approved,Easy,Name a type of sandwich,Name a type of sandwich,142,Core recall 4.54 answers; 18 answers 1 in 10 players would name; 138 recognisable
+cn-fast-food,Chainoodle new,approved,Moderate,Name a fast-food chain,Name a fast-food chain,119,Core recall 4.49 answers; 12 answers 1 in 10 players would name; 85 recognisable
+cn-breakfast,Chainoodle new,approved,Easy,Name a breakfast food,Name a breakfast food,128,Core recall 4.9 answers; 18 answers 1 in 10 players would name; 106 recognisable
+cn-cheese,Chainoodle new,approved,Moderate,Name a type of cheese,Name a type of cheese,140,Core recall 3.95 answers; 13 answers 1 in 10 players would name; 98 recognisable
+cn-hot-drink,Chainoodle new,approved,Moderate,Name a hot drink,Name a hot drink,98,Core recall 4.13 answers; 11 answers 1 in 10 players would name; 67 recognisable
+cn-soft-drink,Chainoodle new,approved,Moderate,Name a fizzy drink,Name a fizzy drink,108,Core recall 3.85 answers; 11 answers 1 in 10 players would name; 71 recognisable
+cn-ice-cream,Chainoodle new,approved,Moderate,Name an ice cream flavour,Name an ice cream flavour,120,Core recall 4.22 answers; 14 answers 1 in 10 players would name; 81 recognisable
+cn-cake,Chainoodle new,approved,Challenging,Name a type of cake,Name a type of cake,120,Core recall 3.21 answers; 14 answers 1 in 10 players would name; 87 recognisable
+cn-dessert,Chainoodle new,approved,Easy,Name a dessert,Name a dessert,132,Core recall 4.77 answers; 19 answers 1 in 10 players would name; 115 recognisable
+cn-herb-spice,Chainoodle new,approved,Moderate,Name a herb or spice,Name a herb or spice,121,Core recall 4.4 answers; 20 answers 1 in 10 players would name; 75 recognisable
+cn-pasta,Chainoodle new,approved,Moderate,Name a type of pasta,Name a type of pasta,62,Core recall 3.9 answers; 14 answers 1 in 10 players would name; 31 recognisable
+cn-sweet,Chainoodle new,approved,Moderate,Name a sweet or candy,Name a sweet or candy,139,Core recall 3.57 answers; 19 answers 1 in 10 players would name; 120 recognisable
+cn-soup,Chainoodle new,approved,Moderate,Name a type of soup,Name a type of soup,118,Core recall 3.55 answers; 13 answers 1 in 10 players would name; 80 recognisable
+cn-nut,Chainoodle new,approved,Moderate,Name a nut you can eat,Name a nut you can eat,46,Core recall 3.92 answers; 12 answers 1 in 10 players would name; 23 recognisable
+cn-animal,Chainoodle new,approved,Easy,Name an animal,Name an animal,378,Core recall 9.4 answers; 30 answers 1 in 10 players would name; 67 recognisable
+cn-animal-s,Chainoodle new,approved,Easy,Name an animal beginning with S,Name an animal beginning with S,132,Core recall 5.54 answers; 19 answers 1 in 10 players would name; 50 recognisable
+cn-animal-b,Chainoodle new,approved,Challenging,Name an animal beginning with B,Name an animal beginning with B,108,Core recall 3.44 answers; 12 answers 1 in 10 players would name; 48 recognisable
+cn-animal-c,Chainoodle new,approved,Moderate,Name an animal beginning with C,Name an animal beginning with C,93,Core recall 4.17 answers; 13 answers 1 in 10 players would name; 47 recognisable
+cn-dog-breed,Chainoodle new,approved,Easy,Name a dog breed,Name a dog breed,152,Core recall 6.08 answers; 24 answers 1 in 10 players would name; 73 recognisable
+cn-bird,Chainoodle new,approved,Easy,Name a bird,Name a bird,209,Core recall 5.4 answers; 19 answers 1 in 10 players would name; 51 recognisable
+cn-sea-creature,Chainoodle new,approved,Easy,Name something that lives in the sea,Name something that lives in the sea,163,Core recall 5.04 answers; 15 answers 1 in 10 players would name; 50 recognisable
+cn-creepy-crawly,Chainoodle new,approved,Easy,Name a bug or creepy-crawly,Name a bug or creepy-crawly,154,Core recall 6.04 answers; 23 answers 1 in 10 players would name; 88 recognisable
+cn-farm-animal,Chainoodle new,approved,Easy,Name a farm animal,Name a farm animal,102,Core recall 5.11 answers; 14 answers 1 in 10 players would name; 63 recognisable
+cn-pet,Chainoodle new,approved,Easy,Name a pet,Name a pet,99,Core recall 5.08 answers; 17 answers 1 in 10 players would name; 58 recognisable
+cn-african-animal,Chainoodle new,approved,Easy,Name an African animal,Name an African animal,111,Core recall 6.66 answers; 20 answers 1 in 10 players would name; 59 recognisable
+cn-flower,Chainoodle new,approved,Moderate,Name a flower,Name a flower,139,Core recall 4.01 answers; 13 answers 1 in 10 players would name; 42 recognisable
+cn-tree,Chainoodle new,approved,Easy,Name a type of tree,Name a type of tree,119,Core recall 4.55 answers; 18 answers 1 in 10 players would name; 79 recognisable
+cn-weather,Chainoodle new,approved,Easy,Name a type of weather,Name a type of weather,99,Core recall 5.96 answers; 18 answers 1 in 10 players would name; 60 recognisable
+cn-kitchen,Chainoodle new,approved,Easy,Name something you find in a kitchen,Name something you find in a kitchen,458,Core recall 6.04 answers; 21 answers 1 in 10 players would name; 127 recognisable
+cn-bathroom,Chainoodle new,approved,Easy,Name something you find in a bathroom,Name something you find in a bathroom,84,Core recall 5.68 answers; 13 answers 1 in 10 players would name; 76 recognisable
+cn-bedroom,Chainoodle new,approved,Moderate,Name something you find in a bedroom,Name something you find in a bedroom,82,Core recall 4.35 answers; 15 answers 1 in 10 players would name; 70 recognisable
+cn-garden,Chainoodle new,approved,Easy,Name something you find in a garden,Name something you find in a garden,102,Core recall 5.06 answers; 20 answers 1 in 10 players would name; 93 recognisable
+cn-school,Chainoodle new,approved,Easy,Name something you find in a school,Name something you find in a school,92,Core recall 4.84 answers; 16 answers 1 in 10 players would name; 77 recognisable
+cn-office,Chainoodle new,approved,Moderate,Name something you find in an office,Name something you find in an office,95,Core recall 4.48 answers; 17 answers 1 in 10 players would name; 75 recognisable
+cn-beach,Chainoodle new,approved,Easy,Name something you find at the beach,Name something you find at the beach,88,Core recall 4.59 answers; 17 answers 1 in 10 players would name; 77 recognisable
+cn-holiday,Chainoodle new,approved,Easy,Name something you take on holiday,Name something you take on holiday,89,Core recall 4.86 answers; 17 answers 1 in 10 players would name; 81 recognisable
+cn-wheels,Chainoodle new,approved,Easy,Name something that has wheels,Name something that has wheels,103,Core recall 5.24 answers; 18 answers 1 in 10 players would name; 82 recognisable
+cn-wood,Chainoodle new,approved,Moderate,Name something made of wood,Name something made of wood,143,Core recall 3.82 answers; 15 answers 1 in 10 players would name; 120 recognisable
+cn-flies,Chainoodle new,approved,Easy,Name something that flies,Name something that flies,320,Core recall 5.1 answers; 18 answers 1 in 10 players would name; 177 recognisable
+cn-tool,Chainoodle new,approved,Moderate,Name a tool,Name a tool,126,Core recall 4.38 answers; 11 answers 1 in 10 players would name; 97 recognisable
+cn-furniture,Chainoodle new,approved,Easy,Name a piece of furniture,Name a piece of furniture,91,Core recall 4.89 answers; 13 answers 1 in 10 players would name; 31 recognisable
+cn-clothing,Chainoodle new,approved,Easy,Name an item of clothing,Name an item of clothing,196,Core recall 7 answers; 21 answers 1 in 10 players would name; 60 recognisable
+cn-party,Chainoodle new,approved,Moderate,Name something you find at a party,Name something you find at a party,100,Core recall 3.98 answers; 13 answers 1 in 10 players would name; 93 recognisable
+cn-funfair,Chainoodle new,approved,Moderate,Name something you find at a funfair,Name something you find at a funfair,87,Core recall 3.6 answers; 14 answers 1 in 10 players would name; 66 recognisable
+cn-country,Chainoodle new,approved,Easy,Name a country,Name a country,200,Core recall 6.94 answers; 22 answers 1 in 10 players would name; 56 recognisable
+cn-europe,Chainoodle new,approved,Easy,Name a country in Europe,Name a country in Europe,59,Core recall 6.61 answers; 22 answers 1 in 10 players would name; 51 recognisable
+cn-asia,Chainoodle new,approved,Moderate,Name a country in Asia,Name a country in Asia,52,Core recall 4.3 answers; 12 answers 1 in 10 players would name; 37 recognisable
+cn-africa,Chainoodle new,approved,Moderate,Name a country in Africa,Name a country in Africa,54,Core recall 3.94 answers; 14 answers 1 in 10 players would name; 29 recognisable
+cn-capital,Chainoodle new,approved,Easy,Name a capital city,Name a capital city,199,Core recall 6.25 answers; 23 answers 1 in 10 players would name; 159 recognisable
+cn-us-state,Chainoodle new,approved,Moderate,Name a US state,Name a US state,50,Core recall 4.23 answers; 12 answers 1 in 10 players would name; 30 recognisable
+cn-uk-place,Chainoodle new,approved,Easy,Name a UK town or city,Name a UK town or city,245,Core recall 4.76 answers; 17 answers 1 in 10 players would name; 37 recognisable
+cn-us-city,Chainoodle new,approved,Easy,Name an American city,Name an American city,170,Core recall 5.02 answers; 19 answers 1 in 10 players would name; 104 recognisable
+cn-landmark,Chainoodle new,approved,Easy,Name a famous landmark,Name a famous landmark,218,Core recall 5.66 answers; 19 answers 1 in 10 players would name; 158 recognisable
+cn-mountain,Chainoodle new,approved,Challenging,Name a mountain,Name a mountain,141,Core recall 3.1 answers; 11 answers 1 in 10 players would name; 59 recognisable
+cn-river,Chainoodle new,approved,Moderate,Name a river,Name a river,204,Core recall 3.87 answers; 12 answers 1 in 10 players would name; 124 recognisable
+cn-disney-film,Chainoodle new,approved,Easy,Name a Disney film,Name a Disney film,183,Core recall 7.39 answers; 26 answers 1 in 10 players would name; 114 recognisable
+cn-superhero,Chainoodle new,approved,Easy,Name a superhero,Name a superhero,142,Core recall 5.42 answers; 18 answers 1 in 10 players would name; 102 recognisable
+cn-cartoon,Chainoodle new,approved,Easy,Name a cartoon character,Name a cartoon character,200,Core recall 5.43 answers; 23 answers 1 in 10 players would name; 175 recognisable
+cn-harry-potter,Chainoodle new,approved,Easy,Name a Harry Potter character,Name a Harry Potter character,132,Core recall 4.76 answers; 14 answers 1 in 10 players would name; 90 recognisable
+cn-star-wars,Chainoodle new,approved,Easy,Name a Star Wars character,Name a Star Wars character,125,Core recall 5.1 answers; 16 answers 1 in 10 players would name; 58 recognisable
+cn-simpsons,Chainoodle new,approved,Moderate,Name a Simpsons character,Name a Simpsons character,99,Core recall 4.48 answers; 17 answers 1 in 10 players would name; 65 recognisable
+cn-fairy-tale,Chainoodle new,approved,Easy,Name a fairy tale,Name a fairy tale,87,Core recall 4.9 answers; 16 answers 1 in 10 players would name; 57 recognisable
+cn-nursery-rhyme,Chainoodle new,approved,Easy,Name a nursery rhyme,Name a nursery rhyme,87,Core recall 5.7 answers; 18 answers 1 in 10 players would name; 79 recognisable
+cn-bond-film,Chainoodle new,approved,Moderate,Name a James Bond film,Name a James Bond film,26,Core recall 3.78 answers; 20 answers 1 in 10 players would name; 26 recognisable
+cn-instrument,Chainoodle new,approved,Easy,Name a musical instrument,Name a musical instrument,145,Core recall 6.04 answers; 17 answers 1 in 10 players would name; 40 recognisable
+cn-christmas-song,Chainoodle new,approved,Easy,Name a Christmas song,Name a Christmas song,98,Core recall 4.66 answers; 20 answers 1 in 10 players would name; 80 recognisable
+cn-band,Chainoodle new,approved,Easy,Name a famous band,Name a famous band,172,Core recall 4.97 answers; 17 answers 1 in 10 players would name; 168 recognisable
+cn-dance,Chainoodle new,approved,Easy,Name a type of dance,Name a type of dance,115,Core recall 4.72 answers; 20 answers 1 in 10 players would name; 94 recognisable
+cn-singer,Chainoodle new,approved,Easy,Name a famous singer,Name a famous singer,143,Core recall 6.66 answers; 30 answers 1 in 10 players would name; 140 recognisable
+cn-olympic-sport,Chainoodle new,approved,Easy,Name an Olympic sport,Name an Olympic sport,95,Core recall 5.1 answers; 18 answers 1 in 10 players would name; 81 recognisable
+cn-sport,Chainoodle new,approved,Easy,Name a sport,Name a sport,174,Core recall 5.34 answers; 17 answers 1 in 10 players would name; 40 recognisable
+cn-football-club,Chainoodle new,approved,Easy,Name a football club,Name a football club,152,Core recall 5.17 answers; 17 answers 1 in 10 players would name; 114 recognisable
+cn-footballer,Chainoodle new,approved,Easy,Name a famous footballer,Name a famous footballer,167,Core recall 4.84 answers; 16 answers 1 in 10 players would name; 155 recognisable
+cn-board-game,Chainoodle new,approved,Moderate,Name a board game,Name a board game,117,Core recall 3.97 answers; 13 answers 1 in 10 players would name; 74 recognisable
+cn-card-game,Chainoodle new,approved,Challenging,Name a card game,Name a card game,86,Core recall 3.3 answers; 11 answers 1 in 10 players would name; 57 recognisable
+cn-video-game,Chainoodle new,approved,Moderate,Name a video game,Name a video game,133,Core recall 3.64 answers; 16 answers 1 in 10 players would name; 110 recognisable
+cn-toy,Chainoodle new,approved,Moderate,Name a toy,Name a toy,129,Core recall 3.5 answers; 12 answers 1 in 10 players would name; 102 recognisable
+cn-playground-game,Chainoodle new,approved,Challenging,Name a playground game,Name a playground game,94,Core recall 3.02 answers; 11 answers 1 in 10 players would name; 82 recognisable
+cn-job,Chainoodle new,approved,Easy,Name a job,Name a job,273,Core recall 5.76 answers; 21 answers 1 in 10 players would name; 55 recognisable
+cn-scientist,Chainoodle new,approved,Moderate,Name a famous scientist,Name a famous scientist,116,Core recall 3.5 answers; 9 answers 1 in 10 players would name; 86 recognisable
+cn-artist,Chainoodle new,approved,Moderate,Name a famous artist,Name a famous artist,104,Core recall 3.52 answers; 10 answers 1 in 10 players would name; 91 recognisable
+cn-greek-god,Chainoodle new,approved,Moderate,Name a Greek god or goddess,Name a Greek god or goddess,80,Core recall 4.22 answers; 13 answers 1 in 10 players would name; 42 recognisable
+cn-language,Chainoodle new,approved,Easy,Name a language,Name a language,119,Core recall 5.09 answers; 15 answers 1 in 10 players would name; 76 recognisable
+cn-celebration,Chainoodle new,approved,Moderate,Name a festival or celebration,Name a festival or celebration,108,Core recall 4.46 answers; 14 answers 1 in 10 players would name; 91 recognisable
+cn-mythical-creature,Chainoodle new,approved,Easy,Name a mythical creature,Name a mythical creature,110,Core recall 5.6 answers; 22 answers 1 in 10 players would name; 91 recognisable
+cn-body,Chainoodle new,approved,Easy,Name a part of the body,Name a part of the body,151,Core recall 6.52 answers; 21 answers 1 in 10 players would name; 57 recognisable
+cn-colour,Chainoodle new,approved,Easy,Name a colour,Name a colour,142,Core recall 5.82 answers; 13 answers 1 in 10 players would name; 30 recognisable
+cn-shape,Chainoodle new,approved,Easy,Name a shape,Name a shape,67,Core recall 5.76 answers; 17 answers 1 in 10 players would name; 55 recognisable
+cn-rhymes-cat,Chainoodle new,approved,Easy,Name a word that rhymes with cat,Name a word that rhymes with cat,95,Core recall 5.86 answers; 16 answers 1 in 10 players would name; 61 recognisable
+cn-car-brand,Chainoodle new,approved,Easy,Name a car manufacturer,Name a car manufacturer,116,Core recall 7.24 answers; 27 answers 1 in 10 players would name; 83 recognisable
+cn-clothing-brand,Chainoodle new,approved,Easy,Name a clothing brand,Name a clothing brand,146,Core recall 5.26 answers; 24 answers 1 in 10 players would name; 131 recognisable
+cn-social-app,Chainoodle new,approved,Moderate,Name a social media app,Name a social media app,77,Core recall 4.08 answers; 10 answers 1 in 10 players would name; 44 recognisable
+cn-supermarket,Chainoodle new,approved,Easy,Name a supermarket,Name a supermarket,104,Core recall 4.56 answers; 12 answers 1 in 10 players would name; 72 recognisable
+cn-hobby,Chainoodle new,approved,Easy,Name a hobby,Name a hobby,174,Core recall 4.52 answers; 17 answers 1 in 10 players would name; 34 recognisable
+cn-transport,Chainoodle new,approved,Easy,Name a form of transport,Name a form of transport,164,Core recall 5.08 answers; 15 answers 1 in 10 players would name; 46 recognisable
+cn-element,Chainoodle new,approved,Moderate,Name a chemical element,Name a chemical element,118,Core recall 3.85 answers; 10 answers 1 in 10 players would name; 27 recognisable
+geo-oceans,Rareway hand-written,quarantined,,Name one of the world’s five oceans,,5,Only 5 accepted answers — too few for a five-answer chain
+geo-continents,Rareway hand-written,quarantined,,Name one of the seven continents,,7,Only 7 accepted answers — too few for a five-answer chain
+geo-great-lakes,Rareway hand-written,quarantined,,Name one of the Great Lakes of North America,,5,Only 5 accepted answers — too few for a five-answer chain
+geo-eu-capitals,Rareway hand-written,quarantined,,Name the capital city of a European Union member state,,27,Wording: too long (10 words; max 9); too long (54 characters; max 48); uses specialist or technical framing
+geo-m-countries,Rareway hand-written,quarantined,,Name a UN member country beginning with the letter M,,18,Wording: too long (10 words; max 9); too long (52 characters; max 48); uses specialist or technical framing · Letter variant with a thin answer list (most valid answers would be rejected) · Only 18 accepted answers — too few for a five-answer chain
+geo-south-america,Rareway hand-written,quarantined,,Name a sovereign country in South America,,12,Wording: uses specialist or technical framing · Only 12 accepted answers — too few for a five-answer chain
+geo-germany-borders,Rareway hand-written,quarantined,,Name a country that shares a land border with Germany,,9,Wording: too long (10 words; max 9); too long (53 characters; max 48) · Only 9 accepted answers — too few for a five-answer chain
+geo-us-states,Rareway hand-written,superseded,,Name a US state,,50,"Covered by cn-us-state (fuller list, recall-weighted)"
+geo-n-states,Rareway hand-written,quarantined,,Name a US state beginning with the letter N,,8,Letter variant with a thin answer list (most valid answers would be rejected) · Only 8 accepted answers — too few for a five-answer chain
+geo-africa,Rareway hand-written,superseded,,Name a UN member country in Africa,,54,"Covered by cn-africa (fuller list, recall-weighted)"
+geo-uk-national-parks,Rareway hand-written,quarantined,,Name a national park in England (including the Broads),,10,"Wording: too long (54 characters; max 48); has a bracketed qualifier; has a date limit, threshold or exception · Only 10 accepted answers — too few for a five-answer chain"
+geo-scottish-cities,Rareway hand-written,quarantined,,Name one of Scotland’s eight cities,,8,Only 8 accepted answers — too few for a five-answer chain
+geo-welsh-cities,Rareway hand-written,quarantined,,Name one of the seven cities in Wales,,7,Only 7 accepted answers — too few for a five-answer chain
+geo-london-boroughs,Rareway hand-written,quarantined,,Name one of the 32 London boroughs,,32,Local knowledge and a number in the wording · Wording: contains a number or date
+geo-tube-lines,Rareway hand-written,quarantined,,Name a London Underground line (not the Elizabeth line or Overground),,11,"Wording: too long (11 words; max 9); too long (69 characters; max 48); has a bracketed qualifier; has a date limit, threshold or exception · Only 11 accepted answers — too few for a five-answer chain"
+geo-channel-islands,Rareway hand-written,quarantined,,Name an island in the Channel Islands,,9,Only 9 accepted answers — too few for a five-answer chain
+geo-canada,Rareway hand-written,quarantined,,Name a Canadian province or territory,,13,Wording: uses specialist or technical framing · Only 13 accepted answers — too few for a five-answer chain
+geo-australia-states,Rareway hand-written,quarantined,,Name one of Australia’s six states,,6,Only 6 accepted answers — too few for a five-answer chain
+geo-sa-capitals,Rareway hand-written,quarantined,,Name the capital city of a South American country,,13,Wording: too long (49 characters; max 48) · Only 13 accepted answers — too few for a five-answer chain
+geo-france-borders,Rareway hand-written,quarantined,,Name a country that shares a land border with France (including its overseas territories),,11,"Wording: too long (14 words; max 9); too long (89 characters; max 48); has a bracketed qualifier; has a date limit, threshold or exception; uses specialist or technical framing · Only 11 accepted answers — too few for a five-answer chain"
+geo-landlocked-eu,Rareway hand-written,quarantined,,Name a landlocked member state of the European Union,,5,Wording: too long (52 characters; max 48); uses specialist or technical framing · Only 5 accepted answers — too few for a five-answer chain
+his-henry-wives,Rareway hand-written,quarantined,,Name one of Henry VIII’s six wives,,6,Only 6 accepted answers — too few for a five-answer chain
+his-tudors,Rareway hand-written,quarantined,,Name a Tudor monarch of England,,6,Wording: uses specialist or technical framing · Only 6 accepted answers — too few for a five-answer chain
+his-us-presidents,Rareway hand-written,approved,Challenging,Name a President of the United States (up to 2025),Name a US president,45,"Well known names, but recalling five takes thought"
+his-uk-pms,Rareway hand-written,quarantined,,Name a UK Prime Minister who held office at any time between 1945 and 2025,,18,"Wording: too long (15 words; max 9); too long (74 characters; max 48); contains a number or date; has a date limit, threshold or exception · Only 18 accepted answers — too few for a five-answer chain"
+his-wonders,Rareway hand-written,quarantined,,Name one of the Seven Wonders of the Ancient World,,7,Wording: too long (10 words; max 9); too long (50 characters; max 48) · Only 7 accepted answers — too few for a five-answer chain
+his-eec-founders,Rareway hand-written,quarantined,,Name a founding member of the European Economic Community (1957),,6,Wording: too long (10 words; max 9); too long (64 characters; max 48); contains a number or date; has a bracketed qualifier; uses specialist or technical framing · Only 6 accepted answers — too few for a five-answer chain
+his-yugoslavia,Rareway hand-written,quarantined,,Name a present-day country that was part of Yugoslavia,,7,Wording: too long (54 characters; max 48) · Only 7 accepted answers — too few for a five-answer chain
+his-ussr,Rareway hand-written,quarantined,,Name one of the 15 former Soviet republics,,15,Wording: contains a number or date · Only 15 accepted answers — too few for a five-answer chain
+his-olympians,Rareway hand-written,quarantined,,Name one of the Twelve Olympians of Greek mythology (Hestia and Dionysus both accepted),,13,Wording: too long (14 words; max 9); too long (87 characters; max 48); has a bracketed qualifier · Only 13 accepted answers — too few for a five-answer chain
+his-apollo-moonwalkers,Rareway hand-written,quarantined,,Name one of the twelve people who have walked on the Moon,,12,Wording: too long (12 words; max 9); too long (57 characters; max 48) · Only 12 accepted answers — too few for a five-answer chain
+his-heptarchy,Rareway hand-written,quarantined,,Name one of the seven Anglo-Saxon kingdoms of the Heptarchy,,7,Wording: too long (10 words; max 9); too long (59 characters; max 48) · Only 7 accepted answers — too few for a five-answer chain
+his-thirteen-colonies,Rareway hand-written,quarantined,,Name one of the Thirteen Colonies that formed the United States,,13,Wording: too long (11 words; max 9); too long (63 characters; max 48) · Only 13 accepted answers — too few for a five-answer chain
+his-julio-claudian,Rareway hand-written,quarantined,,Name a Roman emperor of the Julio-Claudian dynasty,,5,Wording: too long (50 characters; max 48); uses specialist or technical framing · Only 5 accepted answers — too few for a five-answer chain
+his-central-powers,Rareway hand-written,quarantined,,Name one of the four Central Powers of the First World War,,4,Wording: too long (12 words; max 9); too long (58 characters; max 48) · Only 4 accepted answers — too few for a five-answer chain
+spo-pl-winners,Rareway hand-written,quarantined,,Name a club that has won the Premier League (1992–93 to 2024–25),,7,Wording: too long (12 words; max 9); too long (64 characters; max 48); contains a number or date; has a bracketed qualifier · Only 7 accepted answers — too few for a five-answer chain
+spo-six-nations,Rareway hand-written,quarantined,,Name a team that plays in the men’s Six Nations Championship,,6,Wording: too long (11 words; max 9); too long (60 characters; max 48) · Only 6 accepted answers — too few for a five-answer chain
+spo-snooker,Rareway hand-written,quarantined,,Name the colour of a ball used in snooker,,8,Only 8 accepted answers — too few for a five-answer chain
+spo-grand-slams,Rareway hand-written,quarantined,,Name one of tennis’s four Grand Slam tournaments,,4,Only 4 accepted answers — too few for a five-answer chain
+spo-pl-2526,Rareway hand-written,quarantined,,Name a club in the 2025–26 Premier League,,20,Wording: contains a number or date · Only 20 accepted answers — too few for a five-answer chain
+spo-ucl-winners,Rareway hand-written,quarantined,,Name a club that has won the European Cup / Champions League (up to 2025),,24,"Wording: too long (15 words; max 9); too long (73 characters; max 48); contains a number or date; has a bracketed qualifier; has a date limit, threshold or exception · Only 24 accepted answers — too few for a five-answer chain"
+spo-ucl-english,Rareway hand-written,quarantined,,Name an English club that has won the European Cup / Champions League (up to 2025),,6,"Wording: too long (16 words; max 9); too long (82 characters; max 48); contains a number or date; has a bracketed qualifier; has a date limit, threshold or exception · Only 6 accepted answers — too few for a five-answer chain"
+spo-wc-winners,Rareway hand-written,quarantined,,Name a country that won the men’s FIFA World Cup before 2026,,8,"Wording: too long (12 words; max 9); too long (60 characters; max 48); contains a number or date; has a date limit, threshold or exception · Only 8 accepted answers — too few for a five-answer chain"
+spo-olympic-countries,Rareway hand-written,quarantined,,"Name a country that has hosted the Olympic Games, Summer or Winter (up to 2026)",,24,"Wording: too long (15 words; max 9); too long (79 characters; max 48); contains a number or date; has a bracketed qualifier; has a date limit, threshold or exception · Only 24 accepted answers — too few for a five-answer chain"
+spo-olympic-cities,Rareway hand-written,quarantined,,Name a city that has hosted the Summer Olympics (up to Paris 2024),,23,"Wording: too long (13 words; max 9); too long (66 characters; max 48); contains a number or date; has a bracketed qualifier; has a date limit, threshold or exception · Only 23 accepted answers — too few for a five-answer chain"
+spo-cricket-out,Rareway hand-written,quarantined,,Name a way a batter can be dismissed in cricket,,11,Wording: too long (10 words; max 9) · Only 11 accepted answers — too few for a five-answer chain
+sci-planets,Rareway hand-written,quarantined,,Name a planet in our Solar System,,8,Only 8 accepted answers — too few for a five-answer chain
+sci-rainbow,Rareway hand-written,quarantined,,Name a colour of the rainbow (in the traditional seven),,7,Wording: too long (10 words; max 9); too long (55 characters; max 48); has a bracketed qualifier · Only 7 accepted answers — too few for a five-answer chain
+sci-elements,Rareway hand-written,superseded,,Name a chemical element,,118,"Covered by cn-element (fuller list, recall-weighted)"
+sci-noble-gases,Rareway hand-written,quarantined,,Name a noble gas,,7,Only 7 accepted answers — too few for a five-answer chain
+sci-one-letter,Rareway hand-written,quarantined,,Name a chemical element whose symbol is a single letter,,14,Wording: too long (10 words; max 9); too long (55 characters; max 48); uses specialist or technical framing · Only 14 accepted answers — too few for a five-answer chain
+sci-si-units,Rareway hand-written,quarantined,,Name one of the seven SI base units,,7,Only 7 accepted answers — too few for a five-answer chain
+sci-vitamins,Rareway hand-written,quarantined,,Name a vitamin,,13,Only 13 accepted answers — too few for a five-answer chain
+sci-greek-letters,Rareway hand-written,quarantined,,Name a letter of the Greek alphabet,,24,Wording: uses specialist or technical framing · Only 24 accepted answers — too few for a five-answer chain
+sci-clouds,Rareway hand-written,quarantined,,Name one of the ten main cloud types (genera),,10,Wording: has a bracketed qualifier; uses specialist or technical framing · Only 10 accepted answers — too few for a five-answer chain
+sci-saturn-moons,Rareway hand-written,quarantined,,Name a moon of Saturn,,52,Specialist astronomy
+nat-big-cats,Rareway hand-written,quarantined,,Name one of the five species of the big-cat genus Panthera,,5,Wording: too long (11 words; max 9); too long (58 characters; max 48); uses specialist or technical framing · Only 5 accepted answers — too few for a five-answer chain
+nat-great-apes,Rareway hand-written,quarantined,,Name a species of great ape (humans count),,5,Wording: has a bracketed qualifier; uses specialist or technical framing · Only 5 accepted answers — too few for a five-answer chain
+nat-flightless,Rareway hand-written,quarantined,,Name a bird that cannot fly (living or extinct),,15,Wording: has a bracketed qualifier · Only 15 accepted answers — too few for a five-answer chain
+nat-penguins,Rareway hand-written,quarantined,,Name a species of penguin,,17,Wording: uses specialist or technical framing · Only 17 accepted answers — too few for a five-answer chain
+nat-uk-deer,Rareway hand-written,quarantined,,Name one of the six species of wild deer living in the UK,,6,Wording: too long (13 words; max 9); too long (57 characters; max 48); uses specialist or technical framing · Only 6 accepted answers — too few for a five-answer chain
+nat-native-trees,Rareway hand-written,quarantined,,Name a tree species native to Britain,,29,Wording: uses specialist or technical framing
+nat-marsupials,Rareway hand-written,quarantined,,Name a marsupial,,20,Only 20 accepted answers — too few for a five-answer chain
+gen-chinese-zodiac,Rareway hand-written,quarantined,,Name an animal in the Chinese zodiac,,12,Only 12 accepted answers — too few for a five-answer chain
+mus-beatles,Rareway hand-written,quarantined,,Name one of the four Beatles,,4,Only 4 accepted answers — too few for a five-answer chain
+mus-beatles-albums,Rareway hand-written,quarantined,,Name a UK studio album by The Beatles,,13,Only 13 accepted answers — too few for a five-answer chain
+mus-queen,Rareway hand-written,quarantined,,Name a member of Queen’s classic line-up,,4,Wording: uses specialist or technical framing · Only 4 accepted answers — too few for a five-answer chain
+mus-spice-girls,Rareway hand-written,quarantined,,Name a Spice Girl (nickname or real name),,5,Wording: has a bracketed qualifier · Only 5 accepted answers — too few for a five-answer chain
+mus-abba,Rareway hand-written,quarantined,,Name a member of ABBA,,4,Only 4 accepted answers — too few for a five-answer chain
+mus-rolling-stones,Rareway hand-written,quarantined,,Name anyone who has been a member of the Rolling Stones,,8,Wording: too long (11 words; max 9); too long (55 characters; max 48) · Only 8 accepted answers — too few for a five-answer chain
+mus-strings,Rareway hand-written,superseded,,Name a string instrument in a symphony orchestra,,5,"Covered by cn-instrument (fuller list, recall-weighted)"
+mus-woodwind,Rareway hand-written,superseded,,Name a woodwind instrument,,12,"Covered by cn-instrument (fuller list, recall-weighted)"
+mus-brass,Rareway hand-written,superseded,,Name a brass instrument,,11,"Covered by cn-instrument (fuller list, recall-weighted)"
+mus-voices,Rareway hand-written,quarantined,,Name a classical singing voice type,,8,Only 8 accepted answers — too few for a five-answer chain
+mus-eurovision,Rareway hand-written,quarantined,,Name a country that has won the Eurovision Song Contest (up to 2025),,27,"Wording: too long (13 words; max 9); too long (68 characters; max 48); contains a number or date; has a bracketed qualifier; has a date limit, threshold or exception"
+mus-lloyd-webber,Rareway hand-written,quarantined,,Name a musical with music by Andrew Lloyd Webber,,19,Only 19 accepted answers — too few for a five-answer chain
+mus-mozart-operas,Rareway hand-written,quarantined,,Name an opera by Mozart,,18,Only 18 accepted answers — too few for a five-answer chain
+ftv-friends,Rareway hand-written,quarantined,,Name one of the six main characters in Friends,,6,Only 6 accepted answers — too few for a five-answer chain
+ftv-simpsons,Rareway hand-written,quarantined,,Name a member of the Simpson family who lives at 742 Evergreen Terrace (people only),,5,Wording: too long (15 words; max 9); too long (84 characters; max 48); contains a number or date; has a bracketed qualifier · Only 5 accepted answers — too few for a five-answer chain
+ftv-avengers,Rareway hand-written,quarantined,,Name a member of the Avengers team in the 2012 film The Avengers,,6,Wording: too long (13 words; max 9); too long (64 characters; max 48); contains a number or date · Only 6 accepted answers — too few for a five-answer chain
+ftv-teletubbies,Rareway hand-written,quarantined,,Name a Teletubby,,4,Only 4 accepted answers — too few for a five-answer chain
+ftv-dwarfs,Rareway hand-written,quarantined,,Name one of the Seven Dwarfs in Disney’s Snow White (1937),,7,Wording: too long (11 words; max 9); too long (58 characters; max 48); contains a number or date; has a bracketed qualifier · Only 7 accepted answers — too few for a five-answer chain
+ftv-pixar,Rareway hand-written,approved,Moderate,Name a Pixar feature film released up to 2024,Name a Pixar film,28,"Toy Story, Finding Nemo, Cars, Up — most players reach five"
+ftv-bond-films,Rareway hand-written,superseded,,Name an official Eon James Bond film (Dr. No to No Time to Die),,25,"Covered by cn-bond-film (fuller list, recall-weighted)"
+ftv-bond-actors,Rareway hand-written,quarantined,,Name an actor who played James Bond in an official Eon film (up to No Time to Die),,6,"Wording: too long (18 words; max 9); too long (82 characters; max 48); has a bracketed qualifier; has a date limit, threshold or exception; uses specialist or technical framing · Only 6 accepted answers — too few for a five-answer chain"
+ftv-star-wars,Rareway hand-written,quarantined,,Name a Star Wars saga film (Episodes I–IX),,9,Wording: has a bracketed qualifier · Only 9 accepted answers — too few for a five-answer chain
+ftv-batman,Rareway hand-written,quarantined,,Name an actor who played Batman in a live-action cinema feature film,,7,Wording: too long (12 words; max 9); too long (68 characters; max 48) · Only 7 accepted answers — too few for a five-answer chain
+ftv-princesses,Rareway hand-written,quarantined,,Name an official Disney Princess,,13,Wording: uses specialist or technical framing · Only 13 accepted answers — too few for a five-answer chain
+ftv-wallace-gromit,Rareway hand-written,quarantined,,Name a Wallace & Gromit film or short,,6,Only 6 accepted answers — too few for a five-answer chain
+ftv-ghibli,Rareway hand-written,quarantined,,Name a Studio Ghibli feature film (up to The Boy and the Heron),,25,"Specialist film knowledge · Wording: too long (13 words; max 9); too long (63 characters; max 48); has a bracketed qualifier; has a date limit, threshold or exception"
+fod-tastes,Rareway hand-written,quarantined,,Name one of the five basic tastes,,5,Only 5 accepted answers — too few for a five-answer chain
+fod-citrus,Rareway hand-written,quarantined,,Name a citrus fruit,,22,Only 22 accepted answers — too few for a five-answer chain
+fod-mother-sauces,Rareway hand-written,quarantined,,Name one of the five French mother sauces,,5,Only 5 accepted answers — too few for a five-answer chain
+fod-long-island,Rareway hand-written,quarantined,,Name an alcoholic ingredient in a classic Long Island Iced Tea,,5,Wording: too long (11 words; max 9); too long (62 characters; max 48) · Only 5 accepted answers — too few for a five-answer chain
+fod-tea-types,Rareway hand-written,quarantined,,Name one of the six main types of tea made from the tea plant,,6,Wording: too long (14 words; max 9); too long (61 characters; max 48) · Only 6 accepted answers — too few for a five-answer chain
+fod-coffee-species,Rareway hand-written,quarantined,,Name a species of coffee plant grown commercially,,4,Wording: too long (49 characters; max 48); uses specialist or technical framing · Only 4 accepted answers — too few for a five-answer chain
+fod-wine-regions,Rareway hand-written,quarantined,,Name a major wine region of France,,13,Only 13 accepted answers — too few for a five-answer chain
+fod-pastry,Rareway hand-written,quarantined,,Name a type of pastry dough,,10,Only 10 accepted answers — too few for a five-answer chain
+fod-champagne-sizes,Rareway hand-written,quarantined,,Name a named Champagne bottle size,,14,Wording: uses specialist or technical framing · Only 14 accepted answers — too few for a five-answer chain
+fod-pesto,Rareway hand-written,quarantined,,Name an ingredient of traditional pesto alla genovese,,7,Wording: too long (53 characters; max 48) · Only 7 accepted answers — too few for a five-answer chain
+fod-brassicas,Rareway hand-written,quarantined,,Name a vegetable from the cabbage (brassica) family,,18,Wording: too long (51 characters; max 48); has a bracketed qualifier · Only 18 accepted answers — too few for a five-answer chain
+lit-austen,Rareway hand-written,quarantined,,Name a novel by Jane Austen (completed or unfinished),,9,Wording: too long (53 characters; max 48); has a bracketed qualifier · Only 9 accepted answers — too few for a five-answer chain
+lit-harry-potter,Rareway hand-written,quarantined,,Name one of the seven Harry Potter novels,,7,Only 7 accepted answers — too few for a five-answer chain
+lit-narnia,Rareway hand-written,quarantined,,Name one of the seven Chronicles of Narnia books,,7,Only 7 accepted answers — too few for a five-answer chain
+lit-dahl,Rareway hand-written,quarantined,,Name a children’s book by Roald Dahl,,22,Only 22 accepted answers — too few for a five-answer chain
+lit-fellowship,Rareway hand-written,quarantined,,Name a member of the Fellowship of the Ring,,9,Only 9 accepted answers — too few for a five-answer chain
+lit-bronte,Rareway hand-written,quarantined,,Name a novel by any of the Brontë sisters,,7,Only 7 accepted answers — too few for a five-answer chain
+lit-holmes-novels,Rareway hand-written,quarantined,,Name one of the four Sherlock Holmes novels by Arthur Conan Doyle,,4,Wording: too long (12 words; max 9); too long (65 characters; max 48) · Only 4 accepted answers — too few for a five-answer chain
+lit-christie-detectives,Rareway hand-written,quarantined,,Name a recurring detective created by Agatha Christie,,7,Wording: too long (53 characters; max 48); uses specialist or technical framing · Only 7 accepted answers — too few for a five-answer chain
+lit-muses,Rareway hand-written,quarantined,,Name one of the nine Muses of Greek mythology,,9,Only 9 accepted answers — too few for a five-answer chain
+lit-pooh,Rareway hand-written,quarantined,,Name a character from A.A. Milne’s Winnie-the-Pooh books,,12,Wording: too long (56 characters; max 48) · Only 12 accepted answers — too few for a five-answer chain
+tec-meta-apps,Rareway hand-written,quarantined,,Name an app or platform owned by Meta,,5,Only 5 accepted answers — too few for a five-answer chain
+tec-faang,Rareway hand-written,quarantined,,Name a company in the original FAANG acronym,,5,Only 5 accepted answers — too few for a five-answer chain
+tec-nato-alphabet,Rareway hand-written,quarantined,,Name a word from the NATO phonetic alphabet,,26,Specialist code words · Wording: uses specialist or technical framing
+tec-http,Rareway hand-written,quarantined,,Name a standard HTTP request method,,9,Only 9 accepted answers — too few for a five-answer chain
+tec-storage,Rareway hand-written,quarantined,,Name a unit of digital storage larger than a byte (decimal or binary),,18,Wording: too long (13 words; max 9); too long (69 characters; max 48); has a bracketed qualifier; uses specialist or technical framing · Only 18 accepted answers — too few for a five-answer chain
+tec-windows,Rareway hand-written,quarantined,,Name a version of Microsoft Windows for PCs,,16,Only 16 accepted answers — too few for a five-answer chain
+tec-nintendo,Rareway hand-written,quarantined,,Name a Nintendo games console (home or handheld),,18,Wording: has a bracketed qualifier · Only 18 accepted answers — too few for a five-answer chain
+tec-apple-founders,Rareway hand-written,quarantined,,Name a co-founder of Apple,,3,Only 3 accepted answers — too few for a five-answer chain
+tec-qwerty,Rareway hand-written,quarantined,,Name a letter on the top letter row of a standard QWERTY keyboard,,10,Wording: too long (13 words; max 9); too long (65 characters; max 48) · Only 10 accepted answers — too few for a five-answer chain
+tec-playstation,Rareway hand-written,quarantined,,Name a Sony PlayStation console (home or handheld),,7,Wording: too long (50 characters; max 48); has a bracketed qualifier · Only 7 accepted answers — too few for a five-answer chain
+bus-big-four,Rareway hand-written,quarantined,,Name one of the “Big Four” accounting firms,,4,Only 4 accepted answers — too few for a five-answer chain
+bus-mag7,Rareway hand-written,quarantined,,Name a company in the “Magnificent Seven” US tech stocks,,7,Wording: too long (10 words; max 9); too long (56 characters; max 48) · Only 7 accepted answers — too few for a five-answer chain
+bus-g7,Rareway hand-written,quarantined,,Name a G7 member country,,7,Wording: contains a number or date; uses specialist or technical framing · Only 7 accepted answers — too few for a five-answer chain
+bus-g20,Rareway hand-written,quarantined,,Name a member of the G20,,21,Wording: contains a number or date · Only 21 accepted answers — too few for a five-answer chain
+bus-unsc,Rareway hand-written,quarantined,,Name a permanent member of the UN Security Council,,5,Wording: too long (50 characters; max 48) · Only 5 accepted answers — too few for a five-answer chain
+bus-opec-founders,Rareway hand-written,quarantined,,Name a founding member of OPEC (1960),,5,Wording: contains a number or date; has a bracketed qualifier; uses specialist or technical framing · Only 5 accepted answers — too few for a five-answer chain
+bus-vw-group,Rareway hand-written,quarantined,,Name a brand owned by the Volkswagen Group,,11,Only 11 accepted answers — too few for a five-answer chain
+bus-japan-cars,Rareway hand-written,quarantined,,Name a Japanese car brand,,14,Only 14 accepted answers — too few for a five-answer chain
+bus-g7-currencies,Rareway hand-written,quarantined,,Name the currency of a G7 country,,5,Wording: contains a number or date · Only 5 accepted answers — too few for a five-answer chain
+bus-airline-alliances,Rareway hand-written,quarantined,,Name one of the three global airline alliances,,3,Only 3 accepted answers — too few for a five-answer chain
+gen-chess,Rareway hand-written,quarantined,,Name a chess piece,,6,Only 6 accepted answers — too few for a five-answer chain
+gen-zodiac,Rareway hand-written,quarantined,,Name a sign of the Western zodiac,,12,Only 12 accepted answers — too few for a five-answer chain
+gen-olympic-rings,Rareway hand-written,quarantined,,Name a colour of the five Olympic rings,,5,Only 5 accepted answers — too few for a five-answer chain
+gen-31-days,Rareway hand-written,quarantined,,Name a month with 31 days,,7,Wording: contains a number or date · Only 7 accepted answers — too few for a five-answer chain
+gen-sins,Rareway hand-written,quarantined,,Name one of the seven deadly sins,,7,Only 7 accepted answers — too few for a five-answer chain
+gen-roman-numerals,Rareway hand-written,quarantined,,Name a letter used as a standard Roman numeral,,7,Only 7 accepted answers — too few for a five-answer chain
+gen-cluedo-characters,Rareway hand-written,quarantined,,Name a suspect in the classic UK Cluedo board game,,7,Wording: too long (10 words; max 9); too long (50 characters; max 48) · Only 7 accepted answers — too few for a five-answer chain
+gen-cluedo-weapons,Rareway hand-written,quarantined,,Name a weapon in the classic UK Cluedo board game,,6,Wording: too long (10 words; max 9); too long (49 characters; max 48) · Only 6 accepted answers — too few for a five-answer chain
+gen-monopoly,Rareway hand-written,quarantined,,Name a street or square on the original UK Monopoly board,,22,Wording: too long (11 words; max 9); too long (57 characters; max 48) · Only 22 accepted answers — too few for a five-answer chain
+gen-reindeer,Rareway hand-written,quarantined,,Name one of Santa’s reindeer,,9,Only 9 accepted answers — too few for a five-answer chain
+gen-twelve-days,Rareway hand-written,quarantined,,Name a gift from “The Twelve Days of Christmas”,,12,Only 12 accepted answers — too few for a five-answer chain
+gen-tarot,Rareway hand-written,quarantined,,Name a card of the tarot’s Major Arcana,,22,Only 22 accepted answers — too few for a five-answer chain
+open-pantry,Rareway hand-written,superseded,,Name something you might find in a kitchen pantry or food cupboard,,282,"Covered by cn-kitchen (fuller list, recall-weighted)"
+open-pantry-p,Rareway hand-written,quarantined,,Name something in a pantry or food cupboard beginning with the letter P,,29,Wording: too long (13 words; max 9); too long (71 characters; max 48) · Letter variant with a thin answer list (most valid answers would be rejected)
+open-pantry-s,Rareway hand-written,quarantined,,Name something in a pantry or food cupboard beginning with the letter S,,31,Wording: too long (13 words; max 9); too long (71 characters; max 48) · Letter variant with a thin answer list (most valid answers would be rejected)
+open-pantry-b,Rareway hand-written,quarantined,,Name something in a pantry or food cupboard beginning with the letter B,,27,Wording: too long (13 words; max 9); too long (71 characters; max 48) · Letter variant with a thin answer list (most valid answers would be rejected)
+open-pantry-t,Rareway hand-written,quarantined,,Name something in a pantry or food cupboard beginning with the letter T,,24,Wording: too long (13 words; max 9); too long (71 characters; max 48) · Letter variant with a thin answer list (most valid answers would be rejected) · Only 24 accepted answers — too few for a five-answer chain
+open-pantry-c,Rareway hand-written,quarantined,,Name something in a pantry or food cupboard beginning with the letter C,,40,Wording: too long (13 words; max 9); too long (71 characters; max 48) · Letter variant with a thin answer list (most valid answers would be rejected)
+open-pantry-m,Rareway hand-written,quarantined,,Name something in a pantry or food cupboard beginning with the letter M,,24,Wording: too long (13 words; max 9); too long (71 characters; max 48) · Letter variant with a thin answer list (most valid answers would be rejected) · Only 24 accepted answers — too few for a five-answer chain
+open-animals,Rareway hand-written,superseded,,Name an animal,,377,"Covered by cn-animal (fuller list, recall-weighted)"
+open-animals-c,Rareway hand-written,superseded,,Name an animal beginning with the letter C,,40,"Covered by cn-animal-c (fuller list, recall-weighted)"
+open-animals-t,Rareway hand-written,quarantined,,Name an animal beginning with the letter T,,23,Letter variant with a thin answer list (most valid answers would be rejected) · Only 23 accepted answers — too few for a five-answer chain
+open-animals-m,Rareway hand-written,quarantined,,Name an animal beginning with the letter M,,27,Letter variant with a thin answer list (most valid answers would be rejected)
+open-animals-p,Rareway hand-written,quarantined,,Name an animal beginning with the letter P,,30,Letter variant with a thin answer list (most valid answers would be rejected)
+open-animals-s,Rareway hand-written,superseded,,Name an animal beginning with the letter S,,44,"Covered by cn-animal-s (fuller list, recall-weighted)"
+open-animals-b,Rareway hand-written,superseded,,Name an animal beginning with the letter B,,31,"Covered by cn-animal-b (fuller list, recall-weighted)"
+open-jobs,Rareway hand-written,superseded,,Name a job or occupation,,272,"Covered by cn-job (fuller list, recall-weighted)"
+open-jobs-p,Rareway hand-written,quarantined,,Name a job beginning with the letter P,,35,Letter variant with a thin answer list (most valid answers would be rejected)
+open-jobs-c,Rareway hand-written,quarantined,,Name a job beginning with the letter C,,31,Letter variant with a thin answer list (most valid answers would be rejected)
+open-jobs-s,Rareway hand-written,quarantined,,Name a job beginning with the letter S,,26,Letter variant with a thin answer list (most valid answers would be rejected)
+open-sports,Rareway hand-written,superseded,,Name a sport,,174,"Covered by cn-sport (fuller list, recall-weighted)"
+open-sports-s,Rareway hand-written,quarantined,,Name a sport beginning with the letter S,,25,Letter variant with a thin answer list (most valid answers would be rejected)
+open-clothing,Rareway hand-written,superseded,,Name an item of clothing or footwear,,190,"Covered by cn-clothing (fuller list, recall-weighted)"
+open-clothing-s,Rareway hand-written,quarantined,,Name an item of clothing beginning with the letter S,,28,Wording: too long (10 words; max 9); too long (52 characters; max 48) · Letter variant with a thin answer list (most valid answers would be rejected)
+open-clothing-c,Rareway hand-written,quarantined,,Name an item of clothing beginning with the letter C,,21,Wording: too long (10 words; max 9); too long (52 characters; max 48) · Letter variant with a thin answer list (most valid answers would be rejected) · Only 21 accepted answers — too few for a five-answer chain
+open-clothing-b,Rareway hand-written,quarantined,,Name an item of clothing beginning with the letter B,,25,Wording: too long (10 words; max 9); too long (52 characters; max 48) · Letter variant with a thin answer list (most valid answers would be rejected)
+open-kitchen,Rareway hand-written,superseded,,Name something you’d find in a kitchen (not food),,166,"Covered by cn-kitchen (fuller list, recall-weighted)"
+open-kitchen-s,Rareway hand-written,quarantined,,Name something in a kitchen beginning with the letter S,,20,Wording: too long (10 words; max 9); too long (55 characters; max 48) · Letter variant with a thin answer list (most valid answers would be rejected) · Only 20 accepted answers — too few for a five-answer chain
+open-kitchen-c,Rareway hand-written,quarantined,,Name something in a kitchen beginning with the letter C,,22,Wording: too long (10 words; max 9); too long (55 characters; max 48) · Letter variant with a thin answer list (most valid answers would be rejected) · Only 22 accepted answers — too few for a five-answer chain
+open-body,Rareway hand-written,superseded,,Name a part of the human body,,151,"Covered by cn-body (fuller list, recall-weighted)"
+open-fruitveg,Rareway hand-written,superseded,,Name a fruit or vegetable,,153,"Covered by cn-fruit (fuller list, recall-weighted)"
+open-countries,Rareway hand-written,superseded,,Name a country,,200,"Covered by cn-country (fuller list, recall-weighted)"
+open-countries-s,Rareway hand-written,quarantined,,Name a country beginning with the letter S,,27,Letter variant with a thin answer list (most valid answers would be rejected)
+open-instruments,Rareway hand-written,superseded,,Name a musical instrument,,145,"Covered by cn-instrument (fuller list, recall-weighted)"
+open-cities,Rareway hand-written,quarantined,,Name a city anywhere in the world,,301,"Open-ended (""any city in the world"") and the 301-answer list is not complete enough to verify"
+open-cities-l,Rareway hand-written,quarantined,,Name a city beginning with the letter L,,21,Letter variant with a thin answer list (most valid answers would be rejected) · Only 21 accepted answers — too few for a five-answer chain
+open-cities-m,Rareway hand-written,quarantined,,Name a city beginning with the letter M,,24,Letter variant with a thin answer list (most valid answers would be rejected) · Only 24 accepted answers — too few for a five-answer chain
+open-cities-b,Rareway hand-written,quarantined,,Name a city beginning with the letter B,,33,Letter variant with a thin answer list (most valid answers would be rejected)
+open-cities-s,Rareway hand-written,quarantined,,Name a city beginning with the letter S,,27,Letter variant with a thin answer list (most valid answers would be rejected)
+open-cities-a,Rareway hand-written,quarantined,,Name a city beginning with the letter A,,22,Letter variant with a thin answer list (most valid answers would be rejected) · Only 22 accepted answers — too few for a five-answer chain
+open-birds,Rareway hand-written,superseded,,Name a type of bird,,209,"Covered by cn-bird (fuller list, recall-weighted)"
+open-birds-s,Rareway hand-written,quarantined,,Name a bird beginning with the letter S,,25,Letter variant with a thin answer list (most valid answers would be rejected)
+open-birds-c,Rareway hand-written,quarantined,,Name a bird beginning with the letter C,,20,Letter variant with a thin answer list (most valid answers would be rejected) · Only 20 accepted answers — too few for a five-answer chain
+open-colours,Rareway hand-written,superseded,,Name a colour or shade,,142,"Covered by cn-colour (fuller list, recall-weighted)"
+open-hobbies,Rareway hand-written,superseded,,Name a hobby or pastime,,174,"Covered by cn-hobby (fuller list, recall-weighted)"
+open-hobbies-c,Rareway hand-written,quarantined,,Name a hobby beginning with the letter C,,21,Letter variant with a thin answer list (most valid answers would be rejected) · Only 21 accepted answers — too few for a five-answer chain
+open-hobbies-s,Rareway hand-written,quarantined,,Name a hobby beginning with the letter S,,22,Letter variant with a thin answer list (most valid answers would be rejected) · Only 22 accepted answers — too few for a five-answer chain
+open-transport,Rareway hand-written,superseded,,Name a form of transport,,132,"Covered by cn-transport (fuller list, recall-weighted)"
+open-transport-s,Rareway hand-written,quarantined,,Name a form of transport beginning with the letter S,,20,Wording: too long (10 words; max 9); too long (52 characters; max 48) · Letter variant with a thin answer list (most valid answers would be rejected) · Only 20 accepted answers — too few for a five-answer chain
+open-sea,Rareway hand-written,superseded,,Name something that lives in the sea,,163,"Covered by cn-sea-creature (fuller list, recall-weighted)"
+open-sea-s,Rareway hand-written,quarantined,,Name something that lives in the sea beginning with the letter S,,37,Wording: too long (12 words; max 9); too long (64 characters; max 48) · Letter variant with a thin answer list (most valid answers would be rejected)
+open-ukplaces,Rareway hand-written,superseded,,Name a town or city in the UK,,245,"Covered by cn-uk-place (fuller list, recall-weighted)"
+open-ukplaces-b,Rareway hand-written,quarantined,,Name a UK town or city beginning with the letter B,,34,Wording: too long (11 words; max 9); too long (50 characters; max 48) · Letter variant with a thin answer list (most valid answers would be rejected)
+open-ukplaces-c,Rareway hand-written,quarantined,,Name a UK town or city beginning with the letter C,,22,Wording: too long (11 words; max 9); too long (50 characters; max 48) · Letter variant with a thin answer list (most valid answers would be rejected) · Only 22 accepted answers — too few for a five-answer chain
+open-ukplaces-s,Rareway hand-written,quarantined,,Name a UK town or city beginning with the letter S,,33,Wording: too long (11 words; max 9); too long (50 characters; max 48) · Letter variant with a thin answer list (most valid answers would be rejected)
+open-shed,Rareway hand-written,approved,Easy,Name something you might find in a garden shed,Name something you find in a garden shed,162,"Everyday, lots of obvious answers"
+open-shed-s,Rareway hand-written,quarantined,,Name something in a garden shed beginning with the letter S,,32,Wording: too long (11 words; max 9); too long (59 characters; max 48) · Letter variant with a thin answer list (most valid answers would be rejected)
+open-dogbreeds,Rareway hand-written,superseded,,Name a breed of dog,,151,"Covered by cn-dog-breed (fuller list, recall-weighted)"
+open-dogbreeds-b,Rareway hand-written,quarantined,,Name a dog breed beginning with the letter B,,21,Letter variant with a thin answer list (most valid answers would be rejected) · Only 21 accepted answers — too few for a five-answer chain
+open-dogbreeds-s,Rareway hand-written,quarantined,,Name a dog breed beginning with the letter S,,20,Letter variant with a thin answer list (most valid answers would be rejected) · Only 20 accepted answers — too few for a five-answer chain
+open-flowers,Rareway hand-written,superseded,,Name a flower,,139,"Covered by cn-flower (fuller list, recall-weighted)"
+geo-capital-b,Rareway hand-written,quarantined,,Name a country whose capital city begins with the letter B,,25,Two-step reasoning (country → capital → first letter) · Wording: too long (11 words; max 9); too long (58 characters; max 48)
+geo-mediterranean,Rareway hand-written,quarantined,,Name a country with a coastline on the Mediterranean Sea,,22,Wording: too long (10 words; max 9); too long (56 characters; max 48) · Only 22 accepted answers — too few for a five-answer chain
+geo-landlocked,Rareway hand-written,approved,Challenging,Name a landlocked country,Name a landlocked country,45,"Simple idea, genuinely hard to list five quickly"
+spo-top-flight,Rareway hand-written,quarantined,,Name a club that has been champions of the English top flight (First Division or Premier League),,24,Wording: too long (17 words; max 9); too long (96 characters; max 48); has a bracketed qualifier · Only 24 accepted answers — too few for a five-answer chain
+his-uk-pms-20c,Rareway hand-written,quarantined,,Name a UK Prime Minister who held office at some point in the 20th century (1901–2000),,20,Wording: too long (16 words; max 9); too long (86 characters; max 48); contains a number or date; has a bracketed qualifier; uses specialist or technical framing · Only 20 accepted answers — too few for a five-answer chain
+lit-shakespeare,Rareway hand-written,approved,Challenging,Name a play by William Shakespeare,Name a Shakespeare play,35,"Familiar subject; most players know a few titles, few know five"
+sci-bones,Rareway hand-written,approved,Challenging,Name a bone in the adult human body (specific bone or standard bone group),Name a bone in the human body,56,"Skull, rib, femur come quickly; five is a stretch"
+geo-rivers-england,Rareway hand-written,superseded,,Name a river that flows through England,,76,"Covered by cn-river (fuller list, recall-weighted)"
+fod-uk-cheese,Rareway hand-written,approved,Challenging,Name a cheese that originated in the United Kingdom,Name a British cheese,45,Cheddar and Stilton are easy; the rest reward knowledge
+sci-elements-pre1800,Rareway hand-written,quarantined,,Name a chemical element that was discovered (or known) before the year 1800,,34,"Wording: too long (13 words; max 9); too long (75 characters; max 48); contains a number or date; has a bracketed qualifier; has a date limit, threshold or exception; uses specialist or technical framing"
+ftv-nolan-actors,Rareway hand-written,quarantined,,Name an actor who appeared in at least two Christopher Nolan feature films released 1998–2023,,23,"Wording: too long (15 words; max 9); too long (93 characters; max 48); contains a number or date; has a date limit, threshold or exception · Only 23 accepted answers — too few for a five-answer chain"
+mus-uk-no1-80s,Rareway hand-written,quarantined,,Name a musical act that had a UK number-one single between 1980 and 1989,,144,"Wording: too long (14 words; max 9); too long (72 characters; max 48); contains a number or date; has a date limit, threshold or exception"
+ftv-best-picture,Rareway hand-written,quarantined,,Name a film that won the Academy Award for Best Picture at a ceremony held 2001–2025,,25,Wording: too long (16 words; max 9); too long (84 characters; max 48); contains a number or date
+spo-wimbledon-men,Rareway hand-written,quarantined,,Name a man who won the Wimbledon gentlemen’s singles title between 1968 and 2025,,23,"Wording: too long (14 words; max 9); too long (80 characters; max 48); contains a number or date; has a date limit, threshold or exception · Only 23 accepted answers — too few for a five-answer chain"
+lit-dickens,Rareway hand-written,quarantined,,Name a novel or Christmas book by Charles Dickens,,20,Wording: too long (49 characters; max 48) · Only 20 accepted answers — too few for a five-answer chain
+spo-wc-hosts,Rareway hand-written,quarantined,,"Name a country that has hosted (or co-hosted) the men’s FIFA World Cup, up to and including 2026",,19,"Wording: too long (18 words; max 9); too long (96 characters; max 48); contains a number or date; has a bracketed qualifier; has a date limit, threshold or exception; has more than one condition · Only 19 accepted answers — too few for a five-answer chain"
+his-us-presidents-20c,Rareway hand-written,quarantined,,Name a US President who held office at some point in the 20th century (1901–2000),,18,Wording: too long (15 words; max 9); too long (81 characters; max 48); contains a number or date; has a bracketed qualifier; uses specialist or technical framing · Only 18 accepted answers — too few for a five-answer chain
+geo-equator,Rareway hand-written,quarantined,,Name a country that the Equator passes through (land or territorial waters),,13,Wording: too long (12 words; max 9); too long (75 characters; max 48); has a bracketed qualifier · Only 13 accepted answers — too few for a five-answer chain
+spo-f1-champions,Rareway hand-written,quarantined,,Name a Formula One World Drivers’ Champion (1950–2025),,35,Wording: too long (54 characters; max 48); contains a number or date; has a bracketed qualifier
+spo-ucl-two-clubs,Rareway hand-written,quarantined,,Name a footballer who won the European Cup / Champions League with two or more different clubs (finals up to 2025),,31,"Wording: too long (21 words; max 9); too long (114 characters; max 48); contains a number or date; has a bracketed qualifier; has a date limit, threshold or exception"
+sci-moons,Rareway hand-written,quarantined,,Name a named moon of Jupiter or Saturn,,35,Wording: uses specialist or technical framing
+art-dutch-flemish,Rareway hand-written,quarantined,,Name a painter born in the Low Countries (the Netherlands or Flanders) before 1700,,47,"Wording: too long (14 words; max 9); too long (82 characters; max 48); contains a number or date; has a bracketed qualifier; has a date limit, threshold or exception"
+ftv-doctor-who,Rareway hand-written,quarantined,,Name an actor who has played an incarnation of the Doctor in the Doctor Who TV series (1963–2025),,18,Wording: too long (18 words; max 9); too long (97 characters; max 48); contains a number or date; has a bracketed qualifier; uses specialist or technical framing · Only 18 accepted answers — too few for a five-answer chain
+geo-asia,Rareway hand-written,superseded,,"Name a sovereign country in Asia (UN member, excluding countries usually counted as European)",,42,"Covered by cn-asia (fuller list, recall-weighted)"
+geo-europe-capitals,Rareway hand-written,superseded,,Name the capital city of a European country,,45,"Covered by cn-capital (fuller list, recall-weighted)"
+fod-pasta,Rareway hand-written,superseded,,Name a shape or type of Italian pasta,,57,"Covered by cn-pasta (fuller list, recall-weighted)"
+evd-clothing,Rareway hand-written,superseded,,Name an item of clothing (footwear and hats count),,197,"Covered by cn-clothing (fuller list, recall-weighted)"
+evd-vehicles,Rareway hand-written,superseded,,"Name a type of vehicle (land, sea, air or space — not a brand)",,125,"Covered by cn-transport (fuller list, recall-weighted)"
+evd-furniture,Rareway hand-written,superseded,,Name a piece of furniture,,91,"Covered by cn-furniture (fuller list, recall-weighted)"
+gbif-accipitriformes,Question Factory (GBIF),quarantined,,"Name a species of hawk, eagle, falcon or other bird of prey (common name)",,348,Wording: too long (14 words; max 9); too long (73 characters; max 48); has a bracketed qualifier; uses specialist or technical framing
+gbif-amphibia,Question Factory (GBIF),quarantined,,Name a species of amphibian (common name),,4790,Wording: has a bracketed qualifier; uses specialist or technical framing
+gbif-anura,Question Factory (GBIF),quarantined,,Name a species of frog or toad (common name),,1500,Wording: has a bracketed qualifier; uses specialist or technical framing
+gbif-carcharhiniformes,Question Factory (GBIF),quarantined,,Name a species of shark (common name),,509,Wording: has a bracketed qualifier; uses specialist or technical framing
+gbif-chiroptera,Question Factory (GBIF),quarantined,,Name a species of bat (common name),,1425,Wording: has a bracketed qualifier; uses specialist or technical framing
+gbif-insecta,Question Factory (GBIF),quarantined,,Name a species of insect (common name),,6000,Wording: has a bracketed qualifier; uses specialist or technical framing
+gbif-lepidoptera,Question Factory (GBIF),quarantined,,Name a species of butterfly or moth (common name),,6000,Wording: too long (49 characters; max 48); has a bracketed qualifier; uses specialist or technical framing
+gbif-mammalia,Question Factory (GBIF),quarantined,,Name a species of mammal (common name),,5020,Wording: has a bracketed qualifier; uses specialist or technical framing
+gbif-primates,Question Factory (GBIF),quarantined,,"Name a species of monkey, ape or other primate (common name)",,530,Wording: too long (11 words; max 9); too long (60 characters; max 48); has a bracketed qualifier; uses specialist or technical framing
+gbif-psittaciformes,Question Factory (GBIF),quarantined,,Name a species of parrot (common name),,410,Wording: has a bracketed qualifier; uses specialist or technical framing
+gbif-reptilia,Question Factory (GBIF),quarantined,,Name a species of reptile (common name),,6000,Wording: has a bracketed qualifier; uses specialist or technical framing
+gbif-testudines,Question Factory (GBIF),quarantined,,Name a species of turtle or tortoise (common name),,353,Wording: too long (50 characters; max 48); has a bracketed qualifier; uses specialist or technical framing
+gn-towns-af,Question Factory (GeoNames),quarantined,,"Name a town or city in Africa with over 20,000 people",,3367,"Wording: too long (11 words; max 9); too long (53 characters; max 48); contains a number or date; has a date limit, threshold or exception"
+gn-towns-as,Question Factory (GeoNames),quarantined,,"Name a town or city in Asia with over 20,000 people",,6000,"Wording: too long (11 words; max 9); too long (51 characters; max 48); contains a number or date; has a date limit, threshold or exception"
+gn-towns-br,Question Factory (GeoNames),quarantined,,Name a town or city in Brazil,,4052,"Dataset list weighted by prominence, not by what players recall; coverage of everyday answers not verified"
+gn-towns-cn,Question Factory (GeoNames),quarantined,,Name a town or city in China,,2501,"Dataset list weighted by prominence, not by what players recall; coverage of everyday answers not verified"
+gn-towns-de,Question Factory (GeoNames),quarantined,,Name a town or city in Germany,,2726,"Dataset list weighted by prominence, not by what players recall; coverage of everyday answers not verified"
+gn-towns-eu,Question Factory (GeoNames),quarantined,,"Name a town or city in Europe with over 20,000 people",,5244,"Wording: too long (11 words; max 9); too long (53 characters; max 48); contains a number or date; has a date limit, threshold or exception"
+gn-towns-in,Question Factory (GeoNames),quarantined,,Name a town or city in India,,6000,"Dataset list weighted by prominence, not by what players recall; coverage of everyday answers not verified"
+gn-towns-it,Question Factory (GeoNames),quarantined,,Name a town or city in Italy,,1941,"Dataset list weighted by prominence, not by what players recall; coverage of everyday answers not verified"
+gn-towns-na,Question Factory (GeoNames),quarantined,,"Name a town or city in North America with over 20,000 people",,3183,"Wording: too long (12 words; max 9); too long (60 characters; max 48); contains a number or date; has a date limit, threshold or exception"
+gn-towns-sa,Question Factory (GeoNames),quarantined,,"Name a town or city in South America with over 20,000 people",,2696,"Wording: too long (12 words; max 9); too long (60 characters; max 48); contains a number or date; has a date limit, threshold or exception"
+gn-towns-us,Question Factory (GeoNames),superseded,,Name a town or city in the United States,,5629,"Covered by cn-us-city (fuller list, recall-weighted)"
+ol-books-isaac-asimov,Question Factory (Open Library),quarantined,,Name a book by Isaac Asimov,,556,"Dataset list weighted by prominence, not by what players recall; coverage of everyday answers not verified"
+ol-books-james-patterson,Question Factory (Open Library),quarantined,,Name a book by James Patterson,,506,"Dataset list weighted by prominence, not by what players recall; coverage of everyday answers not verified"
+ol-books-nora-roberts,Question Factory (Open Library),quarantined,,Name a book by Nora Roberts,,637,"Dataset list weighted by prominence, not by what players recall; coverage of everyday answers not verified"
+ol-books-robert-lawrence-stine,Question Factory (Open Library),quarantined,,Name a book by Robert Lawrence Stine,,680,"Dataset list weighted by prominence, not by what players recall; coverage of everyday answers not verified"
+wn-city,Question Factory (WordNet),superseded,,Name a city (named in WordNet),,883,"Covered by cn-capital (fuller list, recall-weighted)"
+wn-food,Question Factory (WordNet),quarantined,,Name a food (any kind),,1109,"Bracketed wording; WordNet food list mixes dishes and ingredients, not checked for coverage · Wording: has a bracketed qualifier"
+wn-plant,Question Factory (WordNet),quarantined,,Name a kind of plant,,4273,Thousands of botanical names; casual players will type answers missing from the list
+wn-tree,Question Factory (WordNet),superseded,,Name a kind of tree,,985,"Covered by cn-tree (fuller list, recall-weighted)"
+wn-writer,Question Factory (WordNet),quarantined,,Name a famous writer,,588,"Good accessible idea, but the WordNet list is not weighted by familiarity — candidate for the next batch"
+wn-device,Question Factory (WordNet),quarantined,,"Name a device, machine or gadget",,2693,Previously pulled: poor everyday coverage
+gn-cities-br,Question Factory (GeoNames),quarantined,,"Name a town or city in Brazil with over 100,000 people",,342,"Wording: too long (11 words; max 9); too long (54 characters; max 48); contains a number or date; has a date limit, threshold or exception"
+gn-cities-cn,Question Factory (GeoNames),quarantined,,"Name a town or city in China with over 100,000 people",,665,"Wording: too long (11 words; max 9); too long (53 characters; max 48); contains a number or date; has a date limit, threshold or exception"
+gn-cities-in,Question Factory (GeoNames),quarantined,,"Name a town or city in India with over 100,000 people",,524,"Wording: too long (11 words; max 9); too long (53 characters; max 48); contains a number or date; has a date limit, threshold or exception"
+gn-cities-us,Question Factory (GeoNames),quarantined,,"Name a town or city in the United States with over 100,000 people",,315,"Wording: too long (13 words; max 9); too long (65 characters; max 48); contains a number or date; has a date limit, threshold or exception"
+gn-world-100k,Question Factory (GeoNames),quarantined,,"Name a city anywhere in the world with over 100,000 people",,5730,"Wording: too long (11 words; max 9); too long (58 characters; max 48); contains a number or date; has a date limit, threshold or exception"
+mb-bands-au,Question Factory (MusicBrainz),quarantined,,Name a band or musical group from Australia,,6000,"Dataset list weighted by prominence, not by what players recall; coverage of everyday answers not verified"
+mb-bands-ca,Question Factory (MusicBrainz),quarantined,,Name a band or musical group from Canada,,6000,"Dataset list weighted by prominence, not by what players recall; coverage of everyday answers not verified"
+mb-bands-formed-1960s,Question Factory (MusicBrainz),quarantined,,Name a band or musical group formed in the 1960s,,3215,Wording: too long (10 words; max 9); contains a number or date
+mb-bands-formed-1980s,Question Factory (MusicBrainz),quarantined,,Name a band or musical group formed in the 1980s,,5999,Wording: too long (10 words; max 9); contains a number or date
+mb-bands-formed-2000s,Question Factory (MusicBrainz),quarantined,,Name a band or musical group formed in the 2000s,,5999,Wording: too long (10 words; max 9); contains a number or date
+mb-bands-fr,Question Factory (MusicBrainz),quarantined,,Name a band or musical group from France,,6000,"Dataset list weighted by prominence, not by what players recall; coverage of everyday answers not verified"
+mb-bands-gb,Question Factory (MusicBrainz),quarantined,,Name a band or musical group from the United Kingdom,,6000,Wording: too long (10 words; max 9); too long (52 characters; max 48)
+mb-bands-it,Question Factory (MusicBrainz),quarantined,,Name a band or musical group from Italy,,6000,"Dataset list weighted by prominence, not by what players recall; coverage of everyday answers not verified"
+mb-bands-se,Question Factory (MusicBrainz),quarantined,,Name a band or musical group from Sweden,,5549,"Dataset list weighted by prominence, not by what players recall; coverage of everyday answers not verified"
+mb-solo-any,Question Factory (MusicBrainz),quarantined,,"Name a solo singer or solo musician (any country, any era)",,6000,Wording: too long (11 words; max 9); too long (58 characters; max 48); has a bracketed qualifier; uses specialist or technical framing
+mb-solo-au,Question Factory (MusicBrainz),quarantined,,Name a solo singer or musician from Australia,,6000,"Dataset list weighted by prominence, not by what players recall; coverage of everyday answers not verified"
+mb-solo-ca,Question Factory (MusicBrainz),quarantined,,Name a solo singer or musician from Canada,,6000,"Dataset list weighted by prominence, not by what players recall; coverage of everyday answers not verified"
+mb-solo-gb,Question Factory (MusicBrainz),quarantined,,Name a solo singer or musician from the United Kingdom,,6000,Wording: too long (10 words; max 9); too long (54 characters; max 48)
+mb-solo-ie,Question Factory (MusicBrainz),quarantined,,Name a solo singer or musician from Ireland,,2755,"Dataset list weighted by prominence, not by what players recall; coverage of everyday answers not verified"
+mb-solo-jm,Question Factory (MusicBrainz),quarantined,,Name a solo singer or musician from Jamaica,,1144,"Dataset list weighted by prominence, not by what players recall; coverage of everyday answers not verified"
+mb-solo-se,Question Factory (MusicBrainz),quarantined,,Name a solo singer or musician from Sweden,,6000,"Dataset list weighted by prominence, not by what players recall; coverage of everyday answers not verified"
+ne-lakes,Question Factory (Natural Earth),quarantined,,Name a large lake (any continent),,725,Wording: has a bracketed qualifier
+ne-rivers,Question Factory (Natural Earth),quarantined,,Name a major river (any continent),,1064,Wording: has a bracketed qualifier
+ol-any-author,Question Factory (Open Library),quarantined,,"Name an author of books (any genre, any era)",,5871,Wording: has a bracketed qualifier; uses specialist or technical framing
+ol-any-book,Question Factory (Open Library),quarantined,,"Name a book (any genre, any era)",,6000,Wording: has a bracketed qualifier; uses specialist or technical framing
+ol-books-agatha-christie,Question Factory (Open Library),quarantined,,Name a book by Agatha Christie,,498,"Dataset list weighted by prominence, not by what players recall; coverage of everyday answers not verified"
+ol-books-elisabetta-dami,Question Factory (Open Library),quarantined,,Name a book by Elisabetta Dami,,464,"Dataset list weighted by prominence, not by what players recall; coverage of everyday answers not verified"
+ol-books-leslie-mcfarlane,Question Factory (Open Library),quarantined,,Name a book by Leslie McFarlane,,1176,"Dataset list weighted by prominence, not by what players recall; coverage of everyday answers not verified"
+wn-animal,Question Factory (WordNet),quarantined,,"Name a kind of animal (any level: “mammal”, “beagle”, “barn owl” all count)",,3882,"Bracketed wording and mixed levels (“mammal”, “beagle”) make it confusing · Wording: too long (13 words; max 9); too long (75 characters; max 48); has a bracketed qualifier"
+wn-disease,Question Factory (WordNet),quarantined,,Name a disease or medical condition,,596,"Medical subject — not a fun, casual topic"
+wn-dish,Question Factory (WordNet),quarantined,,Name a dish or prepared food,,313,Dictionary list with unfamiliar dishes; not checked for everyday coverage
+wn-furniture,Question Factory (WordNet),superseded,,Name a piece of furniture,,191,"Covered by cn-furniture (fuller list, recall-weighted)"
+wn-garment,Question Factory (WordNet),superseded,,Name an item of clothing,,268,"Covered by cn-clothing (fuller list, recall-weighted)"
+wn-hand-tool,Question Factory (WordNet),superseded,,Name a hand tool,,156,"Covered by cn-tool (fuller list, recall-weighted)"
+wn-vehicle,Question Factory (WordNet),superseded,,Name a vehicle (anything that carries people or goods),,492,"Covered by cn-transport (fuller list, recall-weighted)"
+wn-worker,Question Factory (WordNet),superseded,,"Name a job, trade or occupation",,878,"Covered by cn-job (fuller list, recall-weighted)"

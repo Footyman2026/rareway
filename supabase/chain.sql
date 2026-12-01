@@ -1,5 +1,5 @@
 -- ═══════════════════════════════════════════════════════════════════════════
--- CHAIN REACTION — server-authoritative game logic (1 Dec 2026)
+-- CHAINOODLE (formerly Chain Reaction) — server-authoritative game logic (1 Dec 2026)
 -- Reuses Rareway's question bank, answer matching (rw_match), rarity ranking
 -- (rw_rank_answers), profiles, anonymous auth and admin checks. Rareway tables are
 -- untouched. Run after schema.sql, functions.sql and factory.sql.
@@ -20,11 +20,14 @@ insert into cr_config (id, config) values (1, '{
   "multipliers": [1, 1.25, 1.5, 1.75, 2], "completionBonus": 50,
   "mythical": {"lo": 0.05, "hi": 0.15, "pool": 150},
   "rarityMethod": "blended", "smoothingPrior": 200,
-  "minAnswers": 30, "difficultyMix": [1, 2, 2, 2, 3], "repeatDays": 30,
+  "minAnswers": 25, "difficultyMix": [1, 1, 2, 1, 2], "challengeEvery": 5, "repeatDays": 30,
   "graceMs": 1500, "ratePerMinute": 120,
   "animation": {"noLink": 200, "common": 250, "uncommon": 250, "rare": 300, "epic": 350, "legendary": 500, "mythical": 800, "chain": 1300, "transition": 250},
   "sound": {"defaultVolume": 0.7}
 }') on conflict (id) do nothing;
+-- 1 Dec 2026 question rebalance: three Easy + two Moderate, one Challenging day in five (re-runs keep any admin edits otherwise).
+update cr_config set config = config || '{"minAnswers": 25, "difficultyMix": [1, 1, 2, 1, 2], "challengeEvery": 5}'::jsonb
+ where id = 1 and not (config ? 'challengeEvery');
 
 create table if not exists cr_challenges (
   id          bigserial primary key,
@@ -122,7 +125,13 @@ create table if not exists cr_feedback (
   rating       smallint not null check (rating between 1 and 5),
   created_at   timestamptz not null default now()
 );
-alter table questions add column if not exists cr_excluded boolean not null default false;   -- admin opt-out for Chain Reaction
+alter table questions add column if not exists cr_excluded boolean not null default false;   -- admin opt-out for Chainoodle
+-- Chainoodle's own approval (accessibility audit, 1 Dec 2026). Rareway's columns are untouched.
+alter table questions add column if not exists cr_status text check (cr_status in ('approved', 'superseded', 'quarantined'));
+alter table questions add column if not exists cr_difficulty smallint check (cr_difficulty between 1 and 3);   -- recall-based: 1 Easy, 2 Moderate, 3 Challenging
+alter table questions add column if not exists cr_text text;        -- plainer Chainoodle wording, if different from text
+alter table questions add column if not exists cr_reason text;      -- why it was approved, superseded or quarantined
+alter table questions add column if not exists cr_pool int;         -- Mythical candidates: this many most-recognisable answers
 
 alter table cr_config enable row level security;
 alter table cr_challenges enable row level security;
@@ -172,8 +181,7 @@ end $$;
 -- Rareway's narrower questions that were only retired from golf's broad-question test.
 create or replace function cr_question_eligible(p_id text, p_min int) returns boolean
 language sql stable security definer set search_path = public as $$
-  select q.review_status = 'approved' and not q.cr_excluded
-     and (q.active or coalesce(q.inactive_reason, '') like 'retired-for-broad-test%')
+  select q.cr_status = 'approved' and q.cr_difficulty between 1 and 3 and not q.cr_excluded
      and (q.source_id is null or exists (select 1 from data_sources s where s.id = q.source_id and s.commercial_ok and s.licence_verified and s.status = 'active'))
      and (select count(*) from valid_answers v where v.question_id = q.id and v.active) >= p_min
     from questions q where q.id = p_id $$;
@@ -188,8 +196,10 @@ begin
 end $$;
 
 -- ───────────────────────── Scheduling and freezing ─────────────────────────
--- One easy, three moderate, one more challenging question (config difficultyMix), different
--- categories and families where possible, nothing repeated within repeatDays. Deterministic per date.
+-- Round order from config difficultyMix (Easy, Easy, Moderate, Easy, Moderate); one day in
+-- challengeEvery the last question is Challenging. Different categories where possible, never two
+-- from one family, nothing repeated within repeatDays. Uses the recall-based cr_difficulty.
+-- Deterministic per date.
 create or replace function cr_schedule_day(p_date date) returns bigint
 language plpgsql security definer set search_path = public as $$
 declare cid bigint; c jsonb; pos int; want int; pick text; pass int; mix jsonb; rep int; mn int;
@@ -198,16 +208,20 @@ begin
   if cid is not null then return cid; end if;
   select config into c from cr_config where id = 1;
   mix := c->'difficultyMix'; rep := (c->>'repeatDays')::int; mn := (c->>'minAnswers')::int;
+  if coalesce((c->>'challengeEvery')::int, 0) > 0
+     and (p_date - date '2026-12-01') % (c->>'challengeEvery')::int = (c->>'challengeEvery')::int - 1 then
+    mix := jsonb_set(mix, array[(jsonb_array_length(mix) - 1)::text], '3');
+  end if;
   insert into cr_challenges (play_date) values (p_date) on conflict (play_date) do nothing returning id into cid;
   if cid is null then select id into cid from cr_challenges where play_date = p_date; return cid; end if;
   drop table if exists cr_pool;
   create temp table cr_pool on commit drop as
-    select q.id, q.difficulty, q.category, coalesce(q.family, q.id) as family from questions q where cr_question_eligible(q.id, mn);
+    select q.id, q.cr_difficulty as difficulty, q.category, coalesce(q.family, q.id) as family from questions q where cr_question_eligible(q.id, mn);
   for pos in 1..jsonb_array_length(mix) loop
     want := (mix->>(pos - 1))::int; pick := null; pass := 0;
     while pick is null and pass < 4 loop
       select p.id into pick from cr_pool p
-       where (case when pass >= 3 then true when want >= 3 then p.difficulty >= 3 else p.difficulty = want end)
+       where (case when pass >= 3 then true else p.difficulty = want end)
          and not exists (select 1 from cr_challenge_questions x where x.challenge_id = cid and x.question_id = p.id)
          and (pass >= 2 or not exists (select 1 from cr_challenge_questions x join cr_challenges d on d.id = x.challenge_id
                                         where x.question_id = p.id and d.play_date between p_date - rep and p_date + rep and d.id <> cid))
@@ -234,10 +248,10 @@ begin
   if st = 'open' then return cid; end if;
   select config into c from cr_config where id = 1;
   rc := cr_rank_config(c);
-  for h in select position, question_id from cr_challenge_questions where challenge_id = cid loop
+  for h in select x.position, x.question_id, q.cr_pool from cr_challenge_questions x join questions q on q.id = x.question_id where x.challenge_id = cid loop
     insert into cr_snapshots (challenge_id, question_id, answer_key, tier, share, is_estimated)
     select cid, h.question_id, r.answer_key, cr_tier(r.band), r.share, r.is_estimated
-      from rw_rank_answers(h.question_id, rc, p_date) r
+      from rw_rank_answers(h.question_id, case when h.cr_pool is not null then rc || jsonb_build_object('best_pool', h.cr_pool) else rc end, p_date) r
     on conflict do nothing;
     select jsonb_object_agg(tier, n) into counts from (select tier, count(*) n from cr_snapshots
       where challenge_id = cid and question_id = h.question_id group by tier) t;
@@ -299,9 +313,9 @@ begin
                                  'animation', d.config->'animation'),
     'maxTotal', (select sum(max_score) from cr_challenge_questions where challenge_id = d.id),
     'rounds', (select jsonb_agg(jsonb_build_object(
-        'position', q.position, 'category', qq.category, 'difficulty', qq.difficulty, 'max', q.max_score,
+        'position', q.position, 'category', qq.category, 'difficulty', coalesce(qq.cr_difficulty, qq.difficulty), 'max', q.max_score,
         'status', case when r.session_id is null then 'pending' when r.closed_at is not null then 'closed' else 'live' end,
-        'question', case when r.session_id is not null then qq.text end,
+        'question', case when r.session_id is not null then coalesce(qq.cr_text, qq.text) end,
         'deadline', r.deadline, 'answers', coalesce(r.answers, 0), 'score', coalesce(r.score, 0), 'bonus', coalesce(r.bonus, 0),
         'links', coalesce((select jsonb_agg(jsonb_build_object('linkNo', l.link_no, 'canonical', l.canonical, 'tier', l.tier, 'base', l.base,
                                                                'multiplier', l.multiplier, 'points', l.points) order by l.link_no)
@@ -323,7 +337,7 @@ begin
   select id into sid from cr_sessions where challenge_id = cid and user_id = uid;
   return jsonb_build_object('date', d, 'today', rw_today(),
     'number', (select count(*) from cr_challenges x where x.play_date <= d and x.status = 'open'),
-    'categories', (select jsonb_agg(jsonb_build_object('position', q.position, 'category', qq.category, 'difficulty', qq.difficulty) order by q.position)
+    'categories', (select jsonb_agg(jsonb_build_object('position', q.position, 'category', qq.category, 'difficulty', coalesce(qq.cr_difficulty, qq.difficulty)) order by q.position)
                      from cr_challenge_questions q join questions qq on qq.id = q.question_id where q.challenge_id = cid),
     'maxTotal', (select sum(max_score) from cr_challenge_questions where challenge_id = cid),
     'state', case when sid is not null then cr_state(sid) end);
@@ -612,7 +626,7 @@ create or replace function cr_side(p_session uuid, p_user uuid) returns jsonb
 language sql stable security definer set search_path = public as $$
   select jsonb_build_object('name', (select coalesce(display_name, 'Player ' || upper(left(id::text, 4))) from profiles where id = p_user),
     'total', (select total from cr_sessions where id = p_session),
-    'rounds', (select jsonb_agg(jsonb_build_object('position', q.position, 'question', qq.text, 'score', coalesce(r.score + r.bonus, 0),
+    'rounds', (select jsonb_agg(jsonb_build_object('position', q.position, 'question', coalesce(qq.cr_text, qq.text), 'score', coalesce(r.score + r.bonus, 0),
                  'complete', coalesce(r.answers, 0) = 5,
                  'links', coalesce((select jsonb_agg(jsonb_build_object('canonical', l.canonical, 'tier', l.tier, 'points', l.points) order by l.link_no)
                                       from cr_links l where l.session_id = p_session and l.position = q.position), '[]'::jsonb)) order by q.position)
@@ -646,9 +660,9 @@ declare c jsonb; counts jsonb;
 begin
   perform rw_require_admin();
   select config || coalesce(p_draft, '{}'::jsonb) into c from cr_config where id = 1;
-  return (with r as (select x.*, cr_tier(x.band) tier, v.canonical from rw_rank_answers(p_question, cr_rank_config(c), rw_today() + 1) x
+  return (with r as (select x.*, cr_tier(x.band) tier, v.canonical from rw_rank_answers(p_question, cr_rank_config(c) || coalesce((select jsonb_build_object('best_pool', cr_pool) from questions where id = p_question and cr_pool is not null), '{}'::jsonb), rw_today() + 1) x
                       join valid_answers v on v.question_id = p_question and v.key = x.answer_key)
-    select jsonb_build_object('question', (select jsonb_build_object('id', id, 'text', text, 'category', category, 'difficulty', difficulty) from questions where id = p_question),
+    select jsonb_build_object('question', (select jsonb_build_object('id', id, 'text', coalesce(cr_text, text), 'category', category, 'difficulty', coalesce(cr_difficulty, difficulty), 'status', cr_status, 'reason', cr_reason) from questions where id = p_question),
       'eligible', cr_question_eligible(p_question, (c->>'minAnswers')::int),
       'answers', (select count(*) from r),
       'counts', (select jsonb_object_agg(tier, n) from (select tier, count(*) n from r group by tier) t),
@@ -666,7 +680,7 @@ begin
   perform rw_require_admin();
   cid := cr_schedule_day(p_date);
   return (select jsonb_build_object('date', p_date, 'status', d.status, 'questions', (select jsonb_agg(jsonb_build_object(
-            'position', q.position, 'id', q.question_id, 'text', qq.text, 'category', qq.category, 'difficulty', qq.difficulty, 'max', q.max_score) order by q.position)
+            'position', q.position, 'id', q.question_id, 'text', coalesce(qq.cr_text, qq.text), 'category', qq.category, 'difficulty', coalesce(qq.cr_difficulty, qq.difficulty), 'max', q.max_score) order by q.position)
             from cr_challenge_questions q join questions qq on qq.id = q.question_id where q.challenge_id = d.id))
           from cr_challenges d where d.id = cid);
 end $$;
@@ -687,7 +701,7 @@ create or replace function cr_admin_unrecognised(p_limit int default 100) return
 language plpgsql stable security definer set search_path = public as $$
 begin
   perform rw_require_admin();
-  return coalesce((select jsonb_agg(x) from (select u.question_id, q.text, u.example, u.count, u.last_seen from cr_unrecognised u
+  return coalesce((select jsonb_agg(x) from (select u.question_id, coalesce(q.cr_text, q.text) as text, u.example, u.count, u.last_seen from cr_unrecognised u
             join questions q on q.id = u.question_id order by u.count desc, u.last_seen desc limit p_limit) x), '[]'::jsonb);
 end $$;
 

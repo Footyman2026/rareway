@@ -111,7 +111,7 @@ export async function renderResults(root, { service, sessionId, via = null }) {
   const rating = store.get(`chain:rating:${r.session}`);
   root.innerHTML = `
     <section class="results fade-in">
-      <div class="kicker">${practice ? 'Practice' : `${esc(BRAND.name)} #${pad3(r.number)}`}</div>
+      <div class="kicker">${practice ? esc(r.label || 'Practice') : `${esc(BRAND.name)} #${pad3(r.number)}`}</div>
       <div class="big-total" id="bigTotal">${fmt(r.total)}</div>
       <div class="muted">points${r.maxTotal ? ` · best possible today ${fmt(r.maxTotal)}` : ''}</div>
       <div class="stat-row">
@@ -130,7 +130,7 @@ export async function renderResults(root, { service, sessionId, via = null }) {
       <details class="my-answers"><summary>Your answers</summary>
         ${r.rounds.map(x => `<h4>Round ${x.position}: ${esc(x.question || x.category)}</h4><ul class="mini-links">${x.links.map(l => `<li class="t-${l.tier}"><span>${esc(l.canonical)}</span><span>${TIER_ICON[l.tier]} ${TIER_LABEL[l.tier]}</span><span>+${l.points}</span></li>`).join('') || '<li class="muted">No links</li>'}</ul>`).join('')}
       </details>
-      ${practice ? `<div class="actions"><a class="btn primary big" href="#/practice">Practise again</a><a class="btn ghost" href="#/">Home</a></div>` : `
+      ${practice ? `<div class="actions">${r.label ? '<a class="btn primary big" href="#/play">Play today’s game</a><a class="btn ghost" href="#/test">Play the test round again</a>' : '<a class="btn primary big" href="#/practice">Practise again</a>'}<a class="btn ghost" href="#/">Home</a></div>` : `
       <div class="share">
         <button class="btn primary big" id="challengeBtn" ${online ? '' : 'disabled title="Online only"'}>Challenge a friend</button>
         <div class="share-row">

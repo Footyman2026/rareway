@@ -62,6 +62,12 @@ async function route() {
         await challengePage(main, { service, code: a, onPlay: (code) => playDaily(code) });
         break;
       }
+      case 'test': {
+        main.innerHTML = '<p class="muted center">Setting up the test round…</p>';
+        const st = await practiceService.testRound();
+        cleanup = await mountGame(main, { service: practiceService, state: st, practice: true, onFinished: () => renderResults(main, { service: practiceService, sessionId: st.session }) });
+        break;
+      }
       case 'leaderboard': await leaderboardPage(main, { service }); break;
       case 'how': howPage(main); break;
       case 'settings': settingsPage(main, { service }); break;

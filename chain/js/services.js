@@ -4,6 +4,7 @@
 import { SupabaseService } from '../../js/services/supabase-service.js';
 import { ChainRound } from './round.js';
 import { DEFAULT_CHAIN } from './scoring.js';
+import { BASE_MIX, dailyMix } from '../../js/engine/accessibility.js';
 
 const londonToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 const hash = (s) => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
@@ -47,17 +48,22 @@ export class RemoteChainService {
 
 // ───────────────────────── Offline (demo daily + practice) ─────────────────────────
 let BANK = null;
+// Test round (1 Dec 2026 difficulty rebalance): Easy, Easy, Moderate, Easy, Moderate, five categories.
+export const TEST_ROUND = ['cn-fruit', 'cn-animal-s', 'cn-board-game', 'cn-disney-film', 'cn-celebration'];
 async function bank() {
-  if (!BANK) { const m = await import('../../data/questions.js'); BANK = m.QUESTIONS.filter(q => q.answers.length >= 30); }
+  // The audited Chainoodle pool: 100 accessible questions plus approved legacy ones.
+  if (!BANK) { const m = await import('../../data/chainoodle/pool.js'); BANK = m.chainoodlePool(); }
   return BANK;
 }
 
-/** Five questions for a date: one easy, three moderate, one challenging, different categories. */
-function pickFive(pool, seed, mix = [1, 2, 2, 2, 3], exclude = new Set()) {
+/** Five questions in round order for a mix of difficulties (see dailyMix), five different
+ *  categories where possible and never two from the same family (e.g. two letter questions). */
+function pickFive(pool, seed, mix = BASE_MIX, exclude = new Set()) {
   const chosen = [];
   for (const [i, want] of mix.entries()) {
-    const fits = (q, strict) => !exclude.has(q.id) && !chosen.includes(q) && (want >= 3 ? q.difficulty >= 3 : q.difficulty === want)
-      && (!strict || !chosen.some(c => c.category === q.category || (c.family && c.family === q.family)));
+    const fits = (q, strict) => !exclude.has(q.id) && !chosen.includes(q) && q.difficulty === want
+      && !chosen.some(c => c.family && c.family === q.family)
+      && (!strict || !chosen.some(c => c.category === q.category));
     const order = [...pool].sort((a, b) => hash(`${seed}:${i}:${a.id}`) - hash(`${seed}:${i}:${b.id}`));
     chosen.push(order.find(q => fits(q, true)) || order.find(q => fits(q, false)) || order.find(q => !chosen.includes(q)));
   }
@@ -66,8 +72,8 @@ function pickFive(pool, seed, mix = [1, 2, 2, 2, 3], exclude = new Set()) {
 
 /** A local game with the server's response shapes. Timing uses the device clock (demo only). */
 class LocalGame {
-  constructor({ id, date, number, kind, questions, cfg }) {
-    this.id = id; this.date = date; this.number = number; this.kind = kind; this.cfg = cfg;
+  constructor({ id, date, number, kind, questions, cfg, label = null }) {
+    this.id = id; this.date = date; this.number = number; this.kind = kind; this.cfg = cfg; this.label = label;
     this.questions = questions;
     this.rounds = questions.map(q => new ChainRound(q, { cfg, dateKey: date, now: () => Date.now() }));
     this.saved = store.get(`chain:game:${id}`) || { started: {}, inputs: {} };
@@ -85,7 +91,7 @@ class LocalGame {
     const fin = this.finished;
     if (fin && !this.saved.finishedAt) { this.saved.finishedAt = Date.now(); this.persist(); }
     return {
-      session: this.id, date: this.date, number: this.number, kind: this.kind, finished: fin,
+      session: this.id, date: this.date, number: this.number, kind: this.kind, label: this.label, finished: fin,
       total: this.rounds.reduce((s, r) => s + r.score, 0), serverNow: new Date().toISOString(),
       config: this.cfg, maxTotal: this.rounds.reduce((s, r) => s + r.max, 0),
       rounds: this.rounds.map((r, i) => ({
@@ -144,11 +150,11 @@ export class LocalChainService {
   constructor(cfg = DEFAULT_CHAIN) { this.mode = 'demo'; this.cfg = cfg; this.games = new Map(); }
   async _daily() {
     const date = new URLSearchParams(location.search).get('date') || londonToday();
-    const id = `demo-${date}`;
+    const id = `demo2-${date}`;   // demo2: the accessible bank (1 Dec 2026); earlier saved demo games are left alone
     if (!this.games.has(id)) {
       const pool = await bank();
       const number = Math.max(1, Math.round((Date.parse(date) - Date.parse('2026-12-01')) / 864e5) + 1);
-      this.games.set(id, new LocalGame({ id, date, number, kind: 'demo', questions: pickFive(pool, date, undefined), cfg: this.cfg }));
+      this.games.set(id, new LocalGame({ id, date, number, kind: 'demo', questions: pickFive(pool, date, dailyMix(number - 1)), cfg: this.cfg }));
     }
     return this.games.get(id);
   }
@@ -162,7 +168,16 @@ export class LocalChainService {
   async practice(excludeIds = []) {
     const pool = await bank();
     const id = `practice-${Date.now()}`;
-    const g = new LocalGame({ id, date: 'practice', number: 0, kind: 'practice', questions: pickFive(pool, id, [1, 2, 2, 2, 3], new Set(excludeIds)), cfg: this.cfg });
+    const g = new LocalGame({ id, date: 'practice', number: 0, kind: 'practice', questions: pickFive(pool, id, BASE_MIX, new Set(excludeIds)), cfg: this.cfg });
+    this.games.set(id, g);
+    return g.state();
+  }
+  /** The fixed five-question test round (3 Easy, 2 Moderate) for checking the new difficulty. */
+  async testRound() {
+    const pool = await bank();
+    const questions = TEST_ROUND.map(id => pool.find(q => q.id === id)).filter(Boolean);
+    const id = `test-${Date.now()}`;
+    const g = new LocalGame({ id, date: 'practice', number: 0, kind: 'practice', label: 'Test round', questions, cfg: this.cfg });
     this.games.set(id, g);
     return g.state();
   }

@@ -2,7 +2,12 @@
 
 Every candidate gets a `checks` report. A candidate is publishable only if every
 check passes; it is still stored as 'pending' until a person approves it in the
-admin review queue (rw_admin_review)."""
+admin review queue (rw_admin_review).
+
+Chainoodle (1 Dec 2026): wording must pass the accessibility rules (factory/accessibility.py —
+readable in two seconds, no dates, thresholds, brackets or specialist terms). Factory questions
+never enter Chainoodle on their own: an editor grades recall (questions.cr_status/cr_difficulty)
+after checking the everyday answers are covered. See docs/CHAINOODLE_QUESTIONS.md."""
 from __future__ import annotations
 
 import json
@@ -12,6 +17,7 @@ import subprocess
 from collections import Counter, defaultdict
 
 from .core import FACTORY, ROOT, WORK, Question, normalise, source
+from .accessibility import text_problems
 
 # Broad questions only: every daily question needs hundreds of answers; the selection
 # aims for an AVERAGE of 2,500 (set with --min-answers / --target-average).
@@ -24,7 +30,9 @@ BLOCKLIST = {normalise(w) for w in (FACTORY / 'blocklist.txt').read_text(encodin
 
 
 def grade(q: Question) -> int:
-    """Estimated difficulty from the shape of the answer list:
+    """Rareway's list-shape estimate (questions.difficulty). NOT used by Chainoodle, which grades
+    by how easily players recall five answers (editorial, questions.cr_difficulty).
+    Estimated difficulty from the shape of the answer list:
     lots of answers with a few very obvious ones → accessible; a short list or
     no obvious answers → hard. Labelled 'estimated' until real play data exists."""
     w = sorted((a.weight for a in q.answers), reverse=True)
@@ -59,6 +67,7 @@ def check(q: Question, existing_texts: set[str]) -> dict:
         'content': {'ok': not bad_words, 'detail': f'blocked words: {bad_words[:5]}' if bad_words else 'clean'},
         'clean_answers': {'ok': len(numeric) <= n * 0.05, 'detail': f'{len(numeric)} mostly-numeric answers'},
         'new_question': {'ok': normalise(q.text) not in existing_texts, 'detail': 'not already in the bank'},
+        'accessible_wording': {'ok': not text_problems(q.text), 'detail': '; '.join(text_problems(q.text)) or 'plain, short wording'},
     }
     return c
 

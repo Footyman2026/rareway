@@ -1,0 +1,557 @@
+{
+ "_note": "Snapshot of the Question Factory questions in the live database on 1 Dec 2026 (read-only query). Answers are not copied.",
+ "questions": [
+  {
+   "id": "gbif-accipitriformes",
+   "active": true,
+   "review": "approved",
+   "text": "Name a species of hawk, eagle, falcon or other bird of prey (common name)",
+   "n": 348,
+   "source": "gbif"
+  },
+  {
+   "id": "gbif-amphibia",
+   "active": true,
+   "review": "approved",
+   "text": "Name a species of amphibian (common name)",
+   "n": 4790,
+   "source": "gbif"
+  },
+  {
+   "id": "gbif-anura",
+   "active": true,
+   "review": "approved",
+   "text": "Name a species of frog or toad (common name)",
+   "n": 1500,
+   "source": "gbif"
+  },
+  {
+   "id": "gbif-carcharhiniformes",
+   "active": true,
+   "review": "approved",
+   "text": "Name a species of shark (common name)",
+   "n": 509,
+   "source": "gbif"
+  },
+  {
+   "id": "gbif-chiroptera",
+   "active": true,
+   "review": "approved",
+   "text": "Name a species of bat (common name)",
+   "n": 1425,
+   "source": "gbif"
+  },
+  {
+   "id": "gbif-insecta",
+   "active": true,
+   "review": "approved",
+   "text": "Name a species of insect (common name)",
+   "n": 6000,
+   "source": "gbif"
+  },
+  {
+   "id": "gbif-lepidoptera",
+   "active": true,
+   "review": "approved",
+   "text": "Name a species of butterfly or moth (common name)",
+   "n": 6000,
+   "source": "gbif"
+  },
+  {
+   "id": "gbif-mammalia",
+   "active": true,
+   "review": "approved",
+   "text": "Name a species of mammal (common name)",
+   "n": 5020,
+   "source": "gbif"
+  },
+  {
+   "id": "gbif-primates",
+   "active": true,
+   "review": "approved",
+   "text": "Name a species of monkey, ape or other primate (common name)",
+   "n": 530,
+   "source": "gbif"
+  },
+  {
+   "id": "gbif-psittaciformes",
+   "active": true,
+   "review": "approved",
+   "text": "Name a species of parrot (common name)",
+   "n": 410,
+   "source": "gbif"
+  },
+  {
+   "id": "gbif-reptilia",
+   "active": true,
+   "review": "approved",
+   "text": "Name a species of reptile (common name)",
+   "n": 6000,
+   "source": "gbif"
+  },
+  {
+   "id": "gbif-testudines",
+   "active": true,
+   "review": "approved",
+   "text": "Name a species of turtle or tortoise (common name)",
+   "n": 353,
+   "source": "gbif"
+  },
+  {
+   "id": "gn-towns-af",
+   "active": true,
+   "review": "approved",
+   "text": "Name a town or city in Africa with over 20,000 people",
+   "n": 3367,
+   "source": "gn"
+  },
+  {
+   "id": "gn-towns-as",
+   "active": true,
+   "review": "approved",
+   "text": "Name a town or city in Asia with over 20,000 people",
+   "n": 6000,
+   "source": "gn"
+  },
+  {
+   "id": "gn-towns-br",
+   "active": true,
+   "review": "approved",
+   "text": "Name a town or city in Brazil",
+   "n": 4052,
+   "source": "gn"
+  },
+  {
+   "id": "gn-towns-cn",
+   "active": true,
+   "review": "approved",
+   "text": "Name a town or city in China",
+   "n": 2501,
+   "source": "gn"
+  },
+  {
+   "id": "gn-towns-de",
+   "active": true,
+   "review": "approved",
+   "text": "Name a town or city in Germany",
+   "n": 2726,
+   "source": "gn"
+  },
+  {
+   "id": "gn-towns-eu",
+   "active": true,
+   "review": "approved",
+   "text": "Name a town or city in Europe with over 20,000 people",
+   "n": 5244,
+   "source": "gn"
+  },
+  {
+   "id": "gn-towns-in",
+   "active": true,
+   "review": "approved",
+   "text": "Name a town or city in India",
+   "n": 6000,
+   "source": "gn"
+  },
+  {
+   "id": "gn-towns-it",
+   "active": true,
+   "review": "approved",
+   "text": "Name a town or city in Italy",
+   "n": 1941,
+   "source": "gn"
+  },
+  {
+   "id": "gn-towns-na",
+   "active": true,
+   "review": "approved",
+   "text": "Name a town or city in North America with over 20,000 people",
+   "n": 3183,
+   "source": "gn"
+  },
+  {
+   "id": "gn-towns-sa",
+   "active": true,
+   "review": "approved",
+   "text": "Name a town or city in South America with over 20,000 people",
+   "n": 2696,
+   "source": "gn"
+  },
+  {
+   "id": "gn-towns-us",
+   "active": true,
+   "review": "approved",
+   "text": "Name a town or city in the United States",
+   "n": 5629,
+   "source": "gn"
+  },
+  {
+   "id": "ol-books-isaac-asimov",
+   "active": true,
+   "review": "approved",
+   "text": "Name a book by Isaac Asimov",
+   "n": 556,
+   "source": "ol"
+  },
+  {
+   "id": "ol-books-james-patterson",
+   "active": true,
+   "review": "approved",
+   "text": "Name a book by James Patterson",
+   "n": 506,
+   "source": "ol"
+  },
+  {
+   "id": "ol-books-nora-roberts",
+   "active": true,
+   "review": "approved",
+   "text": "Name a book by Nora Roberts",
+   "n": 637,
+   "source": "ol"
+  },
+  {
+   "id": "ol-books-robert-lawrence-stine",
+   "active": true,
+   "review": "approved",
+   "text": "Name a book by Robert Lawrence Stine",
+   "n": 680,
+   "source": "ol"
+  },
+  {
+   "id": "wn-city",
+   "active": true,
+   "review": "approved",
+   "text": "Name a city (named in WordNet)",
+   "n": 883,
+   "source": "wn"
+  },
+  {
+   "id": "wn-food",
+   "active": true,
+   "review": "approved",
+   "text": "Name a food (any kind)",
+   "n": 1109,
+   "source": "wn"
+  },
+  {
+   "id": "wn-plant",
+   "active": true,
+   "review": "approved",
+   "text": "Name a kind of plant",
+   "n": 4273,
+   "source": "wn"
+  },
+  {
+   "id": "wn-tree",
+   "active": true,
+   "review": "approved",
+   "text": "Name a kind of tree",
+   "n": 985,
+   "source": "wn"
+  },
+  {
+   "id": "wn-writer",
+   "active": true,
+   "review": "approved",
+   "text": "Name a famous writer",
+   "n": 588,
+   "source": "wn"
+  },
+  {
+   "id": "wn-device",
+   "active": false,
+   "review": "approved",
+   "text": "Name a device, machine or gadget",
+   "n": 2693,
+   "source": "wn"
+  },
+  {
+   "id": "gn-cities-br",
+   "active": false,
+   "review": "pending",
+   "text": "Name a town or city in Brazil with over 100,000 people",
+   "n": 342,
+   "source": "gn"
+  },
+  {
+   "id": "gn-cities-cn",
+   "active": false,
+   "review": "pending",
+   "text": "Name a town or city in China with over 100,000 people",
+   "n": 665,
+   "source": "gn"
+  },
+  {
+   "id": "gn-cities-in",
+   "active": false,
+   "review": "pending",
+   "text": "Name a town or city in India with over 100,000 people",
+   "n": 524,
+   "source": "gn"
+  },
+  {
+   "id": "gn-cities-us",
+   "active": false,
+   "review": "pending",
+   "text": "Name a town or city in the United States with over 100,000 people",
+   "n": 315,
+   "source": "gn"
+  },
+  {
+   "id": "gn-world-100k",
+   "active": false,
+   "review": "pending",
+   "text": "Name a city anywhere in the world with over 100,000 people",
+   "n": 5730,
+   "source": "gn"
+  },
+  {
+   "id": "mb-bands-au",
+   "active": false,
+   "review": "pending",
+   "text": "Name a band or musical group from Australia",
+   "n": 6000,
+   "source": "mb"
+  },
+  {
+   "id": "mb-bands-ca",
+   "active": false,
+   "review": "pending",
+   "text": "Name a band or musical group from Canada",
+   "n": 6000,
+   "source": "mb"
+  },
+  {
+   "id": "mb-bands-formed-1960s",
+   "active": false,
+   "review": "pending",
+   "text": "Name a band or musical group formed in the 1960s",
+   "n": 3215,
+   "source": "mb"
+  },
+  {
+   "id": "mb-bands-formed-1980s",
+   "active": false,
+   "review": "pending",
+   "text": "Name a band or musical group formed in the 1980s",
+   "n": 5999,
+   "source": "mb"
+  },
+  {
+   "id": "mb-bands-formed-2000s",
+   "active": false,
+   "review": "pending",
+   "text": "Name a band or musical group formed in the 2000s",
+   "n": 5999,
+   "source": "mb"
+  },
+  {
+   "id": "mb-bands-fr",
+   "active": false,
+   "review": "pending",
+   "text": "Name a band or musical group from France",
+   "n": 6000,
+   "source": "mb"
+  },
+  {
+   "id": "mb-bands-gb",
+   "active": false,
+   "review": "pending",
+   "text": "Name a band or musical group from the United Kingdom",
+   "n": 6000,
+   "source": "mb"
+  },
+  {
+   "id": "mb-bands-it",
+   "active": false,
+   "review": "pending",
+   "text": "Name a band or musical group from Italy",
+   "n": 6000,
+   "source": "mb"
+  },
+  {
+   "id": "mb-bands-se",
+   "active": false,
+   "review": "pending",
+   "text": "Name a band or musical group from Sweden",
+   "n": 5549,
+   "source": "mb"
+  },
+  {
+   "id": "mb-solo-any",
+   "active": false,
+   "review": "pending",
+   "text": "Name a solo singer or solo musician (any country, any era)",
+   "n": 6000,
+   "source": "mb"
+  },
+  {
+   "id": "mb-solo-au",
+   "active": false,
+   "review": "pending",
+   "text": "Name a solo singer or musician from Australia",
+   "n": 6000,
+   "source": "mb"
+  },
+  {
+   "id": "mb-solo-ca",
+   "active": false,
+   "review": "pending",
+   "text": "Name a solo singer or musician from Canada",
+   "n": 6000,
+   "source": "mb"
+  },
+  {
+   "id": "mb-solo-gb",
+   "active": false,
+   "review": "pending",
+   "text": "Name a solo singer or musician from the United Kingdom",
+   "n": 6000,
+   "source": "mb"
+  },
+  {
+   "id": "mb-solo-ie",
+   "active": false,
+   "review": "pending",
+   "text": "Name a solo singer or musician from Ireland",
+   "n": 2755,
+   "source": "mb"
+  },
+  {
+   "id": "mb-solo-jm",
+   "active": false,
+   "review": "pending",
+   "text": "Name a solo singer or musician from Jamaica",
+   "n": 1144,
+   "source": "mb"
+  },
+  {
+   "id": "mb-solo-se",
+   "active": false,
+   "review": "pending",
+   "text": "Name a solo singer or musician from Sweden",
+   "n": 6000,
+   "source": "mb"
+  },
+  {
+   "id": "ne-lakes",
+   "active": false,
+   "review": "pending",
+   "text": "Name a large lake (any continent)",
+   "n": 725,
+   "source": "ne"
+  },
+  {
+   "id": "ne-rivers",
+   "active": false,
+   "review": "pending",
+   "text": "Name a major river (any continent)",
+   "n": 1064,
+   "source": "ne"
+  },
+  {
+   "id": "ol-any-author",
+   "active": false,
+   "review": "pending",
+   "text": "Name an author of books (any genre, any era)",
+   "n": 5871,
+   "source": "ol"
+  },
+  {
+   "id": "ol-any-book",
+   "active": false,
+   "review": "pending",
+   "text": "Name a book (any genre, any era)",
+   "n": 6000,
+   "source": "ol"
+  },
+  {
+   "id": "ol-books-agatha-christie",
+   "active": false,
+   "review": "pending",
+   "text": "Name a book by Agatha Christie",
+   "n": 498,
+   "source": "ol"
+  },
+  {
+   "id": "ol-books-elisabetta-dami",
+   "active": false,
+   "review": "pending",
+   "text": "Name a book by Elisabetta Dami",
+   "n": 464,
+   "source": "ol"
+  },
+  {
+   "id": "ol-books-leslie-mcfarlane",
+   "active": false,
+   "review": "pending",
+   "text": "Name a book by Leslie McFarlane",
+   "n": 1176,
+   "source": "ol"
+  },
+  {
+   "id": "wn-animal",
+   "active": false,
+   "review": "pending",
+   "text": "Name a kind of animal (any level: “mammal”, “beagle”, “barn owl” all count)",
+   "n": 3882,
+   "source": "wn"
+  },
+  {
+   "id": "wn-disease",
+   "active": false,
+   "review": "pending",
+   "text": "Name a disease or medical condition",
+   "n": 596,
+   "source": "wn"
+  },
+  {
+   "id": "wn-dish",
+   "active": false,
+   "review": "pending",
+   "text": "Name a dish or prepared food",
+   "n": 313,
+   "source": "wn"
+  },
+  {
+   "id": "wn-furniture",
+   "active": false,
+   "review": "pending",
+   "text": "Name a piece of furniture",
+   "n": 191,
+   "source": "wn"
+  },
+  {
+   "id": "wn-garment",
+   "active": false,
+   "review": "pending",
+   "text": "Name an item of clothing",
+   "n": 268,
+   "source": "wn"
+  },
+  {
+   "id": "wn-hand-tool",
+   "active": false,
+   "review": "pending",
+   "text": "Name a hand tool",
+   "n": 156,
+   "source": "wn"
+  },
+  {
+   "id": "wn-vehicle",
+   "active": false,
+   "review": "pending",
+   "text": "Name a vehicle (anything that carries people or goods)",
+   "n": 492,
+   "source": "wn"
+  },
+  {
+   "id": "wn-worker",
+   "active": false,
+   "review": "pending",
+   "text": "Name a job, trade or occupation",
+   "n": 878,
+   "source": "wn"
+  }
+ ]
+}

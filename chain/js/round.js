@@ -9,7 +9,8 @@ export class ChainRound {
   constructor(question, { cfg = DEFAULT_CHAIN, dateKey = 'practice', now = () => performance.now() } = {}) {
     this.q = question; this.cfg = cfg; this.now = now;
     const shares = seedShares(question);
-    this.mythical = designateRarest(question, shares, dateKey, question.rarest || null, cfg.mythical);
+    this.mythical = designateRarest(question, shares, dateKey, question.rarest || null,
+      question.mythicalPool ? { ...cfg.mythical, pool: question.mythicalPool } : cfg.mythical);
     this.tiers = assignTiers(question.answers.map(a => a.key), shares, this.mythical, cfg.allocation, question.id);
     this.shares = shares;
     this.index = buildIndex(question);
